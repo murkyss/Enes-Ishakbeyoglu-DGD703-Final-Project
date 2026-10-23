@@ -1,0 +1,506 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace BorsaciPanigi
+{
+    /// <summary>Denge sayıları. Oyun nesnesinin Inspector'ında oynarken bile değiştirilebilir.</summary>
+    [Serializable]
+    public class Ayarlar
+    {
+        [Header("Süre ve fiyat")]
+        public float sure = 180f;
+        public float baslangicFiyat = 100f;
+        [Tooltip("Hiçbir şey yapmazsan botların yükseltme hızı ($/sn)")] public float botYukselis = 0.22f;
+        [Tooltip("Sabotaj etkisinin yarıya inme süresi (sn)")] public float yarilanma = 8f;
+
+        [Header("Bölgeler")]
+        [Tooltip("Çöküş hızı bunun altındaysa YEŞİL (çok yavaş)")] public float sariAlt = 0.35f;
+        [Tooltip("Çöküş hızı bunun üstündeyse KIRMIZI (alarm)")] public float kirmiziAlt = 1.5f;
+        public float alarmSure = 10f;
+
+        [Header("Sabotaj etkileri (çöküş hızına eklenir)")]
+        public float etkiDosya = 0.6f;
+        public float etkiHaber = 1.0f;
+        public float etkiDamacana = 2.4f;
+        public float etkiTekme = 0.25f;
+
+        [Header("Frenler")]
+        [Tooltip("Telefon açılınca çöküş hızı bu oranla çarpılır")] public float telefonCarpan = 0.3f;
+        public float geriAlim = 1.0f;
+        public float geriAlimBekleme = 15f;
+
+        [Header("Bilgisayar ve öğütücü")]
+        public float haberBekleme = 30f;
+        public int yumrukGereken = 6;
+        public float sikismaPencere = 6f;
+        public int sikismaAdet = 3;
+        public int tamirVurus = 3;
+
+        [Header("Sunucu ve dosyalar")]
+        public float kesintiOlasilik = 0.75f;
+        public float damacanaGelis = 18f;
+        public float dosyaAralik = 5f;
+        public int dosyaMax = 4;
+
+        [Header("Olaylar")]
+        public float odulEtki = 1.5f;
+        public Vector2 odulIlk = new Vector2(40, 55);
+        public Vector2 odulAralik = new Vector2(35, 50);
+        public Vector2 mufettisIlk = new Vector2(22, 32);
+        public Vector2 mufettisAralik = new Vector2(28, 42);
+        public int supheMax = 3;
+
+        [Header("Görüntü ve kontrol")]
+        [Tooltip("İç çözünürlük yüksekliği (PSX hissi)")] public int renderY = 300;
+        public float firlatma = 7.5f;
+        public float fareHassasiyet = 1f;
+    }
+
+    public class PcDurum { public float bekle, zipla; public int yumruk; public string manset = "CEO KAÇTI!!!"; }
+    public class RafDurum { public float bekle, kivilcim; }
+    public class MufettisDurum { public string faz = "yok"; public float t, sonraki; public bool yakaladi; }
+    public class Istatistik { public int dosya, haber, damacana, alarm, telefon; public float sari; }
+    public class Sabit { public string ad; public Func<string> ipucu; public Action e, tik; }
+    public class Hedef { public Esya esya; public Sabit sabit; }
+
+    /// <summary>HTML'deki "oyun" nesnesi.</summary>
+    public class OyunDurumu
+    {
+        public string durum = "menu";
+        public float fiyat, m, odul, gecen;
+        public bool alarm; public float alarmSayac;
+        public bool elektrik = true, fener;
+        public Esya elde;
+        public bool sikisik; public List<float> atimlar = new List<float>(); public int tamir;
+        public bool telefonCaliyor;
+        public float terminalBekle;
+        public PcDurum[] pc; public RafDurum[] raflar;
+        public MufettisDurum mufettis = new MufettisDurum();
+        public float odulSonraki, tvAcik;
+        public int supheler;
+        public float dosyaSayac, damacanaSayac;
+        public List<float> gecmis = new List<float>(); public float gecmisT;
+        public float sallanti, flas, isikTitreme, anahtarSalla;
+        public Istatistik ist = new Istatistik();
+        public Hedef hedef;
+
+        /// <summary>Pozitif = düşüyor ($/sn).</summary>
+        public float Hiz(Ayarlar A) => m - (A.botYukselis + odul);
+        public string Bolge(Ayarlar A, float s) => s < A.sariAlt ? "yesil" : s < A.kirmiziAlt ? "sari" : "kirmizi";
+    }
+
+    public partial class Oyun : MonoBehaviour
+    {
+        public static Oyun O;
+        public Ayarlar ayar = new Ayarlar();
+        Ayarlar A => ayar;
+        [NonSerialized] public OyunDurumu oyun = new OyunDurumu();
+        readonly List<Esya> esyalar = new List<Esya>();
+        int oturum;
+        [NonSerialized] public bool testModu;
+
+        // Sahneye Oyun nesnesi konmamışsa bile Play'e basınca oyun kurulsun
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void OtomatikKur()
+        {
+            if (FindAnyObjectByType<Oyun>() == null) new GameObject("BorsaciPanigi").AddComponent<Oyun>();
+        }
+
+        void Awake()
+        {
+            if (O != null && O != this) { Destroy(gameObject); return; }
+            O = this;
+            QualitySettings.vSyncCount = 1;
+            testModu = Environment.GetCommandLineArgs().Contains("-otomatikTest");
+        }
+
+        void Start()
+        {
+            MateryalleriKur();
+            SahneKur();
+            KameralariKur();
+            Ses.Kur(transform);
+            Ekranlar.Kur(new[] { "pc0", "pc1", "pc2" });
+            EkranlariBagla();
+            Hud.Kur();
+            Hud.OyunGoruntusu(rt);
+            Hud.baslaTik = OyunuBaslat;
+            Hud.devamTik = Devam;
+            Hud.tekrarTik = OyunuBaslat;
+            OyunuSifirla();
+            yaw = -0.35f * Mathf.Rad2Deg; pitch = 0.02f * Mathf.Rad2Deg;
+            Time.timeScale = 0;
+            if (testModu)
+            {
+                Konusma.etkin = false;
+                AudioListener.volume = 0;
+                StartCoroutine(OtomatikTest());
+            }
+        }
+
+        void OnDestroy() { Konusma.Sustur(); if (O == this) Time.timeScale = 1; }
+
+        void Update()
+        {
+            float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            float t = Time.unscaledTime;
+            Girdi();
+            if (oyun.durum == "oyun")
+            {
+                Guncelle(dt, t);
+                if (oyun.durum == "oyun") Hud.Guncelle(oyun, A, HedefIpucu(), oyun.hedef != null, dt, t);
+            }
+            else OyuncuGuncelle(0, t);
+            Ses.Guncelle(dt);
+            Hud.Cerceve(dt, t);
+            Ekranlar.Guncelle(oyun, A, dt, t);
+            Ciz(t);
+        }
+
+        // ---------- Girdi ----------
+        bool kilitliydi;
+        void Girdi()
+        {
+            if (oyun.durum != "oyun") { kilitliydi = false; return; }
+            bool kilitli = Cursor.lockState == CursorLockMode.Locked;
+            // Esc ya da imleç kilidinin kaybolması = duraklat (HTML'deki pointerlockchange)
+            if (Input.GetKeyDown(KeyCode.Escape) || (kilitliydi && !kilitli && !testModu)) { Duraklat(); return; }
+            kilitliydi = kilitli;
+            if (!kilitli && !testModu)
+            {
+                if (Input.GetMouseButtonDown(0)) Kilitle();
+                return;
+            }
+            float h = 1.26f * A.fareHassasiyet; // HTML: 0.0022 rad/piksel
+            yaw += Input.GetAxisRaw("Mouse X") * h;
+            pitch = Mathf.Clamp(pitch + Input.GetAxisRaw("Mouse Y") * h, -83f, 83f);
+            if (Input.GetMouseButtonDown(0)) EtkilesimTik();
+            if (Input.GetKeyDown(KeyCode.E)) EtkilesimE();
+            if (Input.GetKeyDown(KeyCode.Q)) Birak();
+            if (Input.GetKeyDown(KeyCode.F)) { oyun.fener = !oyun.fener; Ses.Bip(1400); }
+            if (Input.GetKeyDown(KeyCode.M)) Ses.AcKapa();
+        }
+
+        void Kilitle()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        void Birak_Kilit()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        void OnApplicationFocus(bool odak)
+        {
+            if (!odak && oyun.durum == "oyun" && !testModu) Duraklat();
+        }
+
+        void Duraklat()
+        {
+            oyun.durum = "duraklat";
+            Time.timeScale = 0;
+            Birak_Kilit();
+            Hud.Goster("duraklat");
+            Ses.Siren(false); Ses.Zil(false);
+        }
+
+        void Devam()
+        {
+            Hud.Goster("oyun");
+            oyun.durum = "oyun";
+            Time.timeScale = 1;
+            if (oyun.alarm) Ses.Siren(true);
+            kilitliydi = false;
+            Kilitle();
+        }
+
+        // ---------- Akış ----------
+        public void OyunuBaslat()
+        {
+            oturum++;
+            OyunuSifirla();
+            oyun.durum = "oyun";
+            Time.timeScale = 1;
+            Ses.Ugultu(true); Ses.Siren(false);
+            Hud.Goster("oyun");
+            Hud.Altyazi("Hisseyi $0'a indir. Ama yavaş yavaş... Sarı bölgede kal.", "", 4);
+            kilitliydi = false;
+            if (!testModu) Kilitle();
+        }
+
+        void OyunuSifirla()
+        {
+            foreach (var e in esyalar) if (e != null) Destroy(e.gameObject);
+            esyalar.Clear();
+            parcaciklar.Clear();
+            oyun = new OyunDurumu
+            {
+                fiyat = A.baslangicFiyat,
+                alarmSayac = A.alarmSure,
+                pc = new[] { new PcDurum(), new PcDurum(), new PcDurum() },
+                raflar = RAFLAR.Select(_ => new RafDurum()).ToArray(),
+                odulSonraki = Rnd(A.odulIlk),
+                dosyaSayac = 1,
+            };
+            oyun.mufettis.sonraki = Rnd(A.mufettisIlk);
+
+            foreach (int i in new[] { 0, 2, 3 }) EsyaEkle("kutu", DOSYA_NOKTALARI[i].x, 0.16f, DOSYA_NOKTALARI[i].y);
+            EsyaEkle("damacana", SEBIL.x, 1.27f, SEBIL.y).transform.rotation = Quaternion.identity;
+            EsyaEkle("anahtar", DOLAP.x, 1.04f, DOLAP.y).transform.rotation = Quaternion.Euler(0, -0.3f * Mathf.Rad2Deg, 0);
+            var kupaRenk = new[] { new Color(0.92f, 0.9f, 0.86f), new Color(0.8f, 0.2f, 0.15f), new Color(0.2f, 0.35f, 0.7f), new Color(0.95f, 0.8f, 0.2f) };
+            for (int i = 0; i < MASALAR.Length; i++) EsyaEkle("kupa", MASALAR[i].x + 0.35f, 0.82f, MASALAR[i].y + 0.12f, kupaRenk[i]);
+
+            OyuncuyuYerlestir(BASLANGIC.x, BASLANGIC.y);
+            yaw = -0.15f * Mathf.Rad2Deg; pitch = 0.05f * Mathf.Rad2Deg;
+            oyuncuHiz = Vector3.zero; bob = 0;
+        }
+
+        static float Rnd(Vector2 aralik) => Random.Range(aralik.x, aralik.y);
+
+        void Guncelle(float dt, float t)
+        {
+            oyun.gecen += dt;
+            oyun.sallanti = Mathf.Max(0, oyun.sallanti - dt * 1.2f) + (oyun.alarm ? 0.02f : 0);
+            oyun.flas = Mathf.Max(0, oyun.flas - dt * 2.5f);
+            oyun.isikTitreme = Mathf.Max(0, oyun.isikTitreme - dt);
+            oyun.anahtarSalla = Mathf.Max(0, oyun.anahtarSalla - dt * 4);
+            OyuncuGuncelle(dt, t);
+            ParcaciklariGuncelle(dt);
+            oyun.hedef = HedefBul();
+            OlaylarGuncelle(dt);
+            BorsaGuncelle(dt);
+            if (oyun.durum == "oyun" && oyun.gecen >= A.sure) OyunBitti(false, "mesai");
+        }
+
+        /// <summary>Oyun zamanlayıcısı: yeni oyun başlayınca eskiler iptal olur.</summary>
+        public void Zamanla(Action fn, float saniye) => StartCoroutine(Zamanlayici(fn, saniye, oturum));
+        IEnumerator Zamanlayici(Action fn, float saniye, int o)
+        {
+            yield return new WaitForSecondsRealtime(saniye);
+            if (o == oturum) fn();
+        }
+
+        // ---------- 6. Borsa: fiyat, çöküş hızı, bölgeler, alarm ----------
+        void Sabotaj(float miktar, string yazi)
+        {
+            oyun.m += miktar;
+            oyun.sallanti = Mathf.Max(oyun.sallanti, 0.12f + miktar * 0.08f);
+            Hud.Bildir("▼ " + yazi);
+        }
+
+        void BorsaGuncelle(float dt)
+        {
+            float k = Mathf.Log(2) / A.yarilanma;
+            oyun.m *= Mathf.Exp(-k * dt);
+            oyun.odul *= Mathf.Exp(-dt * Mathf.Log(2) / 7f);
+            float s = oyun.Hiz(A);
+            oyun.fiyat = Mathf.Clamp(oyun.fiyat - s * dt, 0, 250);
+            string b = oyun.Bolge(A, s);
+            if (b == "sari") oyun.ist.sari += dt;
+
+            oyun.gecmisT += dt;
+            if (oyun.gecmisT > 0.5f)
+            {
+                oyun.gecmisT = 0;
+                oyun.gecmis.Add(oyun.fiyat);
+                if (oyun.gecmis.Count > 130) oyun.gecmis.RemoveAt(0);
+            }
+
+            // Alarm: kırmızı bölgede alarm süresi kadar kalınırsa polis baskını
+            if (b == "kirmizi")
+            {
+                if (!oyun.alarm)
+                {
+                    oyun.alarm = true; oyun.alarmSayac = A.alarmSure; oyun.ist.alarm++;
+                    oyun.telefonCaliyor = true;
+                    Hud.Altyazi("BORSA MANİPÜLASYONU TESPİT EDİLDİ! Kırmızı telefonu aç ya da çöküşü yavaşlat!", "SİSTEM", 4);
+                    Ses.Siren(true);
+                }
+                oyun.alarmSayac -= dt;
+                if (oyun.alarmSayac <= 0) { OyunBitti(false, "polis"); return; }
+            }
+            else if (oyun.alarm)
+            {
+                oyun.alarm = false; oyun.telefonCaliyor = false;
+                Ses.Siren(false);
+                Hud.Altyazi("Alarm sustu. Derin nefes...", "", 2);
+            }
+            if (oyun.fiyat <= 0) OyunBitti(true, "");
+        }
+
+        // ---------- 7. Kaos olayları ----------
+        void OlaylarGuncelle(float dt)
+        {
+            var mf = oyun.mufettis;
+            mf.t += dt;
+            if (mf.faz == "yok" && oyun.gecen > mf.sonraki)
+            {
+                mf.faz = "adim"; mf.t = 0; mf.yakaladi = false;
+                Ses.Adimlar();
+                Hud.Altyazi("(Koridorda ayak sesleri... elindekini bırak!)", "", 3);
+            }
+            else if (mf.faz == "adim" && mf.t > 3)
+            {
+                mf.faz = "bakiyor"; mf.t = 0;
+                Hud.Altyazi("Müfettiş buzlu camdan bakıyor. Uslu dur.", "", 3.5f);
+            }
+            else if (mf.faz == "bakiyor")
+            {
+                if (!mf.yakaladi && oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
+                if (mf.t > 4) { mf.faz = "gidiyor"; mf.t = 0; }
+            }
+            else if (mf.faz == "gidiyor" && mf.t > 2)
+            {
+                mf.faz = "yok"; mf.sonraki = oyun.gecen + Rnd(A.mufettisAralik);
+            }
+
+            // "Şirket ödül aldı!" haberi
+            if (oyun.gecen > oyun.odulSonraki)
+            {
+                oyun.odulSonraki = oyun.gecen + Rnd(A.odulAralik);
+                oyun.odul += A.odulEtki;
+                oyun.tvAcik = 7;
+                Ses.Jingle();
+                string metin = new[]
+                {
+                    "Son dakika! İflas Holding 'Yılın Şirketi' ödülünü aldı!",
+                    "Son dakika! İflas Holding'e 'En Güvenilir Marka' ödülü!",
+                    "Son dakika! Analistler İflas Holding için 'güçlü al' diyor!",
+                }[Random.Range(0, 3)];
+                Hud.Altyazi(metin, "TV", 4);
+                Konusma.Konus(metin, 1.05f);
+                Hud.Bildir("▲ HİSSELER FIRLIYOR!", true);
+            }
+            oyun.tvAcik = Mathf.Max(0, oyun.tvAcik - dt);
+
+            // Bekleme süreleri
+            oyun.terminalBekle = Mathf.Max(0, oyun.terminalBekle - dt);
+            foreach (var p in oyun.pc) { p.bekle = Mathf.Max(0, p.bekle - dt); p.zipla = Mathf.Max(0, p.zipla - dt * 6); }
+            foreach (var r in oyun.raflar) { r.bekle = Mathf.Max(0, r.bekle - dt); r.kivilcim = Mathf.Max(0, r.kivilcim - dt); }
+            oyun.atimlar.RemoveAll(x => oyun.gecen - x >= A.sikismaPencere);
+
+            // Yeni dosya kutuları ve damacana
+            oyun.dosyaSayac -= dt;
+            if (oyun.dosyaSayac <= 0)
+            {
+                oyun.dosyaSayac = A.dosyaAralik;
+                if (esyalar.Count(e => e.tip == "kutu") < A.dosyaMax)
+                {
+                    var bos = DOSYA_NOKTALARI.Where(n => !esyalar.Any(e => Vector2.Distance(Html2(e.transform.position), n) < 0.7f)).ToArray();
+                    if (bos.Length > 0) { var n = bos[Random.Range(0, bos.Length)]; EsyaEkle("kutu", n.x, 0.6f, n.y); }
+                }
+            }
+            if (oyun.damacanaSayac > 0)
+            {
+                oyun.damacanaSayac -= dt;
+                if (oyun.damacanaSayac <= 0 && !esyalar.Any(e => e.tip == "damacana"))
+                {
+                    EsyaEkle("damacana", SEBIL.x, 1.4f, SEBIL.y).transform.rotation = Quaternion.identity;
+                    Hud.Altyazi("Sebile yeni damacana geldi.", "", 2);
+                }
+            }
+
+            Ses.Zil(oyun.telefonCaliyor);
+
+            // Sıkışmış öğütücü duman çıkarır
+            if (oyun.sikisik && Random.value < dt * 14)
+                Parcacik(new Vector3(OGUTUCU.x + Random.Range(-0.15f, 0.15f), 1.0f, OGUTUCU.y),
+                    new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(0.4f, 0.9f), Random.Range(-0.2f, 0.2f)),
+                    new Color(0.35f, 0.35f, 0.36f), 2.5f, 0.08f, -0.2f);
+            // Islak raflar kıvılcım saçar
+            for (int i = 0; i < oyun.raflar.Length; i++)
+            {
+                if (oyun.raflar[i].kivilcim > 0 && Random.value < dt * 20)
+                {
+                    Parcacik(new Vector3(9.88f, Random.Range(0.4f, 1.9f), RAFLAR[i] + Random.Range(-0.3f, 0.3f)),
+                        new Vector3(Random.Range(-2f, -0.5f), Random.Range(0f, 2f), Random.Range(-1f, 1f)),
+                        new Color(1, 0.85f, 0.3f), 0.4f, 0.025f, 9.8f, 1);
+                    if (Random.value < 0.3f) oyun.flas = Mathf.Max(oyun.flas, 0.5f);
+                }
+            }
+        }
+
+        void MufettisYakaladi(string soz)
+        {
+            oyun.mufettis.yakaladi = true;
+            oyun.supheler++;
+            Ses.Duduk();
+            Hud.Altyazi(soz, "MÜFETTİŞ", 3);
+            Konusma.Konus(soz, 0.95f);
+            if (oyun.supheler >= A.supheMax) Zamanla(() => OyunBitti(false, "mufettis"), 1.2f);
+        }
+
+        void ElektrikKes()
+        {
+            if (!oyun.elektrik) return;
+            oyun.elektrik = false;
+            Ses.Sartel(false);
+            Ses.Ugultu(false);
+            Hud.Altyazi("Şartel attı! Sunucu odasının kuzey duvarındaki sigorta kutusuna git. [F] el feneri", "", 5);
+        }
+
+        void ElektrikVer()
+        {
+            oyun.elektrik = true;
+            oyun.isikTitreme = 0.8f;
+            Ses.Sartel(true);
+            Ses.Ugultu(true);
+            Hud.Altyazi("Elektrik geldi.", "", 2);
+            UyandirHepsini();
+        }
+
+        void UyandirHepsini() { foreach (var e in esyalar) if (e != null && !e.rb.isKinematic) e.rb.WakeUp(); }
+
+        void OyunBitti(bool kazandi, string neden)
+        {
+            if (oyun.durum != "oyun") return;
+            oyun.durum = "son";
+            oturum++;
+            Time.timeScale = 0;
+            Ses.Siren(false); Ses.Zil(false);
+            if (kazandi) Ses.Kazandi(); else Ses.Kaybetti();
+            Birak_Kilit();
+            int sariOran = Mathf.RoundToInt(100 * oyun.ist.sari / Mathf.Max(1, oyun.gecen));
+            string unvan = sariOran >= 65 ? "KONTROLLÜ ÇÖKÜŞ USTASI" : sariOran >= 40 ? "TELAŞLI AMA ETKİLİ" : "ŞANS ESERİ İFLAS";
+            string baslik, alt, metin;
+            if (kazandi)
+            {
+                baslik = "RESMİ İFLAS İLAN EDİLDİ";
+                alt = unvan;
+                metin = "İFLS $0.00'da. Müfettişler içeri girdiğinde bulacakları tek şey boş bir ofis, ıslak sunucular ve soğumuş bir kahve olacak.";
+            }
+            else if (neden == "polis")
+            {
+                baslik = "POLİS BASKINI"; alt = "Çöküş fazla hızlıydı.";
+                metin = "Mali Polis grafiğe baktı, “manipülasyon” dedi ve buzlu camlı kapıyı omuzla kırdı. Faks makinesinin arkasına saklanmak işe yaramadı.";
+            }
+            else if (neden == "mesai")
+            {
+                baslik = "MESAİ BİTTİ"; alt = "Çöküş fazla yavaştı.";
+                metin = $"Hisseler hâlâ ${Ekranlar.F2(oyun.fiyat)}. Müfettişler içeri girdiğinde sen hâlâ öğütücüyle boğuşuyordun.";
+            }
+            else
+            {
+                baslik = "YAKALANDIN"; alt = "Müfettiş üç kez gördü.";
+                metin = "Buzlu camın ardındaki gölge sonunda kapıyı açtı: “O kutularda ne var bakalım?”";
+            }
+            Hud.SonEkrani(kazandi, baslik, alt, metin, new[]
+            {
+                ("SÜRE", Ekranlar.ZamanYaz(oyun.gecen) + " / " + Ekranlar.ZamanYaz(A.sure)),
+                ("SON FİYAT", "$" + Ekranlar.F2(oyun.fiyat)),
+                ("SARI BÖLGEDE", "%" + sariOran),
+                ("İMHA EDİLEN DOSYA", oyun.ist.dosya.ToString()),
+                ("SAHTE HABER", oyun.ist.haber.ToString()),
+                ("ISLATILAN SUNUCU", oyun.ist.damacana.ToString()),
+                ("ALARM / TELEFON", oyun.ist.alarm + " / " + oyun.ist.telefon),
+            });
+        }
+    }
+}
