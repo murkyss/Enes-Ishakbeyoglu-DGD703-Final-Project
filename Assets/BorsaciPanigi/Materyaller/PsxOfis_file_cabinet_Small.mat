@@ -32,6 +32,7 @@ Material:
     - _Alpha: 1
     - _DstBlend: 0
     - _Emi: 0
+    - _KoseIsima: 0
     - _OfsF: 0
     - _OfsU: 0
     - _SrcBlend: 1

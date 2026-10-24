@@ -9,6 +9,8 @@ Shader "BorsaciPanigi/PSX"
         _MainTex ("Doku", 2D) = "white" {}
         _UseTex ("Doku Kullan", Float) = 0
         _Emi ("Isima", Float) = 0
+        // 0: ikinci UV kanalı ışıma diye okunmaz (hazır modellerde bu kanal yok/başka iş için; karanlıkta parlamasın)
+        [HideInInspector] _KoseIsima ("Köşe ışıması (UV2)", Float) = 1
         _Alpha ("Alfa", Float) = 1
         [HideInInspector] _SrcBlend ("_SrcBlend", Float) = 1
         [HideInInspector] _DstBlend ("_DstBlend", Float) = 0
@@ -36,6 +38,7 @@ Shader "BorsaciPanigi/PSX"
             sampler2D _MainTex;
             float _UseTex;
             float _Emi;
+            float _KoseIsima;
             float _Alpha;
 
             // Global (Oyun.Cizim.cs yazar)
@@ -75,7 +78,7 @@ Shader "BorsaciPanigi/PSX"
                 o.nrm = normalize(mul((float3x3)unity_ObjectToWorld, v.normal));
                 o.col = v.color * _Color;
                 o.uv = v.uv;
-                o.emi = max(v.uv1.x, _Emi);
+                o.emi = max(v.uv1.x * _KoseIsima, _Emi);
                 float4 p = mul(UNITY_MATRIX_VP, w);
                 // PSX: köşeleri kaba bir ızgaraya oturt (hafif titreme)
                 if (p.w > 0.0)

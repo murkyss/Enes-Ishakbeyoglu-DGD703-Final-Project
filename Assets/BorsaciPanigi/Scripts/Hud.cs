@@ -13,7 +13,7 @@ namespace BorsaciPanigi
         static float altyaziZaman, bildirimT = 99, faksT;
         static readonly Dictionary<Text, string> onceki = new Dictionary<Text, string>();
 
-        public static Action baslaTik, devamTik, tekrarTik, faksBaslaTik, semaTik, sonrakiTik;
+        public static Action baslaTik, devamTik, tekrarTik, faksBaslaTik, semaTik, sonrakiTik, anaMenuTik;
         public static Action<int> bolumTik;
 
         static Color H(string h, float a = 1) => UI.Hex(h, a);
@@ -315,6 +315,7 @@ namespace BorsaciPanigi
             B = b;
             onceki.Clear();
             altyaziZaman = 0; bildirimT = 99;
+            AnaMenuDugmesi(b);
             foreach (var t in b.GetComponentsInChildren<Text>(true)) t.font = UI.Font;
             b.baslaDugme.onClick.AddListener(() => baslaTik?.Invoke());
             b.devamDugme.onClick.AddListener(() => devamTik?.Invoke());
@@ -325,6 +326,21 @@ namespace BorsaciPanigi
             if (b.sonrakiDugme != null) b.sonrakiDugme.onClick.AddListener(() => sonrakiTik?.Invoke());
             if (b.semaDugme != null) b.semaDugme.onClick.AddListener(() => semaTik?.Invoke());
             Goster("menu");
+        }
+
+        /// <summary>
+        /// Duraklatma ekranında DEVAM'ın yanına "ANA MENÜ" düğmesi. Elle düzenlenen sahnelerin arayüzü yeniden kurulmadığı için
+        /// sahnedeki DEVAM düğmesinin kopyası olarak oyunda eklenir.
+        /// </summary>
+        static void AnaMenuDugmesi(HudBaglanti b)
+        {
+            var satir = b.devamDugme.transform.parent;
+            if (satir.Find("AnaMenuDugme") != null) return;
+            var d = UnityEngine.Object.Instantiate(b.devamDugme, satir);
+            d.name = "AnaMenuDugme";
+            d.GetComponentInChildren<Text>().text = "◂ ANA MENÜ";
+            d.onClick.RemoveAllListeners();
+            d.onClick.AddListener(() => anaMenuTik?.Invoke());
         }
 
         public static void OyunGoruntusu(Texture rt) { if (B != null) B.oyunGoruntu.texture = rt; }

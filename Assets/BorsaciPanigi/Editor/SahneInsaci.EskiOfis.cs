@@ -8,7 +8,7 @@ namespace BorsaciPanigi.EditorAraclari
     /// masa, koltuk, CRT monitör/kasa/klavye, kırmızı telefon, kâğıt yığını, geri alım terminalinin monitörü,
     /// kâğıt öğütücü (ekibin modeli), faks (Cosmos), dosya dolabı, sebil + damacana, kupalar, gizli dosya kutusu,
     /// çöp kovası, saksı ve müfettiş. Her model eski kutunun yerine ve ölçüsüne oturur; çarpışmalar, etkileşim alanları,
-    /// ekranlar ve klavye/ahize dönüşleri yerinde kalır. Paketler yoksa o adım atlanır, kutular kalır.
+    /// ekranlar ve klavye/ahize dönüşleri yerinde kalır. Masa ve koltuk yönleri Cuma 17:57 haritasındakiyle aynı (oturan masaya bakar). Paketler yoksa o adım atlanır, kutular kalır.
     /// Koordinatlar sahnedeki kutulardan okunur (Unity koordinatı).
     /// </summary>
     public static partial class SahneInsaci
@@ -108,6 +108,7 @@ namespace BorsaciPanigi.EditorAraclari
                     }
                     if (sebil.Find("SebilUstu") is Transform u) u.position = new Vector3(u.position.x, boy, u.position.z);
                     var sise = PsxEsyaPrefab("Damacana_PSX", "damacana", "extras/water_cooler_bottle", 0);
+                    DamacanaAgziAsagi(sise);   // prefab sahneye konmadan önce çevrilir
                     EsyaDegistir(esyalar, e => e.tip == "damacana", sise, boy - 1.0f);
                     oyun.damacanaPrefab = sise;
                 }
@@ -144,6 +145,9 @@ namespace BorsaciPanigi.EditorAraclari
 
             EkranlariYerlestir(oyun);
             TelefonOfseti(oyun);
+            OgutucuLediniOturt(oyun);
+            DamacanaAgziAsagi(oyun.damacanaPrefab);
+            KoseIsimasiniKapat();
         }
     }
 }

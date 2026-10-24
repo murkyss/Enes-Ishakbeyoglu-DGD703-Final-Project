@@ -11,7 +11,8 @@ namespace BorsaciPanigi.EditorAraclari
     /// dosya dolapları, kahve otomatı, masa lambası, kâğıt yığınları. Dokular paketin kendi PSX dokuları.
     /// Oyunun kullandığı her şey (çarpışmalar, etkileşim alanları, ekranlar, klavye ve ahize dönüşleri) yerinde kalır,
     /// sadece görüntü değişir. Paket yoksa adım atlanır. Sadece Cuma 17:57 planında çalışır.
-    /// Paketteki modellerin ön yüzü +z'dir (masalarda oturulan taraf -z). Koordinatlar plan koordinatı (büyütmeden önce).
+    /// Paketteki modellerin ön yüzü +z'dir; masa ve koltuk modelleri tersine bakar (masada oturulan taraf +z, koltuğun önü -z).
+    /// Koordinatlar plan koordinatı (büyütmeden önce).
     /// </summary>
     public static partial class SahneInsaci
     {
@@ -265,6 +266,8 @@ namespace BorsaciPanigi.EditorAraclari
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(yeni.gameObject, esyalar);
                 go.transform.SetPositionAndRotation(e.transform.position + Vector3.up * yKayma, e.transform.rotation);
                 go.transform.SetSiblingIndex(e.transform.GetSiblingIndex());
+                // Konum prefab örneğinde değişiklik olarak kalsın (prefab sonradan kaydedilirse sıfırlanmasın)
+                PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
                 Object.DestroyImmediate(e.gameObject);
             }
         }
@@ -294,14 +297,15 @@ namespace BorsaciPanigi.EditorAraclari
             var tb = tabla.GetComponent<Renderer>().bounds;
             bool guneyde = sandalye == null || sandalye.position.z < tb.center.z;   // oturan güneyde → kuzeye bakar
             float yuz = guneyde ? YuzKuzey : YuzGuney;
-            // Masa: oturulan taraf (modelde -z) sandalyeye baksın
-            if (PsxEsya(m.masa, masa, tb.center.x, 0, tb.center.z, new Vector3(tb.size.x, 0.76f, tb.size.z), guneyde ? 0 : 180, false, true) != null)
+            // Masa: oturulan taraf (modelde +z) sandalyeye baksın
+            if (PsxEsya(m.masa, masa, tb.center.x, 0, tb.center.z, new Vector3(tb.size.x, 0.76f, tb.size.z), guneyde ? 180 : 0, false, true) != null)
                 foreach (var t in masa.Cast<Transform>().Where(t => t.name == "Tabla" || t.name == "Ayak" || t.name.StartsWith("Ayak_") || t.name == "OnPanel").ToList()) Object.DestroyImmediate(t.gameObject);
             // Koltuk: önceki adımın koltuğunu (veya kutu sandalyeyi) paketinkiyle değiştir
             if (sandalye != null)
             {
                 var p = sandalye.position;
-                if (PsxEsya(m.koltuk, sandalye, p.x, 0, p.z, new Vector3(0.72f, 1.05f, 0.75f), yuz) != null)
+                // Koltuk modelinin önü -z: oturan masaya baksın
+                if (PsxEsya(m.koltuk, sandalye, p.x, 0, p.z, new Vector3(0.72f, 1.05f, 0.75f), yuz + 180) != null)
                     foreach (var t in sandalye.Cast<Transform>().Where(t => t.name == "officechair" || t.name == "Oturak" || t.name == "Sirtlik" || t.name == "Govde" || t.name.StartsWith("Taban_")).ToList())
                         Object.DestroyImmediate(t.gameObject);
             }

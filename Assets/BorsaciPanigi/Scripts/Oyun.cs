@@ -237,6 +237,7 @@ namespace BorsaciPanigi
             Hud.faksBaslaTik = OyunuBaslat;
             Hud.semaTik = SemayaDon;
             Hud.devamTik = Devam;
+            Hud.anaMenuTik = AnaMenuyeDon;
             Hud.tekrarTik = OyunuBaslat;
             Hud.sonrakiTik = () => FaksGoster(bolumSira + 1);
             // Başka sahneden bir bölüm seçilip gelindiyse doğrudan o bölümün faksı açılır
@@ -338,6 +339,14 @@ namespace BorsaciPanigi
             if (oyun.alarm) Ses.Siren(true);
             kilitliydi = false;
             Kilitle();
+        }
+
+        /// <summary>Duraklatma ekranından ana menüye (holding şeması): mesai iptal, oyun sıfırlanır.</summary>
+        void AnaMenuyeDon()
+        {
+            Time.timeScale = 1;
+            Ses.Siren(false); Ses.Zil(false);
+            SemayaDon();
         }
 
         // ---------- Kampanya: bölümler, holding şeması, faks ----------

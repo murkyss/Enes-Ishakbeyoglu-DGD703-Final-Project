@@ -24,7 +24,7 @@
 | Q | elindekini bırak |
 | F | el feneri |
 | M | ses aç/kapa |
-| Esc | duraklat |
+| Esc | duraklat (devam ya da ana menüye dön) |
 
 ## Nasıl oynanır
 
@@ -91,7 +91,8 @@ Plan ve modeller ekibin blockout projesinden ([murkyss/Borsaci_Panigi](https://g
 
 Harita artık elle düzenlenir (`SahneKurulum.cs`). **Borsacı Paniği → Cuma 17:57 Haritasını Düzelt** (Sahneyi Kur da çağırır)
 haritadaki eşyaların yerine ve biçimine dokunmadan `Editor/SahneInsaci.Duzelt.cs` düzeltmelerini uygular: bilgisayar ve
-terminal ekranları CRT camının önüne, çerçevenin içine; büyütmede üst üste binen uyarı şeritleri; müfettiş rotasının
+terminal ekranları CRT camının önüne, çerçevenin içine; karanlıkta parlayan hazır modeller; öğütücünün ledi;
+ağzı aşağı bakan damacana; büyütmede üst üste binen uyarı şeritleri; müfettiş rotasının
 yazıcıdan ve kapı pervazlarından geçen noktaları; başka masaya kopyalanıp hâlâ eski klavyenin altında duran eşyalar.
 
 ## Ortak eşyalar

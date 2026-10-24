@@ -71,6 +71,14 @@ namespace BorsaciPanigi
             yield return Foto("02_baslangic");
             TestKonum(-4.2f, -0.1f, 0, -0.25f); yield return Bekle(0.4f); yield return Foto("02c_yakin_pc");
             TestKonum(-4.0f, 3.7f, Mathf.PI, 0.0f); yield return Bekle(0.4f); yield return Foto("02d_yakin_kapi");
+            // Masa ve koltuk yönü (yandan), öğütücü ledi, sebil ve eldeki damacana
+            TestKonum(-2.5f, -0.4f, Mathf.PI / 2, -0.3f); yield return Bekle(0.4f); yield return Foto("02e_masa_yan");
+            TestKonum(6.3f, -3.3f, 0, -0.45f); yield return Bekle(0.4f); yield return Foto("02f_ogutucu_led");
+            TestKonum(7.65f, 3.2f, Mathf.PI, -0.25f); yield return Bekle(0.4f); yield return Foto("02g_sebil");
+            Not($"sebildeki damacana: {Bul("damacana")?.transform.position}");
+            Al(Bul("damacana")); yield return Bekle(0.4f); yield return Foto("02h_damacana_elde");
+            Not($"elde damacana: ust={Ekranlar.F2(oyun.elde != null ? oyun.elde.transform.up.y : 0)}");
+            Birak(); OyunuBaslat();
             TestKonum(0.5f, 2.6f, 0, 0.05f);
 
             // Devre kesici: ilk kırmızıda fiyat donar, alarm çalmaz
@@ -100,6 +108,10 @@ namespace BorsaciPanigi
             yield return Bekle(0.4f);
             Not($"damacana sonrasi: elektrik={oyun.elektrik} m={Ekranlar.F2(oyun.m)}");
             yield return Foto("04_kesinti");
+            // Fenersiz oyuncu karanlıkta uzaktan bakar: eşyalar parlamamalı
+            oyun.fener = false; TestKonum(6.2f, 3.6f, Mathf.PI / 2 - 0.35f, 0.0f);
+            yield return Bekle(0.4f);
+            yield return Foto("04b_karanlik_fenersiz");
             yield return Bekle(2.6f);
             Not($"fenerli mufettis: faz={oyun.mufettis.faz} fener={oyun.mufettis.fener} mod={oyun.mufettis.mod} gorunur={devriyeMufettis != null && devriyeMufettis.gameObject.activeSelf}");
             ElektrikVer();
@@ -314,6 +326,29 @@ namespace BorsaciPanigi
             var d = Bul("damacana"); Al(d); DamacanaPatlat(d, 1);
             yield return Bekle(1.2f);
             Not($"atlas damacana: islatilan={oyun.ist.damacana} m={Ekranlar.F2(oyun.m)}");
+
+            // Karanlıkta fenersiz uzaktan bakış (Atlas)
+            OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            ElektrikKes(); oyun.fener = false;
+            TestKonumP(6.5f, 1.2f, 0f, 0.0f);
+            yield return Bekle(0.5f);
+            yield return Foto("29_atlas_karanlik_fenersiz");
+            ElektrikVer();
+            var sb = sebilUstu.position;   // sebil ve damacana (ağzı aşağı)
+            TestKonum(sb.x - 1.2f, -sb.z, -Mathf.PI / 2, -0.15f);
+            yield return Bekle(0.4f);
+            yield return Foto("29b_atlas_sebil");
+
+            // Duraklat → ana menü
+            Duraklat();
+            yield return Bekle(0.3f);
+            yield return Foto("30_duraklat");
+            var anaMenu = GameObject.Find("AnaMenuDugme");
+            Not($"duraklat: ana menu dugmesi={(anaMenu != null)}");
+            if (anaMenu != null) anaMenu.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return Bekle(0.3f);
+            Not($"ana menu: durum={oyun.durum} zaman={Time.timeScale}");
+            yield return Foto("31_ana_menu");
             BolumSec(0);
             yield return TestiBitir();
         }

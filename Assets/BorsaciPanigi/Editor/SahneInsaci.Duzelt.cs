@@ -8,7 +8,8 @@ namespace BorsaciPanigi.EditorAraclari
     /// <summary>
     /// Yeni modellerle geri gelen görüntü sorunlarının düzeltmeleri: ekran yüzeyi CRT camıyla aynı düzlemde,
     /// büyütmeden sonra üst üste binen uyarı şeritleri, müfettişin mobilyanın içinden geçen rotası,
-    /// başka masaya kopyalanmış ama hâlâ klavyenin altında duran eşyalar.
+    /// başka masaya kopyalanmış ama hâlâ klavyenin altında duran eşyalar, karanlıkta parlayan hazır modeller,
+    /// öğütücü modelinin dışında havada kalan led, ağzı yukarı bakan damacana.
     /// Eşyaların yerine ve biçimine dokunmaz; tekrar çalıştırmak bir şey değiştirmez.
     /// Cuma 17:57 haritası elle düzenlendiği için orada SahneKurulum.AtlasDuzelt ile sahnenin üstünde çalışır.
     /// </summary>
@@ -173,6 +174,97 @@ namespace BorsaciPanigi.EditorAraclari
                 if (oyun.devriyeDugum[no] != null) oyun.devriyeDugum[no].position = new Vector3(x, 0, z);
         }
 
+        /// <summary>
+        /// Hazır modellerin (ikinci UV kanalı olmayan meshler) malzemelerinde köşe ışıması kapatılır. Shader bu kanalı ışıma diye
+        /// okuyor; kanal yokken sürücünün verdiği değerle masalar, çalışanlar, faks... karanlıkta kendi kendine parlıyordu.
+        /// Açık sahnedeki ve Prefablar/ altındaki bütün çiziciler taranır.
+        /// </summary>
+        static void KoseIsimasiniKapat()
+        {
+            var rs = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).ToList();
+            foreach (var yol in AssetDatabase.FindAssets("t:Prefab", new[] { $"{KOK}/Prefablar" }).Select(AssetDatabase.GUIDToAssetPath))
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(yol) is GameObject pf) rs.AddRange(pf.GetComponentsInChildren<Renderer>(true));
+            var kapat = new HashSet<Material>();
+            var isikli = new HashSet<Material>();
+            foreach (var r in rs)
+            {
+                var mesh = r is SkinnedMeshRenderer sm ? sm.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
+                if (mesh == null) continue;
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.HasProperty("_KoseIsima")) (mesh.uv2.Length == 0 ? kapat : isikli).Add(m);
+            }
+            foreach (var m in kapat)
+            {
+                if (isikli.Contains(m)) { Debug.LogWarning($"[SahneInsaci] {m.name} hem hazır modelde hem köşe ışımalı meshte; ışıma açık bırakıldı"); continue; }
+                if (m.GetFloat("_KoseIsima") == 0) continue;
+                m.SetFloat("_KoseIsima", 0);
+                EditorUtility.SetDirty(m);
+            }
+        }
+
+        /// <summary>Öğütücünün yeşil ledi kutu gövdeye göre konmuştu: modelin ön yüzüne (ledin yüksekliğinde) oturur.</summary>
+        static void OgutucuLediniOturt(Oyun oyun)
+        {
+            var led = oyun.ogutucuLedi;
+            var model = oyun.ogutucu != null ? oyun.ogutucu.Cast<Transform>().FirstOrDefault(t => t.name == "KagitOgutucu") : null;
+            if (led == null || model == null) return;
+            var gecici = new List<MeshCollider>();
+            foreach (var mf in model.GetComponentsInChildren<MeshFilter>())
+            {
+                var go = new GameObject("__LedOlcu");
+                go.transform.SetParent(mf.transform, false);
+                var mc = go.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+                gecici.Add(mc);
+            }
+            Physics.SyncTransforms();
+            var b = Sinirlar(model.gameObject);
+            var lt = led.transform;
+            float on = lt.position.z < b.center.z ? -1 : 1;   // ön yüz odaya bakar (iki sahnede de -z)
+            float yari = led.bounds.extents.z;
+            for (float y = lt.position.y; y > b.min.y + 0.1f; y -= 0.02f)
+            {
+                var bas = new Vector3(lt.position.x, y, b.center.z + on);
+                float enOn = float.NaN;
+                foreach (var c in gecici)
+                    if (c.Raycast(new Ray(bas, new Vector3(0, 0, -on)), out var h, 2f) && (float.IsNaN(enOn) || h.point.z * on > enOn * on)) enOn = h.point.z;
+                if (float.IsNaN(enOn)) continue;
+                lt.position = new Vector3(lt.position.x, y, enOn + on * (yari + 0.003f));
+                break;
+            }
+            foreach (var c in gecici) Object.DestroyImmediate(c.gameObject);
+        }
+
+        /// <summary>
+        /// Damacana sebilin üstünde ve elde ağzı aşağı dursun (sebilden yeni alınmış gibi): prefabdaki model ağzı yukarıysa
+        /// 180° çevrilir, ağız ucu çarpışma kutusunun tabanına oturur.
+        /// </summary>
+        static void DamacanaAgziAsagi(Esya prefab)
+        {
+            string yol = prefab != null ? AssetDatabase.GetAssetPath(prefab) : null;
+            if (string.IsNullOrEmpty(yol)) return;
+            var kok = PrefabUtility.LoadPrefabContents(yol);
+            var model = kok.transform.Cast<Transform>().FirstOrDefault(t => t.GetComponentInChildren<MeshFilter>() != null);
+            bool degisti = false;
+            if (model != null)
+            {
+                var noktalar = model.GetComponentsInChildren<MeshFilter>().Where(m => m.sharedMesh != null)
+                    .SelectMany(m => m.sharedMesh.vertices.Select(v => m.transform.TransformPoint(v))).ToList();
+                float y0 = noktalar.Min(p => p.y), y1 = noktalar.Max(p => p.y), h = y1 - y0;
+                float Yaricap(float a, float c) => noktalar.Where(p => p.y >= y0 + a * h && p.y <= y0 + c * h).Select(p => new Vector2(p.x, p.z).magnitude).DefaultIfEmpty(0).Max();
+                if (Yaricap(0.85f, 1) < Yaricap(0, 0.15f))   // dar uç (ağız) yukarıda
+                {
+                    model.RotateAround(kok.transform.position, Vector3.right, 180);
+                    var b = Sinirlar(model.gameObject);
+                    float taban = -EsyaTipleri.T[prefab.tip].yari.y;
+                    model.position += new Vector3(-b.center.x, taban - b.min.y, -b.center.z);
+                    degisti = true;
+                }
+            }
+            if (degisti) PrefabUtility.SaveAsPrefabAsset(kok, yol);
+            PrefabUtility.UnloadPrefabContents(kok);
+        }
+
         /// <summary>Cuma 17:57 planının bütün düzeltmeleri (kurulumun sonunda ya da elle düzenlenen sahnenin üstünde).</summary>
         public static void AtlasDuzelt(Transform K, Oyun oyun)
         {
@@ -184,6 +276,9 @@ namespace BorsaciPanigi.EditorAraclari
             KopyalariBagla(K, oyun);
             SeritleriAyir(K);
             RotayiDuzelt(oyun);
+            OgutucuLediniOturt(oyun);
+            DamacanaAgziAsagi(oyun.damacanaPrefab);
+            KoseIsimasiniKapat();
             foreach (var g in kapali) g.SetActive(false);
         }
     }
