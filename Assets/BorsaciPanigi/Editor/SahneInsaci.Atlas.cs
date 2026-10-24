@@ -548,6 +548,8 @@ namespace BorsaciPanigi.EditorAraclari
             PlaniBuyut(K);
             // Arşiv rafları: Enes'in raf modülü (Modeller/Arsiv.fbx) büyümüş rafları doldurur (SahneInsaci.PsxOfis.cs)
             ArsivRaflari(K);
+            // Ekran yüzeyleri, uyarı şeritleri, müfettiş rotası (SahneInsaci.Duzelt.cs; elle düzenlenen haritaya da uygulanır)
+            AtlasDuzelt(K, oyun);
             OrtakBitir(sahne, sahneYolu, K, oyun, PlanNokta(new Vector3(6.5f, 0, 3.2f)), Quaternion.identity);
         }
 

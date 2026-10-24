@@ -231,8 +231,11 @@ namespace BorsaciPanigi
             Application.Quit();
         }
 
-        /// <summary>Plan koordinatıyla konum (Atlas sahnesi: z kuzey). yaw 0 = kuzey, π/2 = batı.</summary>
-        void TestKonumP(float x, float z, float yaw, float egim) => TestKonum(x, -z, yaw, egim);
+        /// <summary>Cuma 17:57 planının büyütme çarpanı (Editor/SahneInsaci.Buyut.cs PlanOlcek ile aynı).</summary>
+        const float AtlasOlcek = 1.4f;
+
+        /// <summary>Plan koordinatıyla konum (Atlas sahnesi: z kuzey, büyütmeden önceki 13×9 m plan). yaw 0 = kuzey, π/2 = batı.</summary>
+        void TestKonumP(float x, float z, float yaw, float egim) => TestKonum(x * AtlasOlcek, -z * AtlasOlcek, yaw, egim);
 
         /// <summary>Ekibin planı: odalar, Kesintron (planlı kesinti) ve Firar (devriye).</summary>
         IEnumerator AtlasTesti()
@@ -256,7 +259,8 @@ namespace BorsaciPanigi
                 yield return Bekle(0.6f);
                 yield return Foto(ad);
             }
-            TestKonumP(10.25f, 3.1f, 0f, -0.75f);
+            var og = ogutucu.position;   // öğütücünün 1.1 m güneyinden ona bak
+            TestKonum(og.x, -(og.z - 1.1f), 0f, -0.5f);
             yield return Bekle(0.3f);
             Not($"arsiv hedef={(oyun.hedef?.sabit?.ad ?? "yok")}");
             TestKonumP(8.6f, 3.0f, Mathf.PI / 2, 0.05f);

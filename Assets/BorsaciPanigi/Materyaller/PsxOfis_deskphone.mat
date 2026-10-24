@@ -32,8 +32,8 @@ Material:
     - _Alpha: 1
     - _DstBlend: 0
     - _Emi: 0
-    - _OfsF: 0
-    - _OfsU: 0
+    - _OfsF: -1
+    - _OfsU: -4
     - _SrcBlend: 1
     - _UseTex: 1
     - _ZWrite: 1

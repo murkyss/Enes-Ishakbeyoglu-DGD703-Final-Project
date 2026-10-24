@@ -9,7 +9,8 @@
 - **Unity sürümü:** 6000.6.7f1 (Built-in Render Pipeline)
 - Projeyi Unity Hub'dan aç, `Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity` sahnesinde **Play**'e bas.
 - Arayüzü (şema, faks, gazete) koddan yeniden üretmek için: **Borsacı Paniği → Sahneyi Sıfırdan Kur**.
-  Bu, eksik bölüm varlıklarını da `Resources/Bolumler/` altına yazar (var olanlara dokunmaz).
+  Bu, eksik bölüm varlıklarını da `Resources/Bolumler/` altına yazar (var olanlara dokunmaz). Eski ofis baştan kurulur;
+  elle düzenlenen Cuma 17:57 haritası yeniden kurulmaz, ona yalnızca hedefli düzeltmeler uygulanır (aşağıda).
 - Mac uygulaması üretmek için: üst menü **Borsacı Paniği → Mac için Derle** (çıktı `Builds/` klasörüne).
 
 ## Kontroller
@@ -87,3 +88,15 @@ Her şey koddan kurulur; sahnede tek bir `BorsaciPanigi` nesnesi var.
 Plan ve modeller ekibin blockout projesinden ([murkyss/Borsaci_Panigi](https://github.com/murkyss/Borsaci_Panigi)):
 `BlockoutBuilder.cs` yerleşimi PSX kurucusuyla yeniden kuruldu. `Modeller/DosyaKutusu.fbx` ve `Modeller/KagitOgutucu.fbx`
 `Dokular/Atlas/` dokularıyla PSX malzemesinde kullanılır. Hesap makinesi, kahve makinesi, CEO kasası ve faks şimdilik dekor.
+
+Harita artık elle düzenlenir (`SahneKurulum.cs`). **Borsacı Paniği → Cuma 17:57 Haritasını Düzelt** (Sahneyi Kur da çağırır)
+haritadaki eşyaların yerine ve biçimine dokunmadan `Editor/SahneInsaci.Duzelt.cs` düzeltmelerini uygular: bilgisayar ve
+terminal ekranları CRT camının önüne, çerçevenin içine; büyütmede üst üste binen uyarı şeritleri; müfettiş rotasının
+yazıcıdan ve kapı pervazlarından geçen noktaları; başka masaya kopyalanıp hâlâ eski klavyenin altında duran eşyalar.
+
+## Ortak eşyalar
+
+Cuma 17:57 planına gelen modeller (PSX ofis paketi, Polygonal Mind ofis paketi, Cosmos faks, ekibin öğütücü ve dosya kutusu)
+eski ofiste de aynı eşyaların yerine geçer (`Editor/SahneInsaci.EskiOfis.cs`): masa, koltuk, CRT monitör/kasa/klavye, kırmızı
+telefon, kâğıt yığını, terminal monitörü, öğütücü, faks, dosya dolabı, sebil ve damacana, kupalar, gizli dosya kutusu,
+çöp kovası, saksı ve müfettiş. Her model eski kutunun yerine ve ölçüsüne oturur; çarpışma ve etkileşim alanları aynı kalır.

@@ -282,7 +282,12 @@ namespace BorsaciPanigi.EditorAraclari
 
         static void PsxMasa(Transform masa)
         {
-            if (!masaModelleri.TryGetValue(masa.name, out var m)) return;
+            if (masaModelleri.TryGetValue(masa.name, out var m)) PsxMasa(masa, m);
+        }
+
+        /// <summary>Masa grubunun görüntüsü paketten (eski ofisin masaları da: Ayak_1.., MonitorAyagi).</summary>
+        static void PsxMasa(Transform masa, (string masa, string koltuk) m)
+        {
             var tabla = masa.Find("Tabla");
             var sandalye = masa.Find("Sandalye");
             if (tabla == null) return;
@@ -291,7 +296,7 @@ namespace BorsaciPanigi.EditorAraclari
             float yuz = guneyde ? YuzKuzey : YuzGuney;
             // Masa: oturulan taraf (modelde -z) sandalyeye baksın
             if (PsxEsya(m.masa, masa, tb.center.x, 0, tb.center.z, new Vector3(tb.size.x, 0.76f, tb.size.z), guneyde ? 0 : 180, false, true) != null)
-                foreach (var t in masa.Cast<Transform>().Where(t => t.name == "Tabla" || t.name == "Ayak" || t.name == "OnPanel").ToList()) Object.DestroyImmediate(t.gameObject);
+                foreach (var t in masa.Cast<Transform>().Where(t => t.name == "Tabla" || t.name == "Ayak" || t.name.StartsWith("Ayak_") || t.name == "OnPanel").ToList()) Object.DestroyImmediate(t.gameObject);
             // Koltuk: önceki adımın koltuğunu (veya kutu sandalyeyi) paketinkiyle değiştir
             if (sandalye != null)
             {
@@ -308,7 +313,7 @@ namespace BorsaciPanigi.EditorAraclari
                 {
                     var b = mon.GetComponent<Renderer>().bounds;
                     if (PsxEsya("computers/computer_monitor", pc, b.center.x, b.min.y, b.center.z, new Vector3(0.46f, 0.44f, 0.36f), yuz + 180) != null)
-                    { Object.DestroyImmediate(mon.gameObject); if (pc.Find("MonitorArkasi") is Transform ma) Object.DestroyImmediate(ma.gameObject); }
+                    { Object.DestroyImmediate(mon.gameObject); Sil(pc, "MonitorArkasi", "MonitorAyagi"); }
                 }
                 var kasa = pc.Find("Kasa");
                 if (kasa != null)
@@ -324,7 +329,8 @@ namespace BorsaciPanigi.EditorAraclari
                     Object.DestroyImmediate(klavye.GetComponent<MeshRenderer>());
                     Object.DestroyImmediate(klavye.GetComponent<MeshFilter>());
                     klavye.localScale = Vector3.one;
-                    PsxEsya("computers/computer_keyboard", klavye, b.center.x, b.min.y, b.center.z, new Vector3(0.44f, 0.04f, 0.16f), yuz + 180);
+                    // Kutu klavye tablaya yarı gömülüydü; model tablanın üstüne oturur
+                    PsxEsya("computers/computer_keyboard", klavye, b.center.x, Mathf.Max(b.min.y, tb.max.y), b.center.z, new Vector3(0.44f, 0.04f, 0.16f), yuz + 180);
                 }
             }
         }

@@ -465,6 +465,8 @@ namespace BorsaciPanigi.EditorAraclari
             oyun.sartelKolu = kol;
             oyun.ekranlar = ekranlar.ToArray();
             MufettisKurOfis(K, oyun);
+            // Cuma 17:57 planındaki ortak eşyaların modelleri: masa, bilgisayar, telefon, öğütücü, sebil... (SahneInsaci.EskiOfis.cs)
+            EskiOfisiGuncelle(K, oyun);
             OrtakBitir(sahne, sahneYolu, K, oyun, V(Yerlesim.BASLANGIC.x, 0, Yerlesim.BASLANGIC.y), Quaternion.Euler(0, 0.15f * Mathf.Rad2Deg * -1, 0));
         }
 

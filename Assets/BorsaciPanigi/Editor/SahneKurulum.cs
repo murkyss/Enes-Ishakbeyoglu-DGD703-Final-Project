@@ -71,6 +71,36 @@ namespace BorsaciPanigi.EditorAraclari
             Debug.Log("[SahneKurulum] Cuma 17:57 haritası kuruldu: " + hedef);
         }
 
+        /// <summary>
+        /// Elle düzenlenen Cuma 17:57 haritasına hedefli düzeltmeler (SahneInsaci.Duzelt.cs): ekranlar CRT camının önüne,
+        /// üst üste binen şeritler, müfettiş rotası, başka masaya kopyalanmış klavyeler. Eşyaların yeri ve biçimi değişmez.
+        /// </summary>
+        [MenuItem("Borsacı Paniği/Cuma 17:57 Haritasını Düzelt")]
+        public static void AtlasDuzeltMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            AtlasDuzelt();
+        }
+
+        public static void AtlasDuzelt()
+        {
+            if (!File.Exists(AtlasYolu)) return;
+            var sahne = EditorSceneManager.OpenScene(AtlasYolu, OpenSceneMode.Single);
+            var oyun = Object.FindFirstObjectByType<Oyun>(FindObjectsInactive.Include);
+            if (oyun == null) return;
+            SahneInsaci.AtlasDuzelt(oyun.transform, oyun);
+            EditorSceneManager.MarkSceneDirty(sahne);
+            EditorSceneManager.SaveScene(sahne);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SahneKurulum] Cuma 17:57 haritası düzeltildi: " + AtlasYolu);
+        }
+
+        public static void AtlasDuzeltVeCik()
+        {
+            AtlasDuzelt();
+            EditorApplication.Exit(0);
+        }
+
         /// <summary>Asıl Cuma 17:57 haritasının tarihli kopyasını Sahne/Yedek altına alır.</summary>
         public static void AtlasYedekle()
         {
@@ -96,9 +126,13 @@ namespace BorsaciPanigi.EditorAraclari
         public static void Kur()
         {
             SahneInsaci.Kur(SahneYolu);
-            // Cuma 17:57 haritası elle düzenleniyor: varsa dokunulmaz (yoksa ilk kez kurulur)
+            // Cuma 17:57 haritası elle düzenleniyor: varsa yeniden kurulmaz, yalnızca hedefli düzeltmeler uygulanır (yoksa ilk kez kurulur)
             if (!File.Exists(AtlasYolu)) SahneInsaci.KurAtlas(AtlasYolu);
-            else Debug.Log("[SahneKurulum] Cuma 17:57 haritası elle düzenleniyor, yeniden kurulmadı: " + AtlasYolu);
+            else
+            {
+                Debug.Log("[SahneKurulum] Cuma 17:57 haritası elle düzenleniyor, yeniden kurulmadı: " + AtlasYolu);
+                AtlasDuzelt();
+            }
             BolumleriKaydet();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true), new EditorBuildSettingsScene(AtlasYolu, true) };
 
