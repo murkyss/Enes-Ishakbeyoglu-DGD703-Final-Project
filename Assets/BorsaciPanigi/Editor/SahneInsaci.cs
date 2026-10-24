@@ -101,7 +101,11 @@ namespace BorsaciPanigi.EditorAraclari
             go.transform.SetParent(e, false);
             go.transform.SetPositionAndRotation(V(x, y, z), Quaternion.LookRotation(-yon));
             go.transform.localScale = new Vector3(w, h, 1);
-            var r = Gorunum(go, dortgen, Varlik.EkranMat(ad, rt));
+            var mat = Varlik.EkranMat(ad, rt);
+            // Ekran yüzeyi monitörün/duvarın önünde: derinlikte bir tık öne alınır ki PSX titremesinde altındakiyle çakışmasın
+            mat.SetFloat("_OfsF", -1); mat.SetFloat("_OfsU", -4);
+            EditorUtility.SetDirty(mat);
+            var r = Gorunum(go, dortgen, mat);
             liste.Add(new EkranKaydi { ad = ad, renderer = r });
             return r;
         }
@@ -225,12 +229,12 @@ namespace BorsaciPanigi.EditorAraclari
             Carp("TavanCarpisma", bina, -8, 3, -6, 12, 4, 6);
 
             var duvarlar = Grup("Duvarlar", bina, Vector3.zero);
-            Kutu("KuzeyDuvar", duvarlar, 2, 0, -5.1f, 18.4f, 3, 0.2f, Duvar, true);
-            Kutu("GuneyDuvar_Sol", duvarlar, -5.9f, 0, 5.1f, 2.6f, 3, 0.2f, Duvar, true);
-            Kutu("GuneyDuvar_Sag", duvarlar, 3.9f, 0, 5.1f, 14.6f, 3, 0.2f, Duvar, true);
-            Kutu("KapiUstu", duvarlar, -4.0f, 2.2f, 5.1f, 1.2f, 0.8f, 0.2f, Duvar);
-            Kutu("BatiDuvar", duvarlar, -7.1f, 0, 0, 0.2f, 3, 10.4f, Duvar, true);
-            Kutu("DoguDuvar", duvarlar, 11.1f, 0, 0, 0.2f, 3, 10.4f, M("DuvarSunucu", 0.55f, 0.57f, 0.6f), true);
+            Kutu("KuzeyDuvar", duvarlar, 2, -0.05f, -5.1f, 18.4f, 3.1f, 0.2f, Duvar, true); // zemine ve tavana gömülü: birleşimde çatlak olmasın
+            Kutu("GuneyDuvar_Sol", duvarlar, -5.9f, -0.05f, 5.1f, 2.6f, 3.1f, 0.2f, Duvar, true);
+            Kutu("GuneyDuvar_Sag", duvarlar, 3.9f, -0.05f, 5.1f, 14.6f, 3.1f, 0.2f, Duvar, true);
+            Kutu("KapiUstu", duvarlar, -4.0f, 2.2f, 5.1f, 1.2f, 0.85f, 0.2f, Duvar);
+            Kutu("BatiDuvar", duvarlar, -7.1f, -0.05f, 0, 0.2f, 3.1f, 10.6f, Duvar, true);
+            Kutu("DoguDuvar", duvarlar, 11.1f, -0.05f, 0, 0.2f, 3.1f, 10.6f, M("DuvarSunucu", 0.55f, 0.57f, 0.6f), true);
             var sp = Grup("Supurgelikler", bina, Vector3.zero);
             Kutu("Kuzey", sp, 0, 0, -4.98f, 14, 0.12f, 0.04f, Supurgelik); Kutu("Bati", sp, -6.98f, 0, 0, 0.04f, 0.12f, 10, Supurgelik);
             Kutu("Guney_Sag", sp, 1.8f, 0, 4.98f, 10.4f, 0.12f, 0.04f, Supurgelik); Kutu("Guney_Sol", sp, -5.85f, 0, 4.98f, 2.3f, 0.12f, 0.04f, Supurgelik);
@@ -260,12 +264,12 @@ namespace BorsaciPanigi.EditorAraclari
             Kutu("Pervaz_Ust", kapi, -4.0f, 2.2f, 4.98f, 1.32f, 0.08f, 0.12f, pervaz);
             Kutu("Kol", kapi, -3.6f, 1.0f, 4.95f, 0.06f, 0.06f, 0.1f, M("KapiKolu", 0.75f, 0.66f, 0.3f));
             Kutu("AcilCikis", kapi, -4.0f, 2.42f, 4.96f, 0.5f, 0.16f, 0.06f, M("AcilCikis", 0.15f, 0.8f, 0.35f, 1));
-            Ekran("kapi", kapi, -4.0f, 1.5f, 4.985f, Vector3.forward, 0.9f, 1.1f, Varlik.RT("kapi", 128, 256), ekranlar);
+            Ekran("kapi", kapi, -4.0f, 1.5f, 4.97f, Vector3.forward, 0.9f, 1.1f, Varlik.RT("kapi", 128, 256), ekranlar);
 
             // Dev borsa ekranı
             var borsa = Grup("BorsaEkrani", ofis, V(0, 0, -4.95f));
             Kutu("Cerceve", borsa, 0, 0.55f, -4.95f, 5.5f, 2.4f, 0.1f, M("EkranCercevesi", 0.06f, 0.06f, 0.07f));
-            Ekran("borsa", borsa, 0, 1.75f, -4.895f, Vector3.back, 5.2f, 2.2f, Varlik.RT("borsa", 512, 256), ekranlar);
+            Ekran("borsa", borsa, 0, 1.75f, -4.88f, Vector3.back, 5.2f, 2.2f, Varlik.RT("borsa", 512, 256), ekranlar);
             Kutu("Hoparlor", borsa, 0, 0.3f, -4.85f, 0.3f, 0.25f, 0.2f, Koyu);
 
             // Masalar, sandalyeler, bilgisayarlar, telefon
@@ -288,7 +292,7 @@ namespace BorsaciPanigi.EditorAraclari
                 Kutu("Oturak", sandalye, cx, 0.42f, cz + 0.78f, 0.5f, 0.08f, 0.48f, SandalyeM);
                 Kutu("Sirtlik", sandalye, cx, 0.5f, cz + 1.02f, 0.5f, 0.6f, 0.06f, SandalyeM);
                 Kutu("Govde", sandalye, cx, 0.05f, cz + 0.78f, 0.06f, 0.37f, 0.06f, Metal);
-                Kutu("Taban_1", sandalye, cx, 0, cz + 0.78f, 0.5f, 0.05f, 0.05f, Metal); Kutu("Taban_2", sandalye, cx, 0, cz + 0.78f, 0.05f, 0.05f, 0.5f, Metal);
+                Kutu("Taban_1", sandalye, cx, 0, cz + 0.78f, 0.5f, 0.05f, 0.05f, Metal); Kutu("Taban_2", sandalye, cx, 0, cz + 0.78f, 0.05f, 0.045f, 0.5f, Metal);
                 Carp("SandalyeCarpisma", sandalye, cx - 0.27f, 0, cz + 0.52f, cx + 0.27f, 1.1f, cz + 1.06f);
                 Kutu("KagitYigini", masa, cx + 0.55f, 0.76f, cz + 0.05f, 0.22f, 0.04f + (float)rnd.NextDouble() * 0.06f, 0.3f, kagit);
                 if (System.Array.IndexOf(Yerlesim.BILGISAYAR_MASALARI, i) >= 0)
@@ -298,7 +302,7 @@ namespace BorsaciPanigi.EditorAraclari
                     Kutu("MonitorArkasi", pc, cx, 0.8f, cz - 0.37f, 0.32f, 0.32f, 0.12f, Bej2);
                     Kutu("MonitorAyagi", pc, cx, 0.76f, cz - 0.15f, 0.3f, 0.02f, 0.3f, Bej2);
                     Kutu("Kasa", pc, cx - 0.55f, 0.76f, cz - 0.1f, 0.18f, 0.38f, 0.4f, Bej2);
-                    Ekran("pc" + i, pc, cx, 0.965f, cz + 0.052f, Vector3.back, 0.34f, 0.27f, Varlik.RT("pc" + i, 128, 128), ekranlar);
+                    Ekran("pc" + i, pc, cx, 0.965f, cz + 0.065f, Vector3.back, 0.34f, 0.27f, Varlik.RT("pc" + i, 128, 128), ekranlar);
                     klavyeler.Add(KupM("Klavye", pc, cx, 0.755f, cz + 0.2f, 0.44f, 0.03f, 0.15f, M("Klavye", 0.72f, 0.68f, 0.57f), false, false).transform);
                     Etkilesim(SabitTur.Bilgisayar, i, pc, cx - 0.32f, 0.72f, cz - 0.4f, cx + 0.32f, 1.2f, cz + 0.32f);
                 }
@@ -319,7 +323,7 @@ namespace BorsaciPanigi.EditorAraclari
             Kutu("Monitor", terminal, ex, 1.0f, ez - 0.05f, 0.52f, 0.42f, 0.36f, M("TerminalMonitor", 0.26f, 0.28f, 0.3f));
             Kutu("GeriAlimDugmesi", terminal, ex, 0.82f, ez + 0.255f, 0.16f, 0.08f, 0.04f, M("GeriAlimDugmesi", 0.9f, 0.1f, 0.08f, 0.6f));
             Kutu("Raf", terminal, ex, 1.0f, ez + 0.2f, 0.6f, 0.03f, 0.18f, M("TerminalRafi", 0.3f, 0.32f, 0.34f));
-            Ekran("terminal", terminal, ex, 1.22f, ez + 0.131f, Vector3.back, 0.42f, 0.31f, Varlik.RT("terminal", 128, 128), ekranlar);
+            Ekran("terminal", terminal, ex, 1.22f, ez + 0.145f, Vector3.back, 0.42f, 0.31f, Varlik.RT("terminal", 128, 128), ekranlar);
             Etkilesim(SabitTur.Terminal, -1, terminal, ex - 0.45f, 0, ez - 0.3f, ex + 0.45f, 1.45f, ez + 0.3f);
 
             // Kâğıt öğütücü
@@ -351,10 +355,10 @@ namespace BorsaciPanigi.EditorAraclari
             var tv = Grup("Televizyon", ofis, V(tvp.x, tvp.y, tvp.z));
             Kutu("Govde", tv, -6.85f, tvp.y - 0.32f, tvp.z, 0.45f, 0.62f, 0.72f, M("TvGovde", 0.12f, 0.12f, 0.13f));
             Kutu("Aski", tv, -6.98f, tvp.y - 0.4f, tvp.z, 0.1f, 0.1f, 0.2f, Metal);
-            Ekran("tv", tv, tvp.x, tvp.y, tvp.z, Vector3.right, 0.56f, 0.42f, Varlik.RT("tv", 128, 128), ekranlar);
+            Ekran("tv", tv, tvp.x + 0.015f, tvp.y, tvp.z, Vector3.right, 0.56f, 0.42f, Varlik.RT("tv", 128, 128), ekranlar);
 
             var poster = Grup("Poster", ofis, V(-6.985f, 1.65f, 1.6f));
-            Ekran("poster", poster, -6.985f, 1.65f, 1.6f, Vector3.right, 0.85f, 1.15f, Varlik.RT("poster", 128, 256), ekranlar);
+            Ekran("poster", poster, -6.98f, 1.65f, 1.6f, Vector3.right, 0.85f, 1.15f, Varlik.RT("poster", 128, 256), ekranlar);
 
             var bitki = Grup("Bitki", ofis, V(-6.4f, 0, 4.4f));
             Kutu("Saksi", bitki, -6.4f, 0, 4.4f, 0.45f, 0.45f, 0.45f, M("Saksi", 0.5f, 0.3f, 0.2f), true);
@@ -460,6 +464,7 @@ namespace BorsaciPanigi.EditorAraclari
             oyun.sunucuLedleri = ledler.ToArray();
             oyun.sartelKolu = kol;
             oyun.ekranlar = ekranlar.ToArray();
+            MufettisKurOfis(K, oyun);
             OrtakBitir(sahne, sahneYolu, K, oyun, V(Yerlesim.BASLANGIC.x, 0, Yerlesim.BASLANGIC.y), Quaternion.Euler(0, 0.15f * Mathf.Rad2Deg * -1, 0));
         }
 

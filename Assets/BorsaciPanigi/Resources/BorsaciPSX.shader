@@ -13,6 +13,8 @@ Shader "BorsaciPanigi/PSX"
         [HideInInspector] _SrcBlend ("_SrcBlend", Float) = 1
         [HideInInspector] _DstBlend ("_DstBlend", Float) = 0
         [HideInInspector] _ZWrite ("_ZWrite", Float) = 1
+        [HideInInspector] _OfsF ("Derinlik ofseti (eğim)", Float) = 0
+        [HideInInspector] _OfsU ("Derinlik ofseti (birim)", Float) = 0
     }
     SubShader
     {
@@ -22,6 +24,8 @@ Shader "BorsaciPanigi/PSX"
             Cull Off
             ZWrite [_ZWrite]
             Blend [_SrcBlend] [_DstBlend]
+            // Yüzeye yapışık ekranlar (monitör, kapı camı, pano) altındaki yüzeyle titreşmesin
+            Offset [_OfsF], [_OfsU]
 
             CGPROGRAM
             #pragma vertex vert

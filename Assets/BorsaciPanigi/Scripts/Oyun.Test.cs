@@ -69,6 +69,9 @@ namespace BorsaciPanigi
             yield return Bekle(2f);
             Not($"baslangic fiyat={Ekranlar.F2(oyun.fiyat)} hiz={Ekranlar.F2(oyun.Hiz(A))} bolge={oyun.Bolge(A, oyun.Hiz(A))}");
             yield return Foto("02_baslangic");
+            TestKonum(-4.2f, -0.1f, 0, -0.25f); yield return Bekle(0.4f); yield return Foto("02c_yakin_pc");
+            TestKonum(-4.0f, 3.7f, Mathf.PI, 0.0f); yield return Bekle(0.4f); yield return Foto("02d_yakin_kapi");
+            TestKonum(0.5f, 2.6f, 0, 0.05f);
 
             // Devre kesici: ilk kırmızıda fiyat donar, alarm çalmaz
             oyun.m = 3.2f;
@@ -97,7 +100,11 @@ namespace BorsaciPanigi
             yield return Bekle(0.4f);
             Not($"damacana sonrasi: elektrik={oyun.elektrik} m={Ekranlar.F2(oyun.m)}");
             yield return Foto("04_kesinti");
+            yield return Bekle(2.6f);
+            Not($"fenerli mufettis: faz={oyun.mufettis.faz} fener={oyun.mufettis.fener} mod={oyun.mufettis.mod} gorunur={devriyeMufettis != null && devriyeMufettis.gameObject.activeSelf}");
             ElektrikVer();
+            yield return Bekle(0.3f);
+            Not($"elektrik gelince: mod={oyun.mufettis.mod}");
             Not($"sartel kaldirildi: elektrik={oyun.elektrik}");
 
             // Müfettiş
@@ -239,7 +246,8 @@ namespace BorsaciPanigi
             Not($"[{Bolum.kod}] sahne={SahneAdi} mekan={Bolum.mekan} kural={Bolum.kural} pc={klavyeler.Length} raf={raflar.Length} isik={tavanIsiklari.Length}");
             foreach (var (ad, x, z, yw, eg) in new[]
             {
-                ("20_atlas_ofis", 6.5f, 3.2f, 0f, 0.05f), ("21_atlas_bati", 8.6f, 3.0f, Mathf.PI / 2, 0.05f),
+                ("20_atlas_ofis", 6.5f, 3.2f, 0f, 0.05f), ("20b_atlas_pc", 5.0f, 6.5f, 0f, -0.25f), ("20c_atlas_kapi", 6.5f, 1.4f, Mathf.PI, 0f),
+                ("21_atlas_bati", 8.6f, 3.0f, Mathf.PI / 2, 0.05f),
                 ("22_atlas_arsiv", 10.4f, 1.3f, 0.1f, -0.25f), ("23_atlas_sunucu", 10.0f, 6.0f, -Mathf.PI / 2, 0.0f),
                 ("24_atlas_ceo", 2.6f, 5.0f, 0.5f, 0.0f), ("25_atlas_cay", 2.9f, 1.0f, 0.9f, -0.05f),
             })
@@ -256,9 +264,13 @@ namespace BorsaciPanigi
             yield return Bekle(1.5f);
             oyun.mufettis.faz = "bakiyor"; oyun.mufettis.t = 0; Al(Bul("kutu"));
             yield return Bekle(0.5f);
-            Not($"kesinti: elektrik={oyun.elektrik} kalan={Ekranlar.F2(oyun.kesintiKalan)} surukleme={Ekranlar.F2(oyun.surukleme)} karanlikta supheler={oyun.supheler}");
-            yield return Foto("26_kesinti");
+            Not($"kesinti: elektrik={oyun.elektrik} kalan={Ekranlar.F2(oyun.kesintiKalan)} surukleme={Ekranlar.F2(oyun.surukleme)} karanlikta camdan supheler={oyun.supheler}");
             Birak();
+            oyun.mufettis.faz = "yok"; oyun.karanlikGeldi = false; // fenerle girsin
+            TestKonumP(6.5f, 3.2f, Mathf.PI, 0.0f);
+            yield return Bekle(2.8f);
+            Not($"kesintide fener: faz={oyun.mufettis.faz} fener={oyun.mufettis.fener} mod={oyun.mufettis.mod}");
+            yield return Foto("26_fenerli_mufettis");
             yield return Bekle(A.kesintiSure);
             Not($"kesinti sonrasi: elektrik={oyun.elektrik}");
 
@@ -268,12 +280,29 @@ namespace BorsaciPanigi
             TestKonumP(6.5f, 5.6f, Mathf.PI, 0.05f);
             yield return Bekle(0.8f);
             yield return Foto("27_havalimani");
-            oyun.mufettis.faz = "iceride"; oyun.mufettis.t = 0; oyun.mufettis.yol = 1.5f; oyun.mufettis.yakaladi = false;
-            TestKonumP(7.0f, 3.3f, Mathf.PI - 0.35f, 0.0f);
-            Al(Bul("kutu"));
-            yield return Bekle(0.6f);
-            Not($"devriye: faz={oyun.mufettis.faz} goruyor={oyun.mufettis.goruyor} supheler={oyun.supheler} gorunur={devriyeMufettis.gameObject.activeSelf}");
-            yield return Foto("28_devriye");
+            // Kapıdan girer, karşısındaki oyuncu sabotaj yapar: 2 şüphe ve çıkışa yönelir
+            TestKonumP(6.5f, 2.0f, Mathf.PI, 0.0f);
+            oyun.mufettis.sonraki = oyun.gecen;
+            yield return Bekle(3.4f);
+            yield return Foto("28_devriye_giris");
+            int s0 = oyun.supheler;
+            Sabotaj(0.05f, "TEST");
+            yield return Bekle(0.3f);
+            Not($"sucustu: faz={oyun.mufettis.faz} goruyor={oyun.mufettis.goruyor} suphe {s0}->{oyun.supheler} mod={oyun.mufettis.mod}");
+            yield return Foto("28b_sucustu");
+            yield return Bekle(4f);
+            Not($"cikis sonrasi: faz={oyun.mufettis.faz}");
+            // Takip: oyuncu batı koridorunda, müfettiş yaklaşmalı
+            OyunuBaslat(); oyun.odulSonraki = 999;
+            TestKonumP(3.95f, 7.6f, Mathf.PI, 0.0f);
+            oyun.mufettis.sonraki = oyun.gecen;
+            yield return Bekle(3.2f);
+            oyun.mufettis.mod = "takip"; oyun.mufettis.plan = 0; oyun.mufettis.kalan = 99;
+            float ilk = Vector3.Distance(oyun.mufettis.konum, oyuncu.transform.position);
+            yield return Bekle(5f);
+            float son = Vector3.Distance(oyun.mufettis.konum, oyuncu.transform.position);
+            Not($"takip: mesafe {Ekranlar.F1(ilk)} -> {Ekranlar.F1(son)} dugum={oyun.mufettis.dugum}");
+            yield return Foto("28c_takip");
 
             // Damacana: çay ocağından sunucuya
             OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;

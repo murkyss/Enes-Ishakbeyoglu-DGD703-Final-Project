@@ -100,7 +100,7 @@ namespace BorsaciPanigi
             b.bDegisim = UI.YaziNokta(bi, 14, 104, "", 14, H("#6fdc8c"), TextAnchor.MiddleLeft);
             b.bUstEt = UI.YaziNokta(bi, 14, 126, "$120", 11, H("#3d8a55"), TextAnchor.MiddleLeft);
             b.bSifirEt = UI.YaziNokta(bi, 14, 237, "$0", 11, H("#3d8a55"), TextAnchor.MiddleLeft);
-            UI.YaziNokta(bi, 425, 92, "ÇÖKÜŞ HIZI", 12, H("#8dffb0"), TextAnchor.MiddleCenter, true);
+            UI.YaziNokta(bi, 425, 96, "ÇÖKÜŞ HIZI", 12, H("#8dffb0"), TextAnchor.MiddleCenter, true);
             b.bBolge = UI.YaziNokta(bi, 425, 222, "ÇOK YAVAŞ", 15, H("#47ff7a"), TextAnchor.MiddleCenter, true);
             b.bHiz = UI.YaziNokta(bi, 425, 240, "", 12, H("#6fdc8c"), TextAnchor.MiddleCenter);
             b.bAlarm = UI.YaziNokta(borsa.ust, 256, 15, "", 17, Color.white, TextAnchor.MiddleCenter, true);
@@ -310,15 +310,19 @@ namespace BorsaciPanigi
             B.bUstEt.text = "$" + Mathf.RoundToInt(ustDeger);
 
             // çöküş hızı ibresi
-            float cx = 425, cy = 190, r = 70;
+            float cx = 425, cy = 190, r = 72;
             float Aci(float v) => Mathf.PI + (Mathf.Clamp(v, -1, 3) + 1) / 4 * Mathf.PI;
-            g.Yay(cx, cy, r, Aci(-1), Aci(A.sariAlt), 14, H("#2f8c45"));
-            g.Yay(cx, cy, r, Aci(A.sariAlt), Aci(A.kirmiziAlt), 14, H("#c9a22a"));
-            g.Yay(cx, cy, r, Aci(A.kirmiziAlt), Aci(3), 14, H("#c03224"));
+            // Uzaktan da okunsun: kalın dilimler, içinde bulunulan dilim parlak, diğerleri sönük
+            Color Dilim(string z) { var c = H(BOLGE_RENK[z]); return z == bolge && !durdu ? c : new Color(c.r * 0.4f, c.g * 0.4f, c.b * 0.4f, 1); }
+            g.Yay(cx, cy, r, Aci(-1), Aci(A.sariAlt), 22, Dilim("yesil"));
+            g.Yay(cx, cy, r, Aci(A.sariAlt), Aci(A.kirmiziAlt), 22, Dilim("sari"));
+            g.Yay(cx, cy, r, Aci(A.kirmiziAlt), Aci(3), 22, Dilim("kirmizi"));
             float ib = Aci(s);
-            g.Cizgi(cx, cy, cx + Mathf.Cos(ib) * (r - 4), cy + Mathf.Sin(ib) * (r - 4), 3, H("#e9ffe9"));
-            g.Elips(cx, cy, 5, 5, H("#e9ffe9"));
-            B.bBolge.text = durdu ? "DURDURULDU" : BOLGE_AD[bolge]; B.bBolge.color = renk;
+            g.Cizgi(cx, cy, cx + Mathf.Cos(ib) * (r + 8), cy + Mathf.Sin(ib) * (r + 8), 4, H("#ffffff"));
+            g.Elips(cx, cy, 7, 7, H("#ffffff"));
+            // Bölge adı kendi renginde bandın üstünde
+            g.Dortgen(345, 211, 160, 22, renk);
+            B.bBolge.text = durdu ? "DURDURULDU" : BOLGE_AD[bolge]; B.bBolge.color = H("#04120a");
             B.bHiz.text = durdu ? $"{Mathf.CeilToInt(o.durdurma)} sn" : $"{(s >= 0 ? "-" : "+")}${F2(Mathf.Abs(s))}/sn";
 
             // alarm / devre kesici şeridi ve UPS etiketi (saydamlıktan etkilenmez)

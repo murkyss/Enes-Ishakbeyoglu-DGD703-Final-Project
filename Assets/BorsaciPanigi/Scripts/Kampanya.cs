@@ -71,8 +71,8 @@ namespace BorsaciPanigi
                 b.gorev = GorevTur.SunucuIslat; b.gorevHedef = 3;
                 b.faksGonderen = "+41 44 ••• · ZÜRİH, BİR KASA DAİRESİ";
                 b.faksMetni = "Stajyer,\nKesintron Enerji'desin. Şebekede planlı kesinti var: belli saatlerde bütün bina kararıyor. " +
-                    "Karanlıkta hisse kendiliğinden kayar, terminal çalışmaz; ama müfettiş de buzlu camdan seni göremez.\n" +
-                    "Kesintiden önce frene bas, karanlıkta kaçak işlerini hallet. Haritadaki ışıklar sararınca kesinti yakındır. " +
+                    "Karanlıkta hisse kendiliğinden kayar, terminal çalışmaz. Müfettiş buzlu camdan göremez ama elinde fenerle içeri girer; yalnızca fenerinin baktığı yeri görür.\n" +
+                    "Kesintiden önce frene bas, fenerin ışığından uzak dur. Haritadaki ışıklar sararınca kesinti yakındır. " +
                     "Mali Polis burada sabırsız: kırmızı bölge daha erken başlıyor.";
                 b.faksImza = "— C.E.O. (karanlıkta)";
                 b.tvKayan = "KESİNTRON: GELECEĞİN ENERJİSİ";
@@ -115,8 +115,8 @@ namespace BorsaciPanigi
                 b.gorev = GorevTur.AlarmsizBitir; b.gorevHedef = 0;
                 b.faksGonderen = "+1 242 ••• •• · KALKIŞ SALONU, KAPI 7";
                 b.faksMetni = "Stajyer,\nSon iştirak: Firar Havayolları. Benim uçağım da bu şirketin; kalkış panosundaki sayaç bitince kalkıyor.\n" +
-                    "Burada müfettiş camdan bakmıyor, salonda devriye geziyor. Seni görürken klavyeye vurma, dosya öğütme, elinde kaçak tutma. " +
-                    "Cam bölmenin ardındaki sunucu odasını göremez. Devre kesiciyi boşa harcama: ikinci hatanın affı yok.";
+                    "Burada müfettiş camdan bakmıyor, içeri girip dolaşıyor: bazen rastgele bir rota, bazen seni takip eder. Seni sabotaj yaparken görürse iki şüphe yazar ve rapor için çıkışa koşar. " +
+                    "Cam bölmelerin ardını göremez. Devre kesiciyi boşa harcama: ikinci hatanın affı yok.";
                 b.faksImza = "— C.E.O. (14F, cam kenarı)";
                 b.tvKayan = "FİRAR HAVAYOLLARI: ZAMANINDA KALKIŞ ŞAMPİYONU";
                 b.odulHaberleri = new[]

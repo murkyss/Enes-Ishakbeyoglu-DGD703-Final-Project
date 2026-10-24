@@ -125,6 +125,15 @@ namespace BorsaciPanigi
             }
             flasIsigi.carpan = oyun.flas * 1.5f;
             tvIsigi.carpan = oyun.tvAcik > 0 && guc ? 1 : 0;
+            // Müfettişin feneri: TV ışığının yerini alır (shader 8 ışıkla sınırlı, elektrik yokken TV zaten sönük)
+            var mf = oyun.mufettis;
+            if (mf.faz == "iceride" && mf.fener && devriyeMufettis != null)
+            {
+                tvIsigi.transform.position = devriyeMufettis.position + devriyeMufettis.forward * 1.6f + Vector3.up * 1.0f;
+                tvIsigi.renk = new Color(1f, 0.92f, 0.7f);
+                tvIsigi.carpan = 1.4f;
+            }
+            else { tvIsigi.transform.position = tvIsikKonum; tvIsigi.renk = tvIsikRenk; }
 
             Color amb = guc ? ortam.ortamIsigi : new Color(0.022f, 0.022f, 0.03f);
             if (oyun.alarm) amb.r += 0.12f + 0.08f * Mathf.Sin(t * 12);

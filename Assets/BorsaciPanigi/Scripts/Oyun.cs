@@ -90,8 +90,19 @@ namespace BorsaciPanigi
 
     public class PcDurum { public float bekle, zipla; public int yumruk; public string manset = "CEO KAÇTI!!!"; }
     public class RafDurum { public float bekle, kivilcim; }
-    /// <summary>faz: yok → adim → bakiyor (kapı camı) ya da iceride (devriye) → gidiyor.</summary>
-    public class MufettisDurum { public string faz = "yok"; public float t, sonraki, yol; public bool yakaladi, goruyor; }
+    /// <summary>
+    /// faz: yok → adim → bakiyor (kapı camı) → gidiyor, ya da yok → adim → iceride (içeri girer).
+    /// İçeride mod: "rota" (rastgele dolaşır), "takip" (oyuncuya yürür), "cikis" (kapıya döner).
+    /// </summary>
+    public class MufettisDurum
+    {
+        public string faz = "yok", mod = "";
+        public float t, sonraki, plan, kalan;
+        public bool yakaladi, goruyor, fener;
+        public int dugum, onceki = -1, adim;
+        public Vector3 konum;
+        public List<int> rota = new List<int>();
+    }
     public class Istatistik { public int dosya, haber, damacana, alarm, telefon, devre; public float sari; }
     public class Sabit { public string ad; public Func<string> ipucu; public Action e, tik; }
     public class Hedef { public Esya esya; public Sabit sabit; }
@@ -112,6 +123,8 @@ namespace BorsaciPanigi
         public float modemKopuk, modemSonraki, modemBekle;
         /// <summary>Planlı kesinti: sıradaki kesintinin sırası ve kalan süre.</summary>
         public int kesintiSira; public float kesintiKalan; public bool kesintiKesti;
+        /// <summary>Bu kesintide müfettiş fenerle girdi mi (elektrik gelince sıfırlanır).</summary>
+        public bool karanlikGeldi;
         /// <summary>Son sabotajın zamanı (devriye müfettişi suçüstü yakalasın diye).</summary>
         public float sonSabotaj = -99;
         /// <summary>Pager'ın sağ altındaki uyarı (kural sayaçları).</summary>
@@ -392,15 +405,16 @@ namespace BorsaciPanigi
                     satirlar.Insert(0, $"• YENİ · MODEM: bağlantı arada {Mathf.RoundToInt(A.modemSure)} sn kopar; botlar ve terminal susar, hisse kayar. Fişi sen de çekebilirsin");
                     break;
                 case BolumKurali.PlanliKesinti:
-                    satirlar.Insert(0, $"• YENİ · PLANLI KESİNTİ: {string.Join(" ve ", (A.kesintiZamanlari ?? new float[0]).Select(z => Ekranlar.ZamanYaz(z)))}'te {Mathf.RoundToInt(A.kesintiSure)} sn karanlık; hisse kayar, müfettiş seni göremez");
+                    satirlar.Insert(0, $"• YENİ · PLANLI KESİNTİ: {string.Join(" ve ", (A.kesintiZamanlari ?? new float[0]).Select(z => Ekranlar.ZamanYaz(z)))}'te {Mathf.RoundToInt(A.kesintiSure)} sn karanlık; hisse kayar, müfettiş fenerle girer");
                     break;
                 case BolumKurali.Devriye:
-                    satirlar.Insert(0, "• YENİ · DEVRİYE: müfettiş salonda yürür; görüş alanındayken sabotaj yapma, kaçak eşya tutma");
+                    satirlar.Insert(0, "• YENİ · DEVRİYE: müfettiş içeri girip dolaşır, bazen seni takip eder; kaçak eşya tutma");
                     break;
             }
             if (A.devreKesiciSure > 0 && A.devreKesiciHak > 0)
                 satirlar.Add($"• Devre kesici: ilk {A.devreKesiciHak} kırmızıda işlemler {Mathf.RoundToInt(A.devreKesiciSure)} sn durur");
-            satirlar.Add($"• Müfettiş her görüşte bir SPK tedbiri, {A.supheMax}. kez işlem yasağı");
+            satirlar.Add($"• Müfettiş her görüşte bir SPK tedbiri, {A.supheMax}. şüphede işlem yasağı");
+            satirlar.Add("• Elektrik kesilirse müfettiş fenerle girer; içerideyken sabotajı görürse 2 şüphe");
             satirlar.Add($"• ★★★: batır · sarıda %{A.yildizSari} · {b.GorevYazi}");
             return string.Join("\n", satirlar);
         }
@@ -557,9 +571,7 @@ namespace BorsaciPanigi
         // ---------- 7. Kaos olayları ----------
         void OlaylarGuncelle(float dt)
         {
-            var mf = oyun.mufettis;
-            if (Bolum.kural == BolumKurali.Devriye) DevriyeGuncelle(dt); // müfettiş kapıdan bakmaz, salonda yürür
-            else MufettisKapida(dt);
+            MufettisGuncelle(dt);
             OdulVeSayaclar(dt);
         }
 
@@ -657,16 +669,20 @@ namespace BorsaciPanigi
             }
         }
 
-        void MufettisYakaladi(string soz)
+        /// <param name="kat">Kaç şüphe yazılır (içeride sabotajı suçüstü görürse 2)</param>
+        void MufettisYakaladi(string soz, int kat = 1)
         {
             oyun.mufettis.yakaladi = true;
-            oyun.supheler++;
+            int once = oyun.supheler;
+            oyun.supheler = Mathf.Min(A.supheMax, oyun.supheler + kat);
             Ses.Duduk();
             Hud.Altyazi(soz, "MÜFETTİŞ", 3);
             Konusma.Konus(soz, 0.95f);
             if (oyun.supheler >= A.supheMax) { Zamanla(() => OyunBitti(false, "mufettis"), 1.2f); return; }
             // Her şüphe sıradaki SPK tedbirini getirir (müfettişin sözü okunduktan sonra)
-            string ad = oyun.Tedbir, aciklama = TedbirAciklama(oyun.supheler - 1);
+            var yeni = Enumerable.Range(once, oyun.supheler - once).ToArray();
+            string ad = string.Join(" + ", yeni.Select(i => OyunDurumu.TEDBIRLER[Mathf.Min(i, OyunDurumu.TEDBIRLER.Length - 1)]));
+            string aciklama = string.Join(" ", yeni.Select(TedbirAciklama));
             Zamanla(() =>
             {
                 Hud.Altyazi($"SPK TEDBİRİ: {ad}! {aciklama}", "SPK", 4);

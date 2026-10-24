@@ -125,6 +125,7 @@ namespace BorsaciPanigi
             Serbest(e, GuvenliKonum(e, kamGoz + kamIleri * 0.45f + Vector3.down * 0.15f));
             e.rb.linearVelocity = kamIleri * A.firlatma + Vector3.up * 1.6f;
             e.rb.angularVelocity = kamSag * Random.Range(-8f, 8f);
+            if (e.t.kacak) oyun.sonSabotaj = oyun.gecen; // bidon ya da dosya fırlatmak da suçüstü sayılır
             Ses.Vin();
         }
 
@@ -147,7 +148,7 @@ namespace BorsaciPanigi
             oyun.sallanti = Mathf.Max(oyun.sallanti, 0.1f);
             Ses.Yumruk();
             oyun.sonSabotaj = oyun.gecen;
-            if (MufettisGoruyor() && !oyun.mufettis.yakaladi) MufettisYakaladi("Klavyeye niye vuruyorsun sen?!");
+            if (MufettisGoruyor() && !oyun.mufettis.yakaladi) SabotajGoruldu("Klavyeye niye vuruyorsun sen?!");
             if (p.yumruk >= A.yumrukGereken)
             {
                 p.yumruk = 0; p.bekle = A.haberBekleme; p.manset = Sec(Bolum.pcMansetleri);

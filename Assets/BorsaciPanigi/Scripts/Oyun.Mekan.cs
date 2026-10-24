@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -26,8 +27,11 @@ namespace BorsaciPanigi
         [Tooltip("Mekana göre boyanan duvarlar, zeminler, tavan")] public Renderer[] boyaDuvar, boyaZemin, boyaTavan;
         public Renderer[] modemLedleri = new Renderer[0];
         [Tooltip("Kontrol odasındaki şebeke haritasının düğümleri")] public Renderer[] sebekeLedleri = new Renderer[0];
-        [Tooltip("Devriye gezen müfettiş (havalimanı)")] public Transform devriyeMufettis;
-        [Tooltip("Devriye yolu, kapıdan girip kapıdan çıkar")] public Transform[] devriyeYolu = new Transform[0];
+        [Header("İçeri giren müfettiş")]
+        [Tooltip("Devriye bölümünde ve elektrik kesilince içeri giren müfettiş")] public Transform devriyeMufettis;
+        public GameObject mufettisFeneri;
+        [Tooltip("Gezinme ağının noktaları; 0 numara kapı (giriş ve çıkış)")] public Transform[] devriyeDugum = new Transform[0];
+        [Tooltip("Ağın kenarları (nokta sıraları)")] public Vector2Int[] devriyeKenar = new Vector2Int[0];
 
         MaterialPropertyBlock boyaMpb;
         Color[] isikTaban;
@@ -65,7 +69,7 @@ namespace BorsaciPanigi
             ortam.ortamIsigi = mk.ortam; ortam.sis = mk.sis;
         }
 
-        System.Collections.Generic.IEnumerable<Renderer> Boyanacaklar() =>
+        IEnumerable<Renderer> Boyanacaklar() =>
             (boyaDuvar ?? new Renderer[0]).Concat(boyaZemin ?? new Renderer[0]).Concat(boyaTavan ?? new Renderer[0]).Where(r => r != null);
 
         void Boya(Renderer[] liste, Color c)
@@ -80,6 +84,7 @@ namespace BorsaciPanigi
         {
             oyun.modemSonraki = Rnd(A.modemAralik);
             if (devriyeMufettis != null) devriyeMufettis.gameObject.SetActive(false);
+            if (mufettisFeneri != null) mufettisFeneri.SetActive(false);
         }
 
         void KuralGuncelle(float dt)
@@ -154,35 +159,115 @@ namespace BorsaciPanigi
             }
         }
 
-        /// <summary>Müfettiş şu an seni görebilir mi (kapı camından ya da salonda devriyede)?</summary>
+        /// <summary>Müfettiş şu an seni görebilir mi (içeride görüş konisinde ya da kapı camından)?</summary>
         bool MufettisGoruyor()
         {
             var mf = oyun.mufettis;
-            if (Bolum.kural == BolumKurali.Devriye) return mf.faz == "iceride" && mf.goruyor;
+            if (mf.faz == "iceride") return mf.goruyor;
             if (mf.faz != "bakiyor") return false;
-            return !(Bolum.kural == BolumKurali.PlanliKesinti && !oyun.elektrik); // karanlıkta göremez
+            return !(Bolum.kural == BolumKurali.PlanliKesinti && !oyun.elektrik); // karanlıkta camdan göremez
         }
 
-        // ---------- Devriye: müfettiş salona girer, yolu yürür, görüş konisinde yakalar ----------
-        float YolUzunlugu()
+        /// <summary>Sabotaj (yumruk, öğütme, fırlatma) görüldü: içerideyse çift şüphe ve rapor için çıkışa koşar.</summary>
+        void SabotajGoruldu(string soz)
         {
-            float u = 0;
-            for (int i = 1; i < devriyeYolu.Length; i++) u += Vector3.Distance(devriyeYolu[i - 1].position, devriyeYolu[i].position);
-            return u;
+            if (oyun.mufettis.faz == "iceride") { MufettisYakaladi(soz, 2); MufettisCikisa(); }
+            else MufettisYakaladi(soz);
         }
 
-        Vector3 YolNoktasi(float d, out Vector3 yon)
+        bool MufettisVar => devriyeMufettis != null && devriyeDugum != null && devriyeDugum.Length > 1;
+
+        /// <summary>Her kare: elektrik kesilince fenerle girer; devriye bölümünde aralıklarla girer; yoksa kapı camından bakar.</summary>
+        void MufettisGuncelle(float dt)
         {
-            yon = Vector3.forward;
-            for (int i = 1; i < devriyeYolu.Length; i++)
+            var mf = oyun.mufettis;
+            bool devriye = MufettisVar && Bolum.kural == BolumKurali.Devriye;
+            if (oyun.elektrik) oyun.karanlikGeldi = false;
+            else if (MufettisVar && !oyun.karanlikGeldi && mf.faz != "iceride")
             {
-                Vector3 a = devriyeYolu[i - 1].position, b = devriyeYolu[i].position;
-                float u = Vector3.Distance(a, b);
-                yon = (b - a).normalized;
-                if (d <= u) return Vector3.Lerp(a, b, u > 0 ? d / u : 0);
-                d -= u;
+                oyun.karanlikGeldi = true; // her kesintide bir kez
+                MufettisGeliyor(true);
             }
-            return devriyeYolu[devriyeYolu.Length - 1].position;
+            if (MufettisVar && (mf.faz == "iceride" || (mf.faz == "adim" && (devriye || mf.fener)))) { DevriyeGuncelle(dt); return; }
+            if (devriye)
+            {
+                mf.t += dt;
+                if (mf.faz == "yok" && oyun.gecen > mf.sonraki) MufettisGeliyor(false);
+                return;
+            }
+            MufettisKapida(dt);
+        }
+
+        void MufettisGeliyor(bool fener)
+        {
+            var mf = oyun.mufettis;
+            mf.faz = "adim"; mf.t = 0; mf.fener = fener; mf.yakaladi = false;
+            Ses.Adimlar();
+            Hud.Altyazi(fener ? "(Karanlıkta ayak sesleri... müfettiş elinde fenerle geliyor!)" : "(Koridorda ayak sesleri... müfettiş içeri giriyor!)", "", 3);
+        }
+
+        // ---------- Gezinme ağı ----------
+        Vector3 Dugum(int i) { var p = devriyeDugum[i].position; return new Vector3(p.x, 0, p.z); }
+
+        IEnumerable<int> Komsular(int i)
+        {
+            foreach (var k in devriyeKenar)
+            {
+                if (k.x == i) yield return k.y;
+                else if (k.y == i) yield return k.x;
+            }
+        }
+
+        /// <summary>En kısa yol (genişlik öncelikli arama); başlangıç düğümü dahil değil.</summary>
+        List<int> Yol(int bas, int hedef)
+        {
+            var once = new Dictionary<int, int> { [bas] = -1 };
+            var kuyruk = new Queue<int>();
+            kuyruk.Enqueue(bas);
+            while (kuyruk.Count > 0)
+            {
+                int d = kuyruk.Dequeue();
+                if (d == hedef) break;
+                foreach (int k in Komsular(d)) if (!once.ContainsKey(k)) { once[k] = d; kuyruk.Enqueue(k); }
+            }
+            var yol = new List<int>();
+            if (!once.ContainsKey(hedef)) return yol;
+            for (int d = hedef; d != bas; d = once[d]) yol.Insert(0, d);
+            return yol;
+        }
+
+        int EnYakinDugum(Vector3 p)
+        {
+            int en = 0; float ed = float.MaxValue;
+            for (int i = 0; i < devriyeDugum.Length; i++)
+            {
+                var f = Dugum(i) - new Vector3(p.x, 0, p.z);
+                if (f.sqrMagnitude < ed) { ed = f.sqrMagnitude; en = i; }
+            }
+            return en;
+        }
+
+        /// <summary>Hedefe giden yol; müfettiş düğümün üstünde değilse önce o düğüme döner (masaların içinden geçmesin).</summary>
+        void RotaKur(int hedef)
+        {
+            var mf = oyun.mufettis;
+            if (mf.rota.Count > 0)
+            {
+                // Bir kenarın ortasında: gittiği düğümden devam eder (geri dönüp yerinde saymasın)
+                int ileri = mf.rota[0];
+                mf.rota = Yol(ileri, hedef);
+                mf.rota.Insert(0, ileri);
+                return;
+            }
+            mf.rota = Yol(mf.dugum, hedef);
+            if ((mf.konum - Dugum(mf.dugum)).sqrMagnitude > 0.01f) mf.rota.Insert(0, mf.dugum);
+        }
+
+        void MufettisCikisa()
+        {
+            var mf = oyun.mufettis;
+            mf.mod = "cikis";
+            RotaKur(0);
         }
 
         void DevriyeGuncelle(float dt)
@@ -190,40 +275,85 @@ namespace BorsaciPanigi
             var mf = oyun.mufettis;
             mf.t += dt;
             mf.goruyor = false;
-            if (devriyeMufettis == null || devriyeYolu.Length < 2) return;
-            if (mf.faz == "yok" && oyun.gecen > mf.sonraki)
+            if (mf.faz == "adim")
             {
-                mf.faz = "adim"; mf.t = 0; mf.yakaladi = false;
-                Ses.Adimlar();
-                Hud.Altyazi("(Koridorda ayak sesleri... müfettiş salona giriyor!)", "", 3);
-            }
-            else if (mf.faz == "adim" && mf.t > 3)
-            {
-                mf.faz = "iceride"; mf.t = 0; mf.yol = 0;
+                if (mf.t < (mf.fener ? 2f : 3f)) return;
+                // İçeri girer: rastgele bir rota ya da oyuncuyu takip
+                mf.faz = "iceride"; mf.t = 0; mf.plan = 0;
+                mf.dugum = 0; mf.onceki = -1; mf.konum = Dugum(0); mf.rota.Clear();
+                mf.mod = Random.value < 0.4f ? "takip" : "rota";
+                mf.adim = Random.Range(5, 10);
+                mf.kalan = Random.Range(12f, 18f);
                 Ses.Klink();
-                string soz = Sec(new[] { "Rutin denetim. Herkes yerinde kalsın.", "Kimse kıpırdamasın, kayıtlara bakıyorum.", "Bu salonda bir tuhaflık var..." });
+                string soz = mf.fener ? Sec(new[] { "Karanlıkta kim var orada?", "Elektrikler kesilmiş... ne saklıyorsunuz?" })
+                    : Sec(new[] { "Rutin denetim. Herkes yerinde kalsın.", "Kimse kıpırdamasın, kayıtlara bakıyorum.", "Bu ofiste bir tuhaflık var..." });
                 Hud.Altyazi(soz, "MÜFETTİŞ", 3);
                 Konusma.Konus(soz, 0.95f);
             }
-            else if (mf.faz == "iceride")
+            if (mf.faz != "iceride") return;
+
+            // Ne zaman çıkar: fenerliyse elektrik gelince, değilse süresi dolunca
+            if (mf.mod != "cikis" && (mf.fener ? oyun.elektrik : mf.t > mf.kalan)) MufettisCikisa();
+            if (mf.mod == "takip")
             {
-                mf.yol += dt * A.devriyeHiz;
-                if (mf.yol >= YolUzunlugu()) { mf.faz = "yok"; mf.sonraki = oyun.gecen + Rnd(A.mufettisAralik); devriyeMufettis.gameObject.SetActive(false); return; }
-                var p = YolNoktasi(mf.yol, out var yon);
-                devriyeMufettis.SetPositionAndRotation(new Vector3(p.x, 0, p.z), Quaternion.LookRotation(new Vector3(yon.x, 0, yon.z)));
-                // Görüş: koni içinde, menzilde ve arada duvar/bölme yoksa
-                var goz = devriyeMufettis.position + Vector3.up * 1.6f;
-                var fark = kamGoz - goz;
-                float mesafe = fark.magnitude;
-                if (mesafe < A.devriyeGorus && Vector3.Angle(devriyeMufettis.forward, new Vector3(fark.x, 0, fark.z)) < A.devriyeAci)
-                    mf.goruyor = !Physics.Raycast(goz, fark / mesafe, mesafe - 0.3f, ISIN_MASKESI, QueryTriggerInteraction.Ignore);
-                if (mf.goruyor && !mf.yakaladi)
+                mf.plan -= dt;
+                if (mf.plan <= 0) { mf.plan = 1.5f; RotaKur(EnYakinDugum(oyuncu.transform.position)); }
+            }
+            else if (mf.mod == "rota" && mf.rota.Count == 0)
+            {
+                if (mf.adim-- <= 0) MufettisCikisa();
+                else
                 {
-                    if (oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
-                    else if (oyun.gecen - oyun.sonSabotaj < 1.5f) MufettisYakaladi("Gördüm seni! Ne yapıyorsun orada?!");
+                    // Geldiği yöne dönmeden rastgele bir komşu (çıkmaz sokaksa geri döner)
+                    var k = Komsular(mf.dugum).Where(n => n != mf.onceki).ToList();
+                    if (k.Count == 0) k = Komsular(mf.dugum).ToList();
+                    if (k.Count > 0) mf.rota.Add(k[Random.Range(0, k.Count)]);
                 }
             }
-            devriyeMufettis.gameObject.SetActive(mf.faz == "iceride");
+
+            // Yürüyüş: rapor için çıkarken koşar
+            float hiz = A.devriyeHiz * (mf.mod == "cikis" && mf.yakaladi ? 1.7f : 1f);
+            var yon = devriyeMufettis.forward;
+            if (mf.rota.Count > 0)
+            {
+                var fark = Dugum(mf.rota[0]) - mf.konum;
+                float d = fark.magnitude;
+                if (d > 0.01f) yon = fark / d;
+                if (d <= hiz * dt) { mf.konum = Dugum(mf.rota[0]); mf.onceki = mf.dugum; mf.dugum = mf.rota[0]; mf.rota.RemoveAt(0); }
+                else mf.konum += yon * hiz * dt;
+            }
+            else if (mf.mod == "cikis" && mf.dugum == 0)
+            {
+                mf.faz = "yok"; mf.mod = ""; mf.fener = false;
+                mf.sonraki = oyun.gecen + Rnd(A.mufettisAralik);
+                devriyeMufettis.gameObject.SetActive(false);
+                return;
+            }
+            else if (mf.mod == "takip")
+            {
+                // Oyuncunun yanındaki düğümde: arada engel yoksa yaklaşır, 1,4 m'de durup bakar
+                var fark = oyuncu.transform.position - mf.konum; fark.y = 0;
+                float d = fark.magnitude;
+                if (d > 0.01f) yon = fark / d;
+                if (d > 1.4f && d < 4f && !Physics.Raycast(mf.konum + Vector3.up * 0.5f, yon, d - 0.3f, ISIN_MASKESI, QueryTriggerInteraction.Ignore))
+                    mf.konum += yon * hiz * 0.8f * dt;
+            }
+            devriyeMufettis.gameObject.SetActive(true);
+            devriyeMufettis.SetPositionAndRotation(mf.konum, Quaternion.Slerp(devriyeMufettis.rotation, Quaternion.LookRotation(yon), 1 - Mathf.Exp(-dt * 10)));
+            if (mufettisFeneri != null) mufettisFeneri.SetActive(mf.fener);
+
+            // Görüş: koni içinde, menzilde ve arada duvar/cam yoksa. Fenerle dar ve kısa.
+            var goz = mf.konum + Vector3.up * 1.6f;
+            var bak = kamGoz - goz;
+            float mesafe = bak.magnitude;
+            float menzil = mf.fener ? 6f : A.devriyeGorus, aci = mf.fener ? 28f : A.devriyeAci;
+            if (mesafe < menzil && Vector3.Angle(devriyeMufettis.forward, new Vector3(bak.x, 0, bak.z)) < aci)
+                mf.goruyor = !Physics.Raycast(goz, bak / mesafe, mesafe - 0.3f, ISIN_MASKESI, QueryTriggerInteraction.Ignore);
+            if (mf.goruyor && !mf.yakaladi && mf.mod != "cikis")
+            {
+                if (oyun.gecen - oyun.sonSabotaj < 1.5f) SabotajGoruldu("Gördüm seni! Bunu rapora yazıyorum!");
+                else if (oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
+            }
         }
 
         // ---------- Kurala özel görüntü ----------

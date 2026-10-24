@@ -29,33 +29,36 @@ namespace BorsaciPanigi.EditorAraclari
         static Renderer AEkran(string ad, Transform e, float x, float y, float z, Vector3 yon, float w, float h, RenderTexture rt, List<EkranKaydi> l) => Ekran(ad, e, x, y, -z, yon, w, h, rt, l);
 
         /// <summary>x sabit, z boyunca duvar; kapılar (merkez z, genişlik), üstlerinde lento.</summary>
-        static void DuvarX(string ad, Transform e, float x, float z0, float z1, float t, Material m, params (float c, float w)[] kapilar)
+        /// <remarks>Duvarlar zemine ve tavana 5 cm gömülür; uzat0/uzat1 uçları komşu dış duvarın içine uzatır (birleşimde çatlak olmasın).</remarks>
+        static void DuvarX(string ad, Transform e, float x, float z0, float z1, float t, Material m, float uzat0, float uzat1, params (float c, float w)[] kapilar)
         {
             var g = Grup(ad, e, Vector3.zero);
-            float cur = z0; int i = 0;
+            float cur = z0 - uzat0; int i = 0;
             foreach (var (c, w) in kapilar.OrderBy(k => k.c))
             {
                 float a = c - w / 2, b = c + w / 2;
-                if (a > cur) AK($"{ad}_{i++}", g, x, 0, (cur + a) / 2, t, AH, a - cur, m, true);
-                AK($"{ad}_Lento{i++}", g, x, ADH, c, t, AH - ADH, w, m);
+                if (a > cur) AK($"{ad}_{i++}", g, x, -0.05f, (cur + a) / 2, t, AH + 0.1f, a - cur, m, true);
+                AK($"{ad}_Lento{i++}", g, x, ADH, c, t, AH - ADH + 0.05f, w, m);
                 cur = b;
             }
-            if (z1 > cur) AK($"{ad}_{i}", g, x, 0, (cur + z1) / 2, t, AH, z1 - cur, m, true);
+            z1 += uzat1;
+            if (z1 > cur) AK($"{ad}_{i}", g, x, -0.05f, (cur + z1) / 2, t, AH + 0.1f, z1 - cur, m, true);
         }
 
         /// <summary>z sabit, x boyunca duvar; kapılar (merkez x, genişlik).</summary>
-        static void DuvarZ(string ad, Transform e, float z, float x0, float x1, float t, Material m, params (float c, float w)[] kapilar)
+        static void DuvarZ(string ad, Transform e, float z, float x0, float x1, float t, Material m, float uzat0, float uzat1, params (float c, float w)[] kapilar)
         {
             var g = Grup(ad, e, Vector3.zero);
-            float cur = x0; int i = 0;
+            float cur = x0 - uzat0; int i = 0;
             foreach (var (c, w) in kapilar.OrderBy(k => k.c))
             {
                 float a = c - w / 2, b = c + w / 2;
-                if (a > cur) AK($"{ad}_{i++}", g, (cur + a) / 2, 0, z, a - cur, AH, t, m, true);
-                AK($"{ad}_Lento{i++}", g, c, ADH, z, w, AH - ADH, t, m);
+                if (a > cur) AK($"{ad}_{i++}", g, (cur + a) / 2, -0.05f, z, a - cur, AH + 0.1f, t, m, true);
+                AK($"{ad}_Lento{i++}", g, c, ADH, z, w, AH - ADH + 0.05f, t, m);
                 cur = b;
             }
-            if (x1 > cur) AK($"{ad}_{i}", g, (cur + x1) / 2, 0, z, x1 - cur, AH, t, m, true);
+            x1 += uzat1;
+            if (x1 > cur) AK($"{ad}_{i}", g, (cur + x1) / 2, -0.05f, z, x1 - cur, AH + 0.1f, t, m, true);
         }
 
         /// <summary>x sabit cam bölme (alt panel + cam + dikmeler), ortada kapı boşluğu.</summary>
@@ -66,13 +69,13 @@ namespace BorsaciPanigi.EditorAraclari
             foreach (var (a, b) in new[] { (z0, kapiZ - ADW / 2), (kapiZ + ADW / 2, z1) })
             {
                 float zc = (a + b) / 2, uz = b - a;
-                AK("Taban", g, x, 0, zc, 0.12f, 0.9f, uz, taban);
+                AK("Taban", g, x, -0.05f, zc, 0.12f, 0.95f, uz, taban);
                 AC("CamCarpisma", g, x - 0.06f, 0, a, x + 0.06f, AH, b);
                 Cam(g, x, 0.9f + (AH - 0.9f) / 2, -zc, uz, AH - 0.9f);
-                AK("Dikme", g, x, 0, a + 0.04f, 0.1f, AH, 0.08f, Metal);
-                AK("Dikme", g, x, 0, b - 0.04f, 0.1f, AH, 0.08f, Metal);
+                AK("Dikme", g, x, -0.05f, a + 0.04f, 0.1f, AH + 0.1f, 0.08f, Metal);
+                AK("Dikme", g, x, -0.05f, b - 0.04f, 0.1f, AH + 0.1f, 0.08f, Metal);
             }
-            AK("Lento", g, x, ADH, kapiZ, 0.12f, AH - ADH, ADW, taban);
+            AK("Lento", g, x, ADH, kapiZ, 0.12f, AH - ADH + 0.05f, ADW, taban);
         }
 
         /// <summary>Kareli zemin (köşe renkli mesh, beyaz PSX malzemesi; mekan rengi çarpan olarak uygulanır).</summary>
@@ -110,7 +113,7 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Oturak", s, cx, 0.42f, sz, 0.5f, 0.08f, 0.48f, SandalyeM);
             AK("Sirtlik", s, cx, 0.5f, sz - d * 0.24f, 0.5f, 0.6f, 0.06f, SandalyeM);
             AK("Govde", s, cx, 0.05f, sz, 0.06f, 0.37f, 0.06f, Metal);
-            AK("Taban_1", s, cx, 0, sz, 0.5f, 0.05f, 0.05f, Metal); AK("Taban_2", s, cx, 0, sz, 0.05f, 0.05f, 0.5f, Metal);
+            AK("Taban_1", s, cx, 0, sz, 0.5f, 0.05f, 0.05f, Metal); AK("Taban_2", s, cx, 0, sz, 0.05f, 0.045f, 0.5f, Metal);
             AC("SandalyeCarpisma", s, cx - 0.27f, 0, sz - 0.27f, cx + 0.27f, 1.1f, sz + 0.27f);
         }
 
@@ -122,7 +125,7 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Monitor", pc, cx, 0.76f, cz + d * 0.1f, 0.44f, 0.4f, 0.36f, Bej);
             AK("MonitorArkasi", pc, cx, 0.8f, cz + d * 0.3f, 0.32f, 0.32f, 0.08f, Bej2);
             AK("Kasa", pc, cx - 0.5f, 0.76f, cz + d * 0.08f, 0.18f, 0.38f, 0.36f, Bej2);
-            AEkran("pc" + no, pc, cx, 0.965f, cz - d * 0.082f, sandalyeGuneyde ? Vector3.back : Vector3.forward, 0.34f, 0.27f, Varlik.RT("pc" + no, 128, 128), ekranlar);
+            AEkran("pc" + no, pc, cx, 0.965f, cz - d * 0.095f, sandalyeGuneyde ? Vector3.back : Vector3.forward, 0.34f, 0.27f, Varlik.RT("pc" + no, 128, 128), ekranlar);
             klavyeler.Add(AKM("Klavye", pc, cx, 0.755f, cz - d * 0.22f, 0.44f, 0.03f, 0.15f, M("Klavye", 0.72f, 0.68f, 0.57f), false, false).transform);
             AE(SabitTur.Bilgisayar, no, pc, cx - 0.32f, 0.72f, cz - 0.34f, cx + 0.32f, 1.2f, cz + 0.34f);
             return pc;
@@ -238,14 +241,14 @@ namespace BorsaciPanigi.EditorAraclari
             }), Beyaz);
 
             var duvarlar = Grup("Duvarlar", bina, Vector3.zero);
-            DuvarZ("Dis_Kuzey", duvarlar, 9.1f, -0.2f, 13.2f, 0.2f, Duvar);
-            DuvarZ("Dis_Guney", duvarlar, -0.1f, -0.2f, 13.2f, 0.2f, Duvar, (6.5f, 1.2f)); // müfettiş kapısı
-            DuvarX("Dis_Bati", duvarlar, -0.1f, 0f, 9f, 0.2f, Duvar);
-            DuvarX("Dis_Dogu", duvarlar, 13.1f, 0f, 9f, 0.2f, Duvar);
-            DuvarX("Ic_CayOcagi_Ofis", duvarlar, 3.5f, 0f, 4.5f, 0.12f, Duvar, (2.25f, ADW));
-            DuvarZ("Ic_CEO_CayOcagi", duvarlar, 4.5f, 0f, 3.44f, 0.12f, Duvar);
-            DuvarX("Ic_Arsiv_Ofis", duvarlar, 9.5f, 0f, 4.5f, 0.12f, Duvar, (2.25f, ADW));
-            DuvarZ("Ic_Sunucu_Arsiv", duvarlar, 4.5f, 9.56f, 13f, 0.12f, Duvar);
+            DuvarZ("Dis_Kuzey", duvarlar, 9.1f, -0.2f, 13.2f, 0.2f, Duvar, 0, 0);
+            DuvarZ("Dis_Guney", duvarlar, -0.1f, -0.2f, 13.2f, 0.2f, Duvar, 0, 0, (6.5f, 1.2f)); // müfettiş kapısı
+            DuvarX("Dis_Bati", duvarlar, -0.1f, 0f, 9f, 0.2f, Duvar, 0.1f, 0.1f);
+            DuvarX("Dis_Dogu", duvarlar, 13.1f, 0f, 9f, 0.2f, Duvar, 0.1f, 0.1f);
+            DuvarX("Ic_CayOcagi_Ofis", duvarlar, 3.5f, 0f, 4.5f, 0.12f, Duvar, 0.1f, 0, (2.25f, ADW));
+            DuvarZ("Ic_CEO_CayOcagi", duvarlar, 4.5f, 0f, 3.44f, 0.12f, Duvar, 0.1f, 0);
+            DuvarX("Ic_Arsiv_Ofis", duvarlar, 9.5f, 0f, 4.5f, 0.12f, Duvar, 0.1f, 0, (2.25f, ADW));
+            DuvarZ("Ic_Sunucu_Arsiv", duvarlar, 4.5f, 9.56f, 13f, 0.12f, Duvar, 0, 0.1f);
             CamBolmeX("Cam_CEO_Ofis", bina, 3.5f, 4.5f, 9f, 6.5f);
             CamBolmeX("Cam_Sunucu_Ofis", bina, 9.5f, 4.5f, 9f, 6.5f);
 
@@ -254,15 +257,15 @@ namespace BorsaciPanigi.EditorAraclari
             // Kuzeyde dev borsa ekranı
             var borsa = AG("BorsaEkrani", ofis, 6.5f, 0, 8.95f);
             AK("Cerceve", borsa, 6.5f, 0.95f, 8.95f, 3.9f, 1.8f, 0.08f, M("EkranCercevesi", 0.06f, 0.06f, 0.07f));
-            AEkran("borsa", borsa, 6.5f, 1.85f, 8.9f, Vector3.back, 3.6f, 1.55f, Varlik.RT("borsa", 512, 256), ekranlar);
+            AEkran("borsa", borsa, 6.5f, 1.85f, 8.89f, Vector3.back, 3.6f, 1.55f, Varlik.RT("borsa", 512, 256), ekranlar);
             AK("Hoparlor", borsa, 6.5f, 0.55f, 8.88f, 0.3f, 0.25f, 0.15f, Koyu);
             // Duvar saati ve kuzeydoğuda televizyon (ödül haberleri)
             AK("DuvarSaati", ofis, 4.3f, 2.02f, 8.97f, 0.35f, 0.35f, 0.05f, Koyu);
-            AK("SaatKadrani", ofis, 4.3f, 2.05f, 8.94f, 0.29f, 0.29f, 0.01f, M("SaatKadrani", 0.9f, 0.9f, 0.86f));
+            AK("SaatKadrani", ofis, 4.3f, 2.05f, 8.935f, 0.29f, 0.29f, 0.01f, M("SaatKadrani", 0.9f, 0.9f, 0.86f));
             var tv = AG("Televizyon", ofis, 9.0f, 1.9f, 8.9f);
             AK("Govde", tv, 9.0f, 1.58f, 8.77f, 0.72f, 0.62f, 0.35f, M("TvGovde", 0.12f, 0.12f, 0.13f));
             AK("Aski", tv, 9.0f, 1.8f, 8.97f, 0.2f, 0.1f, 0.06f, Metal);
-            AEkran("tv", tv, 9.0f, 1.9f, 8.585f, Vector3.back, 0.56f, 0.42f, Varlik.RT("tv", 128, 128), ekranlar);
+            AEkran("tv", tv, 9.0f, 1.9f, 8.575f, Vector3.back, 0.56f, 0.42f, Varlik.RT("tv", 128, 128), ekranlar);
 
             // Müfettiş kapısı (güney dış duvar, buzlu cam)
             var kapi = AG("MufettisKapisi", ofis, 6.5f, 0, 0);
@@ -272,7 +275,7 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Pervaz_Ust", kapi, 6.5f, ADH, 0.02f, 1.32f, 0.08f, 0.12f, pervaz);
             AK("Kol", kapi, 6.9f, 1.0f, 0.05f, 0.06f, 0.06f, 0.1f, M("KapiKolu", 0.75f, 0.66f, 0.3f));
             AK("AcilCikis", kapi, 6.5f, 2.38f, 0.04f, 0.5f, 0.16f, 0.06f, M("AcilCikis", 0.15f, 0.8f, 0.35f, 1));
-            AEkran("kapi", kapi, 6.5f, 1.4f, 0.015f, Vector3.forward, 0.9f, 1.1f, Varlik.RT("kapi", 128, 256), ekranlar);
+            AEkran("kapi", kapi, 6.5f, 1.4f, 0.025f, Vector3.forward, 0.9f, 1.1f, Varlik.RT("kapi", 128, 256), ekranlar);
 
             var klavyeler = new List<Transform>();
             var kagit = M("Kagit", 0.9f, 0.9f, 0.86f);
@@ -287,7 +290,7 @@ namespace BorsaciPanigi.EditorAraclari
             var terminal = AG("Terminal", senin, 6.05f, 0.76f, 4.6f);
             AK("Monitor", terminal, 6.05f, 0.76f, 4.62f, 0.52f, 0.44f, 0.36f, M("TerminalMonitor", 0.26f, 0.28f, 0.3f));
             AK("GeriAlimDugmesi", terminal, 6.05f, 0.76f, 4.3f, 0.16f, 0.06f, 0.1f, M("GeriAlimDugmesi", 0.9f, 0.1f, 0.08f, 0.6f));
-            AEkran("terminal", terminal, 6.05f, 0.99f, 4.435f, Vector3.back, 0.42f, 0.31f, Varlik.RT("terminal", 128, 128), ekranlar);
+            AEkran("terminal", terminal, 6.05f, 0.99f, 4.425f, Vector3.back, 0.42f, 0.31f, Varlik.RT("terminal", 128, 128), ekranlar);
             AE(SabitTur.Terminal, -1, terminal, 5.75f, 0.72f, 4.2f, 6.35f, 1.3f, 4.85f);
             AK("KagitYigini", senin, 6.55f, 0.76f, 4.7f, 0.22f, 0.06f, 0.3f, kagit);
 
@@ -324,8 +327,8 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Makine", faks, 0.35f, 0.8f, 5.3f, 0.4f, 0.15f, 0.36f, Bej);
             AK("Kagit", faks, 0.3f, 0.95f, 5.3f, 0.04f, 0.12f, 0.3f, M("FaksKagidi", 0.95f, 0.95f, 0.9f));
             AK("MisafirKoltugu", ceo, 2.8f, 0, 8.3f, 0.7f, 0.5f, 0.7f, M("DeriKoltuk", 0.35f, 0.15f, 0.1f), true);
-            var poster = AG("Poster", ceo, 0.015f, 1.65f, 6.6f);
-            AEkran("poster", poster, 0.015f, 1.65f, 6.6f, Vector3.right, 0.85f, 1.15f, Varlik.RT("poster", 128, 256), ekranlar);
+            var poster = AG("Poster", ceo, 0.02f, 1.65f, 6.6f);
+            AEkran("poster", poster, 0.02f, 1.65f, 6.6f, Vector3.right, 0.85f, 1.15f, Varlik.RT("poster", 128, 256), ekranlar);
 
             // ================= Çay ocağı (su sebili: damacana buradan gelir) =================
             var cay = Grup("CayOcagi", K, Vector3.zero);
@@ -333,7 +336,7 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Semaver", cay, 0.3f, 0.9f, 1.0f, 0.3f, 0.4f, 0.3f, Metal);
             AK("KahveMakinesi", cay, 0.3f, 0.9f, 2.1f, 0.3f, 0.35f, 0.3f, Koyu);
             AK("Masa_Cay", cay, 2.1f, 0, 2.0f, 0.8f, 0.75f, 0.8f, MasaM, true);
-            AEkran("borsa", cay, 1.75f, 1.9f, 4.43f, Vector3.back, 0.6f, 0.4f, Varlik.RT("borsa", 512, 256), ekranlar);
+            AEkran("borsa", cay, 1.75f, 1.9f, 4.42f, Vector3.back, 0.6f, 0.4f, Varlik.RT("borsa", 512, 256), ekranlar);
             float sx = 0.4f, sz = 3.9f;
             var sebil = AG("Sebil", cay, sx, 0, sz);
             AK("Govde", sebil, sx, 0, sz, 0.42f, 1.0f, 0.42f, M("Sebil", 0.88f, 0.88f, 0.85f), true);
@@ -406,7 +409,7 @@ namespace BorsaciPanigi.EditorAraclari
             var dolap = AG("DosyaDolabi", arsiv, dx_, 0, dz_);
             AK("Govde", dolap, dx_, 0, dz_, 0.55f, 1.0f, 0.6f, M("DosyaDolabi", 0.48f, 0.5f, 0.46f), true);
             foreach (float y in new[] { 0.15f, 0.45f, 0.75f }) AK("Cekmece", dolap, dx_, y, dz_ - 0.3f, 0.5f, 0.2f, 0.02f, M("Cekmece", 0.4f, 0.42f, 0.38f));
-            AEkran("borsa", arsiv, 12.1f, 1.9f, 4.43f, Vector3.back, 0.6f, 0.4f, Varlik.RT("borsa", 512, 256), ekranlar);
+            AEkran("borsa", arsiv, 12.1f, 1.9f, 4.42f, Vector3.back, 0.6f, 0.4f, Varlik.RT("borsa", 512, 256), ekranlar);
             AK("CopKovasi", arsiv, 9.85f, 0, 3.5f, 0.3f, 0.4f, 0.3f, M("CopKovasi", 0.25f, 0.27f, 0.3f), true);
 
             // ================= Şirket mekanları (Kesintron, Firar) =================
@@ -480,6 +483,7 @@ namespace BorsaciPanigi.EditorAraclari
             oyun.sunucuLedleri = ledler.ToArray();
             oyun.sartelKolu = kol;
             oyun.ekranlar = ekranlar.ToArray();
+            MufettisKurAtlas(K, oyun);
             OrtakBitir(sahne, sahneYolu, K, oyun, new Vector3(6.5f, 0, 3.2f), Quaternion.identity);
         }
 
@@ -491,16 +495,16 @@ namespace BorsaciPanigi.EditorAraclari
             // Açık ofisin batı duvarında şebeke haritası (çay ocağı kapısının kuzeyi), doğuya bakar
             var harita = AG("SebekeHaritasi", g, 3.57f, 1.1f, 3.65f);
             AK("Cerceve", harita, 3.585f, 1.05f, 3.65f, 0.05f, 1.5f, 1.55f, M("EkranCercevesi", 0.06f, 0.06f, 0.07f));
-            AK("Zemin", harita, 3.61f, 1.12f, 3.65f, 0.02f, 1.36f, 1.42f, M("HaritaZemin", 0.04f, 0.07f, 0.13f, 0.3f));
+            AK("Zemin", harita, 3.625f, 1.12f, 3.65f, 0.02f, 1.36f, 1.42f, M("HaritaZemin", 0.04f, 0.07f, 0.13f, 0.3f));
             var hat = M("SebekeHatti", 0.15f, 0.45f, 0.6f, 0.8f);
             float[] ys = { 1.4f, 1.8f, 2.2f }, zs = { 3.1f, 3.47f, 3.84f, 4.2f };
-            foreach (float y in ys) AK("Hat", harita, 3.625f, y - 0.01f, 3.65f, 0.01f, 0.02f, 1.2f, hat);
-            foreach (float z in zs) AK("Hat", harita, 3.625f, ys[0], z, 0.01f, ys[2] - ys[0], 0.02f, hat);
+            foreach (float y in ys) AK("Hat", harita, 3.645f, y - 0.01f, 3.65f, 0.01f, 0.02f, 1.2f, hat);
+            foreach (float z in zs) AK("Hat", harita, 3.645f, ys[0], z, 0.01f, ys[2] - ys[0], 0.02f, hat);
             var dugumMat = M("SebekeDugumu", 0.25f, 0.95f, 0.45f, 1);
             var dugumler = new List<Renderer>();
             foreach (float y in ys) foreach (float z in zs)
-                dugumler.Add(AKM("Dugum", harita, 3.635f, y, z, 0.03f, 0.08f, 0.08f, dugumMat, false, false).GetComponent<Renderer>());
-            AK("Simsek", harita, 3.63f, 2.32f, 3.1f, 0.02f, 0.18f, 0.1f, M("KesintronSari", 0.95f, 0.75f, 0.1f, 0.6f));
+                dugumler.Add(AKM("Dugum", harita, 3.655f, y, z, 0.03f, 0.08f, 0.08f, dugumMat, false, false).GetComponent<Renderer>());
+            AK("Simsek", harita, 3.65f, 2.32f, 3.1f, 0.02f, 0.18f, 0.1f, M("KesintronSari", 0.95f, 0.75f, 0.1f, 0.6f));
             oyun.sebekeLedleri = dugumler.ToArray();
 
             // Boş asistan masasında kontrol konsolu
@@ -521,7 +525,7 @@ namespace BorsaciPanigi.EditorAraclari
                 AK("UyariSeridi", g, 9.43f, 0.6f, z, 0.02f, 0.2f, 0.45f, s++ % 2 == 0 ? sari : Koyu);
             }
             AK("YuksekGerilim", g, 9.43f, 2.25f, 6.5f, 0.02f, 0.3f, 0.4f, sari);
-            AK("YuksekGerilimIsareti", g, 9.42f, 2.32f, 6.5f, 0.02f, 0.14f, 0.08f, Koyu);
+            AK("YuksekGerilimIsareti", g, 9.405f, 2.32f, 6.5f, 0.02f, 0.14f, 0.08f, Koyu);
             var torba = M("CopTorbasi", 0.2f, 0.22f, 0.24f);
             AK("Torba", g, 10.8f, 0, 3.0f, 0.5f, 0.6f, 0.45f, torba, true);
             AK("Torba", g, 11.4f, 0, 2.5f, 0.45f, 0.5f, 0.45f, torba, true);
@@ -542,17 +546,17 @@ namespace BorsaciPanigi.EditorAraclari
             // Güney duvarında, kapının doğusunda kalkış panosu (kuzeye bakar)
             var pano = AG("KalkisPanosu", g, 8.3f, 1.8f, 0.02f);
             AK("Cerceve", pano, 8.3f, 1.2f, 0.03f, 2.2f, 1.2f, 0.06f, M("EkranCercevesi", 0.06f, 0.06f, 0.07f));
-            AEkran("pano", pano, 8.3f, 1.8f, 0.07f, Vector3.forward, 2.0f, 1.0f, Varlik.RT("pano", 256, 128), ekranlar);
+            AEkran("pano", pano, 8.3f, 1.8f, 0.085f, Vector3.forward, 2.0f, 1.0f, Varlik.RT("pano", 256, 128), ekranlar);
 
             // Kapının batısında pist manzaralı cam şerit ve uçak silueti
             var cam = AG("PistCami", g, 4.7f, 1.0f, 0.02f);
             AK("Gokyuzu", cam, 4.7f, 1.0f, 0.015f, 2.1f, 1.3f, 0.02f, M("Gokyuzu", 0.45f, 0.62f, 0.85f, 0.9f));
-            AK("Pist", cam, 4.7f, 1.0f, 0.03f, 2.1f, 0.2f, 0.01f, M("Pist", 0.25f, 0.27f, 0.3f, 0.5f));
-            foreach (float x in new[] { 3.7f, 4.7f, 5.7f }) AK("Kayit", cam, x, 1.0f, 0.04f, 0.07f, 1.3f, 0.04f, Metal);
+            AK("Pist", cam, 4.7f, 1.0f, 0.035f, 2.1f, 0.2f, 0.01f, M("Pist", 0.25f, 0.27f, 0.3f, 0.5f));
+            foreach (float x in new[] { 3.7f, 4.7f, 5.7f }) AK("Kayit", cam, x, 1.0f, 0.07f, 0.07f, 1.3f, 0.04f, Metal);
             var ucak = M("Ucak", 0.95f, 0.95f, 0.97f, 0.9f);
-            AK("Govde", cam, 4.9f, 1.55f, 0.035f, 1.3f, 0.16f, 0.01f, ucak);
-            AK("Kanat", cam, 4.9f, 1.5f, 0.037f, 0.35f, 0.06f, 0.01f, ucak);
-            AK("Kuyruk", cam, 4.3f, 1.68f, 0.037f, 0.15f, 0.25f, 0.01f, ucak);
+            AK("Govde", cam, 4.9f, 1.55f, 0.05f, 1.3f, 0.16f, 0.01f, ucak);
+            AK("Kanat", cam, 4.9f, 1.5f, 0.06f, 0.35f, 0.06f, 0.01f, ucak);
+            AK("Kuyruk", cam, 4.3f, 1.68f, 0.06f, 0.15f, 0.25f, 0.01f, ucak);
 
             // Panonun altında üç kişilik bekleme koltuğu, kapı yanında bavullar
             var koltuk = M("Koltuk", 0.2f, 0.3f, 0.55f);
@@ -575,32 +579,10 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Cubuk_1", tabela, 6.1f, 2.4f, 1.3f, 0.02f, 0.3f, 0.02f, Metal);
             AK("Cubuk_2", tabela, 6.9f, 2.4f, 1.3f, 0.02f, 0.3f, 0.02f, Metal);
             AK("Tabela", tabela, 6.5f, 2.1f, 1.3f, 1.1f, 0.3f, 0.06f, M("TabelaSari", 0.95f, 0.78f, 0.1f, 0.6f));
-            AK("Ok", tabela, 6.15f, 2.21f, 1.265f, 0.2f, 0.08f, 0.01f, Koyu);
-            AK("Yedi", tabela, 6.85f, 2.17f, 1.265f, 0.08f, 0.16f, 0.01f, Koyu);
+            AK("Ok", tabela, 6.15f, 2.21f, 1.255f, 0.2f, 0.08f, 0.01f, Koyu);
+            AK("Yedi", tabela, 6.85f, 2.17f, 1.255f, 0.08f, 0.16f, 0.01f, Koyu);
 
-            // Devriye müfettişi: önü +z (yürüdüğü yöne döner)
-            float mx = 6.5f, mz = 0.4f;
-            var muf = AG("DevriyeMufettisi", g, mx, 0, mz);
-            var palto = M("Trenckot", 0.55f, 0.45f, 0.3f);
-            var koyuGri = M("MufettisKoyu", 0.12f, 0.12f, 0.14f);
-            AK("Bacak_Sol", muf, mx - 0.1f, 0, mz, 0.14f, 0.8f, 0.16f, koyuGri);
-            AK("Bacak_Sag", muf, mx + 0.1f, 0, mz, 0.14f, 0.8f, 0.16f, koyuGri);
-            AK("Palto", muf, mx, 0.7f, mz, 0.52f, 0.78f, 0.32f, palto);
-            AK("Kol_Sol", muf, mx - 0.32f, 0.78f, mz, 0.12f, 0.66f, 0.14f, palto);
-            AK("Kol_Sag", muf, mx + 0.32f, 0.78f, mz + 0.08f, 0.12f, 0.6f, 0.14f, palto);
-            AK("Bas", muf, mx, 1.5f, mz, 0.24f, 0.26f, 0.24f, M("Ten", 0.85f, 0.68f, 0.52f));
-            AK("SapkaKenari", muf, mx, 1.74f, mz, 0.42f, 0.03f, 0.42f, koyuGri);
-            AK("Sapka", muf, mx, 1.77f, mz, 0.26f, 0.13f, 0.26f, koyuGri);
-            AK("Klasor", muf, mx + 0.32f, 0.95f, mz + 0.2f, 0.06f, 0.3f, 0.24f, M("Klasor", 0.85f, 0.2f, 0.15f));
-            oyun.devriyeMufettis = muf;
-
-            // Devriye yolu: kapıdan girer, batı koridorundan kuzeye, borsa ekranının önünden doğu koridoruna, kapıya döner.
-            // Cam bölmelerin ardını (CEO odası, sunucu odası) göremez.
-            var yol = Grup("DevriyeYolu", g, Vector3.zero);
-            var noktalar = new List<Transform>();
-            foreach (var (x, z) in new[] { (6.5f, 0.4f), (6.5f, 2.8f), (3.95f, 2.8f), (3.95f, 8.2f), (9.1f, 8.2f), (9.1f, 2.8f), (6.5f, 2.8f), (6.5f, 0.4f) })
-                noktalar.Add(AG("Nokta_" + (noktalar.Count + 1), yol, x, 0, z));
-            oyun.devriyeYolu = noktalar.ToArray();
+            // Müfettiş modeli ve gezinme ağı bütün sahnede ortak (SahneInsaci.Mufettis.cs)
 
             return new MekanKaydi
             {

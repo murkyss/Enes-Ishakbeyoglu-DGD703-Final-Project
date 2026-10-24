@@ -23,7 +23,8 @@ namespace BorsaciPanigi
         readonly List<EsyaSablonu> esyaSablonlari = new List<EsyaSablonu>();
         Vector3[] klavyeTaban;
         Quaternion[] klavyeDonusTaban;
-        Vector3 ahizeTaban, kolTaban;
+        Vector3 ahizeTaban, kolTaban, tvIsikKonum;
+        Color tvIsikRenk;
 
         void SahneyiBagla()
         {
@@ -43,6 +44,7 @@ namespace BorsaciPanigi
             mpb = new MaterialPropertyBlock();
             ekranMpb = new MaterialPropertyBlock();
             ortam.oyunYaziyor = true;
+            tvIsikKonum = tvIsigi.transform.position; tvIsikRenk = tvIsigi.renk;
         }
 
         Esya EsyaUret(Esya kaynak, Vector3 konum, Quaternion donus)

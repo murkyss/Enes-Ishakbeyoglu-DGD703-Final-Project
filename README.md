@@ -35,6 +35,10 @@
 - **Devre kesici:** kırmızıya ilk girişte işlemler 8 sn durur (fiyat donar, mesai akar). Hak bitince kırmızı doğrudan alarm.
 - **SPK tedbirleri:** müfettiş her gördüğünde sıradaki tedbir gelir: brüt takas (geri alım yavaşlar),
   tek fiyat (ekranlar 10 sn'de bir güncellenir); 3. şüphe işlem yasağı, oyun biter.
+- **İçeri giren müfettiş:** elektrik kesilince (her bölümde) elinde fenerle, devriye bölümünde aralıklarla içeri girer.
+  Odaları bağlayan bir yol ağında ya rastgele bir rota çizer ya da oyuncuyu takip eder. Elde kaçak eşya görürse 1,
+  sabotaj (yumruk, öğütme, kaçak fırlatma) görürse 2 şüphe yazar ve rapor için çıkışa koşar. Cam bölmelerin ardını göremez;
+  fenerle görüşü dar ve kısadır.
 
 ## Kampanya
 

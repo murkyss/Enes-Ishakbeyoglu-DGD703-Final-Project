@@ -43,7 +43,7 @@ namespace BorsaciPanigi.EditorAraclari
             }
             var leke = M("YagLekesi", 0.12f, 0.12f, 0.11f);
             foreach (var (x, z, s) in new[] { (-2.7f, 3.6f, 1.1f), (1.6f, 0.6f, 0.8f), (-5.6f, -3.2f, 1.3f) })
-                Kutu("YagLekesi", g, x, 0.002f, z, s, 0.004f, s * 0.7f, leke);
+                Kutu("YagLekesi", g, x, 0.004f, z, s, 0.006f, s * 0.7f, leke);
 
             // Açık tavan kirişleri (asma tavan ızgarası yok)
             var kirisMat = M("Kiris", 0.3f, 0.22f, 0.15f);
@@ -78,8 +78,8 @@ namespace BorsaciPanigi.EditorAraclari
             Kutu("Cerceve", tahta, 2.8f, 0.95f, 4.97f, 2.3f, 1.15f, 0.04f, Metal);
             Kutu("Yuzey", tahta, 2.8f, 1.0f, 4.94f, 2.2f, 1.05f, 0.02f, M("Tahta", 0.95f, 0.95f, 0.93f));
             var kalem = M("TahtaKalemi", 0.85f, 0.15f, 0.12f);
-            for (int i = 0; i < 6; i++) Kutu("Grafik_" + (i + 1), tahta, 1.95f + i * 0.33f, 1.2f + i * 0.13f, 4.925f, 0.33f, 0.035f, 0.01f, kalem);
-            Kutu("Ok", tahta, 3.85f, 1.86f, 4.925f, 0.06f, 0.14f, 0.01f, kalem);
+            for (int i = 0; i < 6; i++) Kutu("Grafik_" + (i + 1), tahta, 1.95f + i * 0.33f, 1.2f + i * 0.13f, 4.915f, 0.33f, 0.035f, 0.01f, kalem);
+            Kutu("Ok", tahta, 3.85f, 1.86f, 4.915f, 0.06f, 0.14f, 0.01f, kalem);
 
             // Mama kolileri ve masada pizza kutuları
             var koli = M("Koli", 0.62f, 0.45f, 0.26f);

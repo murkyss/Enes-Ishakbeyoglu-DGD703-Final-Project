@@ -457,7 +457,11 @@ namespace BorsaciPanigi
             Yaz(B.pElektrik, o.uyari != "" ? o.uyari : o.elektrik ? "" : "ELEKTRİK YOK");
             string tedbir = o.supheler > 0 && o.supheler < A.supheMax ? $"\n<color=#ffcf4a>SPK TEDBİRİ: {o.Tedbir}</color>" : "";
             var mf = o.mufettis;
-            string devriye = mf.faz != "iceride" ? "" : mf.goruyor ? "\n<color=#ff4636><b>◉ SENİ GÖRÜYOR</b></color>" : "\n<color=#d9d6c4>◌ MÜFETTİŞ SALONDA</color>";
+            string devriye = mf.faz != "iceride" ? ""
+                : mf.goruyor ? "\n<color=#ff4636><b>◉ SENİ GÖRÜYOR</b></color>"
+                : mf.mod == "cikis" ? "\n<color=#d9d6c4>→ MÜFETTİŞ ÇIKIYOR</color>"
+                : mf.mod == "takip" ? "\n<color=#ffcf4a>◉ SENİ TAKİP EDİYOR</color>"
+                : mf.fener ? "\n<color=#d9d6c4>◌ MÜFETTİŞ FENERLE İÇERİDE</color>" : "\n<color=#d9d6c4>◌ MÜFETTİŞ İÇERİDE</color>";
             Yaz(B.suphe, "MÜFETTİŞ ŞÜPHESİ\n<size=18><color=#ff4636><b>" + new string('●', o.supheler) + new string('○', Mathf.Max(0, A.supheMax - o.supheler)) + "</b></color></size>" + tedbir + devriye);
 
             Yaz(B.ipucu, hedefIpucu ?? "");
