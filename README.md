@@ -44,8 +44,15 @@ CEO'nun faksıyla ve bölümün ayarından üretilen kural kartıyla açılır, 
 - **Yıldızlar:** ★ hisseyi $0'a indir · ★★ sarı bölgede %65 · ★★★ şirkete özel görev. Kayıt `PlayerPrefs`'te.
 - **Yeni şirket:** Project penceresinde *Create → Borsacı Paniği → Bölüm*, `Resources/Bolumler/` altına koy,
   `no` alanıyla sırasını ver. Denge, metinler, görev ve faks hep bu varlıkta.
-- Şu an 4 şirket var (İflas Holding, Patiköy.com, Kesintron Enerji, Firar Havayolları). 2–4'ün yalnızca dengesi
-  ve metinleri farklı; özel kural ve mekan giydirmesi henüz yok.
+- Her şirket aynı oda iskeletini (borsa ekranı, masalar, terminal, sunucu odası) kendi mekanıyla giydirir ve
+  tek bir yeni kural getirir. Kural kartı faksta "YENİ" diye en üstte yazar.
+
+| Bölüm | Mekan | Yeni kural |
+| --- | --- | --- |
+| İflas Holding (İFLS) | 1999 plaza ofisi | — (öğretici bölüm) |
+| Patiköy.com (PTKY) | Garaj girişimi: kepenk, armut koltuklar, Çorap Köpek maskotu | **Modem kopması:** hat arada kopar; botlar ve terminal susar, hisse kendiliğinden kayar. Fişi sen de çekebilirsin |
+| Kesintron Enerji (KSNT) | Kontrol odası: şebeke haritası, konsollar | **Planlı kesinti:** 0:55 ve 1:55'te 10 sn karanlık; hisse kayar, müfettiş göremez. Harita sararınca kesinti yakın |
+| Firar Havayolları (FRAR) | Havalimanı salonu: kalkış panosu, pist camı | **Devriye:** müfettiş salonda yürür; görüş alanındayken sabotaj ya da kaçak eşya = şüphe. Sunucu odasını göremez |
 
 ## Kod yapısı
 
@@ -57,6 +64,8 @@ Her şey koddan kurulur; sahnede tek bir `BorsaciPanigi` nesnesi var.
 | `Scripts/BolumVerisi.cs` | Bir bölüm (şirket): denge, metinler, görev, faks, gazete manşetleri |
 | `Scripts/Kampanya.cs` | Varsayılan şirketler ("Sahneyi Kur" bunlardan varlık üretir) |
 | `Scripts/Kayit.cs` | Batırılan şirketler ve yıldızlar (PlayerPrefs) |
+| `Scripts/Oyun.Mekan.cs` | Mekan giydirme (renk, ışık, dekor grubu) ve bölüm kuralları: modem, kesinti, devriye |
+| `Editor/SahneInsaci.Mekan.cs` | Garaj, kontrol odası ve havalimanı dekorlarını kurar |
 | `Scripts/Oyun.Sahne.cs` | Ofis, sunucu odası, çarpışmalar, etkileşim noktaları |
 | `Scripts/Oyun.Etkilesim.cs` | Al / bırak / fırlat, sabotaj ve fren eylemleri |
 | `Scripts/Oyun.Cizim.cs` | Kameralar, düşük çözünürlüklü render, ışıklar, dinamik nesneler |

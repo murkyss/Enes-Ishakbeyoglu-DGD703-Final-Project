@@ -33,7 +33,8 @@ namespace BorsaciPanigi
                 esyaSablonlari.Add(new EsyaSablonu { esya = e, konum = e.transform.position, donus = e.transform.rotation });
                 e.gameObject.SetActive(false);
             }
-            foreach (var h in FindObjectsByType<SabitHedef>()) h.sabit = SabitYap(h);
+            // Kapalı mekan gruplarındaki (ör. garajdaki modem) etkileşimler de bağlansın
+            foreach (var h in FindObjectsByType<SabitHedef>(FindObjectsInactive.Include)) h.sabit = SabitYap(h);
 
             klavyeTaban = klavyeler.Select(k => k.localPosition).ToArray();
             klavyeDonusTaban = klavyeler.Select(k => k.localRotation).ToArray();
@@ -66,6 +67,13 @@ namespace BorsaciPanigi
         {
             var r = Yerlesim.H(raflar[i].position);
             return new Vector3(r.x - 0.52f, y, r.z + dz);
+        }
+
+        void SartelKaldir()
+        {
+            if (oyun.elektrik) return;
+            if (oyun.kesintiKalan > 0) { Hud.Altyazi("Kesinti şebekeden. Şartel bir işe yaramaz, bekle.", "", 2); return; }
+            ElektrikVer();
         }
 
         // ---------- Etkileşim noktaları ----------
@@ -103,6 +111,7 @@ namespace BorsaciPanigi
                         ipucu = () =>
                         {
                             if (!oyun.elektrik) return "Terminal kapalı (elektrik yok)";
+                            if (oyun.modemKopuk > 0) return "Terminal çevrimdışı (modem bağlantısı yok)";
                             if (oyun.terminalBekle > 0) return $"Geri alım hazırlanıyor · {Mathf.CeilToInt(oyun.terminalBekle)} sn";
                             return $"{Hud.Tus("[E]")} HİSSE GERİ ALIM: çöküşü frenle";
                         },
@@ -131,9 +140,18 @@ namespace BorsaciPanigi
                     return new Sabit
                     {
                         ad = "Şartel",
-                        ipucu = () => oyun.elektrik ? "Sigorta kutusu (şartel yukarıda)" : $"{Hud.Tus("[E]")} Şarteli kaldır",
-                        e = () => { if (!oyun.elektrik) ElektrikVer(); },
-                        tik = () => { if (!oyun.elektrik) ElektrikVer(); },
+                        ipucu = () => oyun.elektrik ? "Sigorta kutusu (şartel yukarıda)" : oyun.kesintiKalan > 0 ? "Şebekede planlı kesinti: şartel işe yaramaz" : $"{Hud.Tus("[E]")} Şarteli kaldır",
+                        e = SartelKaldir,
+                        tik = SartelKaldir,
+                    };
+                case SabitTur.Modem:
+                    return new Sabit
+                    {
+                        ad = "Modem",
+                        ipucu = () => oyun.modemKopuk > 0 ? $"Modem yeniden arıyor · {Mathf.CeilToInt(oyun.modemKopuk)} sn"
+                            : oyun.modemBekle > 0 ? $"Modem (fiş yerine oturuyor · {Mathf.CeilToInt(oyun.modemBekle)} sn)"
+                            : $"{Hud.Tus("[E]")} Modemin fişini çek: botlar susar, hisse kayar (terminal de gider!)",
+                        e = ModemFisi, tik = ModemFisi,
                     };
                 case SabitTur.Sebil:
                     return new Sabit

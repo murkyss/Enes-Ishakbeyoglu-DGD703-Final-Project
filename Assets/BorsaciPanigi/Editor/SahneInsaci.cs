@@ -12,7 +12,7 @@ namespace BorsaciPanigi.EditorAraclari
     /// eşyalar (prefab), oyuncu, kameralar, ekranlar ve arayüz. Ölçüler HTML sürümüyle birebir aynı.
     /// Kurulduktan sonra her şey sahnede düzenlenebilir; oyun kodu konumları sahneden okur.
     /// </summary>
-    public static class SahneInsaci
+    public static partial class SahneInsaci
     {
         const string KOK = Varlik.KOK;
         static Mesh kup, dortgen;
@@ -206,7 +206,7 @@ namespace BorsaciPanigi.EditorAraclari
             foreach (var z in new[] { zeminOfis, zeminSunucu }) GameObjectUtility.SetStaticEditorFlags(z, StaticEditorFlags.BatchingStatic);
             Carp("ZeminCarpisma", bina, -8, -1, -6, 12, 0, 6);
 
-            KupM("Tavan", bina, 2, 3.05f, 0, 18.4f, 0.1f, 10.4f, Tavan);
+            var tavanGo = KupM("Tavan", bina, 2, 3.05f, 0, 18.4f, 0.1f, 10.4f, Tavan);
             var izgara = new GameObject("TavanIzgarasi"); izgara.transform.SetParent(bina, false);
             Gorunum(izgara, Varlik.MeshKaydet("TavanIzgarasi", () =>
             {
@@ -356,6 +356,12 @@ namespace BorsaciPanigi.EditorAraclari
                 KupM("Yaprak_" + (i + 1), bitki, -6.4f + (float)rnd.NextDouble() * 0.4f - 0.2f, 0.7f + i * 0.12f, 4.4f + (float)rnd.NextDouble() * 0.4f - 0.2f,
                     0.35f, 0.18f, 0.35f, M("Yaprak_" + (i + 1), 0.2f, 0.42f + i * 0.03f, 0.18f));
             Kutu("CopKovasi", ofis, 5.75f, 0, -4.55f, 0.3f, 0.4f, 0.3f, M("CopKovasi", 0.25f, 0.27f, 0.3f), true);
+
+            // ================= Şirket mekanları (aynı iskelet, farklı dekor) =================
+            oyun.mekanlar = MekanlariKur(K, oyun, poster.gameObject, bitki.gameObject, izgara, ekranlar);
+            oyun.boyaDuvar = duvarlar.GetComponentsInChildren<Renderer>().Where(r => r.name != "DoguDuvar").ToArray();
+            oyun.boyaZemin = new[] { zeminOfis.GetComponent<Renderer>() };
+            oyun.boyaTavan = new[] { tavanGo.GetComponent<Renderer>() };
 
             // ================= Sunucu odası =================
             var sunucu = Grup("SunucuOdasi", K, V(9, 0, 0));

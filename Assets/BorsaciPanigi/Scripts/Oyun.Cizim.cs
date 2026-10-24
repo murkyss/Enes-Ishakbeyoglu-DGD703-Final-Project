@@ -140,6 +140,7 @@ namespace BorsaciPanigi
         {
             RtKontrol();
             IsiklariAyarla(t);
+            KuralCiz(t);
             bool guc = oyun.elektrik;
 
             // tavan lambaları

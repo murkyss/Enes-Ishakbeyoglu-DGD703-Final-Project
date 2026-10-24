@@ -21,6 +21,8 @@ MonoBehaviour:
   kapiAlt: KONTROL ODASI
   ag: "KES\u0130NTRON-NET"
   belgeRengi: {r: 0.8, g: 0.88, b: 0.96, a: 1}
+  mekan: 2
+  kural: 2
   ayar:
     sure: 180
     baslangicFiyat: 100
@@ -56,13 +58,25 @@ MonoBehaviour:
     brutTakasCarpan: 2
     tekFiyatAralik: 10
     yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
     renderY: 300
     firlatma: 7.5
     fareHassasiyet: 1
   gorev: 2
   gorevHedef: 3
   faksGonderen: "+41 44 \u2022\u2022\u2022 \xB7 Z\xDCR\u0130H, B\u0130R KASA DA\u0130RES\u0130"
-  faksMetni: "Stajyer,\nKesintron Enerji'desin. Burada her \u015Fey elektrik: sunucuyu \u0131slat\u0131rsan \u015Fartel neredeyse kesin atar, damacana da daha s\u0131k geliyor.\nAma Mali Polis burada sab\u0131rs\u0131z: k\u0131rm\u0131z\u0131 b\xF6lge daha erken ba\u015Fl\u0131yor, alarm daha k\u0131sa. En g\xFC\xE7l\xFC silah\u0131n\u0131 doz doz kullan."
+  faksMetni: "Stajyer,\nKesintron Enerji'desin. \u015Eebekede planl\u0131 kesinti var: belli saatlerde b\xFCt\xFCn bina karar\u0131yor. Karanl\u0131kta hisse kendili\u011Finden kayar, terminal \xE7al\u0131\u015Fmaz; ama m\xFCfetti\u015F de buzlu camdan seni g\xF6remez.\nKesintiden \xF6nce frene bas, karanl\u0131kta ka\xE7ak i\u015Flerini hallet. Haritadaki \u0131\u015F\u0131klar sarar\u0131nca kesinti yak\u0131nd\u0131r. Mali Polis burada sab\u0131rs\u0131z: k\u0131rm\u0131z\u0131 b\xF6lge daha erken ba\u015Fl\u0131yor."
   faksImza: "\u2014 C.E.O. (karanl\u0131kta)"
   tvKayan: "KES\u0130NTRON: GELECE\u011E\u0130N ENERJ\u0130S\u0130"
   odulHaberleri:

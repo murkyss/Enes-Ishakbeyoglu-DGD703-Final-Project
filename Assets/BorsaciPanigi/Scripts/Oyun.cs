@@ -66,6 +66,22 @@ namespace BorsaciPanigi
         [Header("Yıldızlar")]
         [Tooltip("İkinci yıldız için sarı bölgede geçen süre oranı (%)")] public int yildizSari = 65;
 
+        [Header("Bölüm kuralı: modem kopması")]
+        [Tooltip("Bağlantının kendiliğinden koptuğu aralık (sn)")] public Vector2 modemAralik = new Vector2(24, 34);
+        [Tooltip("Kopukluk süresi: botlar ve terminal susar")] public float modemSure = 5f;
+        [Tooltip("Fişi elle çektikten sonra bekleme (sn)")] public float modemBekleme = 15f;
+        [Tooltip("Bağlantı yokken hissenin kendiliğinden kayma hızı ($/sn)")] public float modemPanik = 0.35f;
+
+        [Header("Bölüm kuralı: planlı kesinti")]
+        [Tooltip("Mesainin bu saniyelerinde elektrik kesilir")] public float[] kesintiZamanlari = { 55f, 115f };
+        public float kesintiSure = 10f;
+        [Tooltip("Karanlıkta hissenin kendiliğinden kayma hızı ($/sn)")] public float kesintiPanik = 0.5f;
+
+        [Header("Bölüm kuralı: devriye")]
+        [Tooltip("Müfettişin yürüme hızı (m/sn)")] public float devriyeHiz = 1.6f;
+        public float devriyeGorus = 7f;
+        [Tooltip("Görüş konisinin yarı açısı (derece)")] public float devriyeAci = 50f;
+
         [Header("Görüntü ve kontrol")]
         [Tooltip("İç çözünürlük yüksekliği (PSX hissi)")] public int renderY = 300;
         public float firlatma = 7.5f;
@@ -74,7 +90,8 @@ namespace BorsaciPanigi
 
     public class PcDurum { public float bekle, zipla; public int yumruk; public string manset = "CEO KAÇTI!!!"; }
     public class RafDurum { public float bekle, kivilcim; }
-    public class MufettisDurum { public string faz = "yok"; public float t, sonraki; public bool yakaladi; }
+    /// <summary>faz: yok → adim → bakiyor (kapı camı) ya da iceride (devriye) → gidiyor.</summary>
+    public class MufettisDurum { public string faz = "yok"; public float t, sonraki, yol; public bool yakaladi, goruyor; }
     public class Istatistik { public int dosya, haber, damacana, alarm, telefon, devre; public float sari; }
     public class Sabit { public string ad; public Func<string> ipucu; public Action e, tik; }
     public class Hedef { public Esya esya; public Sabit sabit; }
@@ -89,6 +106,16 @@ namespace BorsaciPanigi
         public float durdurma; public int devreHak;
         /// <summary>Ekranlarda görünen fiyat ve hız (tek fiyat tedbirinde gecikir).</summary>
         public float gFiyat, gHiz, tekFiyatT;
+        /// <summary>Bölüm kuralının borsaya etkisi: botların çalışma oranı ve kendiliğinden kayma ($/sn).</summary>
+        public float botlar = 1, surukleme;
+        /// <summary>Modem kopması: kalan kopukluk, sıradaki kopma zamanı, elle çekme beklemesi.</summary>
+        public float modemKopuk, modemSonraki, modemBekle;
+        /// <summary>Planlı kesinti: sıradaki kesintinin sırası ve kalan süre.</summary>
+        public int kesintiSira; public float kesintiKalan; public bool kesintiKesti;
+        /// <summary>Son sabotajın zamanı (devriye müfettişi suçüstü yakalasın diye).</summary>
+        public float sonSabotaj = -99;
+        /// <summary>Pager'ın sağ altındaki uyarı (kural sayaçları).</summary>
+        public string uyari = "";
         public bool elektrik = true, fener;
         public Esya elde;
         public bool sikisik; public List<float> atimlar = new List<float>(); public int tamir;
@@ -105,7 +132,7 @@ namespace BorsaciPanigi
         public Hedef hedef;
 
         /// <summary>Pozitif = düşüyor ($/sn).</summary>
-        public float Hiz(Ayarlar A) => m - (A.botYukselis + odul);
+        public float Hiz(Ayarlar A) => m + surukleme - (A.botYukselis * botlar + odul);
         public string Bolge(Ayarlar A, float s) => s < A.sariAlt ? "yesil" : s < A.kirmiziAlt ? "sari" : "kirmizi";
 
         /// <summary>Müfettiş şüphesi arttıkça sırayla gelen SPK tedbirleri; sonuncusu (supheMax) işlem yasağı.</summary>
@@ -306,6 +333,7 @@ namespace BorsaciPanigi
             bolumSira = Mathf.Clamp(sira, 0, bolumler.Length - 1);
             ayar = Bolum.ayar;
             Ekranlar.SirketYaz(Bolum);
+            MekanUygula(Bolum.mekan);
             RtKontrol();
         }
 
@@ -337,6 +365,19 @@ namespace BorsaciPanigi
                 $"• Sarı bölge: düşüş {Ekranlar.F2(A.sariAlt)}–{Ekranlar.F2(A.kirmiziAlt)} $/sn",
                 $"• Kırmızıda {Mathf.RoundToInt(A.alarmSure)} sn kalırsan Mali Polis baskını",
             };
+            // Bölümün yeni mekaniği en üstte
+            switch (b.kural)
+            {
+                case BolumKurali.ModemKopmasi:
+                    satirlar.Insert(0, $"• YENİ · MODEM: bağlantı arada {Mathf.RoundToInt(A.modemSure)} sn kopar; botlar ve terminal susar, hisse kayar. Fişi sen de çekebilirsin");
+                    break;
+                case BolumKurali.PlanliKesinti:
+                    satirlar.Insert(0, $"• YENİ · PLANLI KESİNTİ: {string.Join(" ve ", (A.kesintiZamanlari ?? new float[0]).Select(z => Ekranlar.ZamanYaz(z)))}'te {Mathf.RoundToInt(A.kesintiSure)} sn karanlık; hisse kayar, müfettiş seni göremez");
+                    break;
+                case BolumKurali.Devriye:
+                    satirlar.Insert(0, "• YENİ · DEVRİYE: müfettiş salonda yürür; görüş alanındayken sabotaj yapma, kaçak eşya tutma");
+                    break;
+            }
             if (A.devreKesiciSure > 0 && A.devreKesiciHak > 0)
                 satirlar.Add($"• Devre kesici: ilk {A.devreKesiciHak} kırmızıda işlemler {Mathf.RoundToInt(A.devreKesiciSure)} sn durur");
             satirlar.Add($"• Müfettiş her görüşte bir SPK tedbiri, {A.supheMax}. kez işlem yasağı");
@@ -375,6 +416,7 @@ namespace BorsaciPanigi
                 dosyaSayac = 1,
             };
             oyun.mufettis.sonraki = Rnd(A.mufettisIlk);
+            KuralSifirla();
 
             // Sahnede yerleştirilmiş eşyalar her oyunda yerine konur
             foreach (var s in esyaSablonlari) EsyaUret(s.esya, s.konum, s.donus);
@@ -390,13 +432,19 @@ namespace BorsaciPanigi
         void Guncelle(float dt, float t)
         {
             oyun.gecen += dt;
-            oyun.sallanti = Mathf.Max(0, oyun.sallanti - dt * 1.2f) + (oyun.alarm ? 0.02f : 0);
+            // Sarsıntı: anlık sarsıntılar hızla (kare hızından bağımsız) söner; kırmızı bölgede kaldıkça
+            // kırmızının derinliğine göre şiddetli bir taban seviyesi korunur, sarıya inince hemen kaybolur
+            float hiz = oyun.Hiz(A);
+            float taban = hiz >= A.kirmiziAlt && oyun.durdurma <= 0 ? 0.5f + 0.4f * Mathf.Clamp01((hiz - A.kirmiziAlt) / A.kirmiziAlt) : 0;
+            oyun.sallanti = Mathf.Max(taban, oyun.sallanti * Mathf.Exp(-dt * 7f));
+            if (oyun.sallanti < 0.01f) oyun.sallanti = 0;
             oyun.flas = Mathf.Max(0, oyun.flas - dt * 2.5f);
             oyun.isikTitreme = Mathf.Max(0, oyun.isikTitreme - dt);
             oyun.anahtarSalla = Mathf.Max(0, oyun.anahtarSalla - dt * 4);
             OyuncuGuncelle(dt, t);
             ParcaciklariGuncelle(dt);
             oyun.hedef = HedefBul();
+            KuralGuncelle(dt);
             OlaylarGuncelle(dt);
             BorsaGuncelle(dt);
             if (oyun.durum == "oyun" && oyun.gecen >= A.sure) OyunBitti(false, "mesai");
@@ -414,6 +462,7 @@ namespace BorsaciPanigi
         void Sabotaj(float miktar, string yazi)
         {
             oyun.m += miktar;
+            oyun.sonSabotaj = oyun.gecen;
             oyun.sallanti = Mathf.Max(oyun.sallanti, 0.12f + miktar * 0.08f);
             Hud.Bildir("▼ " + yazi);
         }
@@ -489,6 +538,15 @@ namespace BorsaciPanigi
         void OlaylarGuncelle(float dt)
         {
             var mf = oyun.mufettis;
+            if (Bolum.kural == BolumKurali.Devriye) DevriyeGuncelle(dt); // müfettiş kapıdan bakmaz, salonda yürür
+            else MufettisKapida(dt);
+            OdulVeSayaclar(dt);
+        }
+
+        /// <summary>Müfettiş buzlu camın ardından bakar: ayak sesleri → bakış → gidiş.</summary>
+        void MufettisKapida(float dt)
+        {
+            var mf = oyun.mufettis;
             mf.t += dt;
             if (mf.faz == "yok" && oyun.gecen > mf.sonraki)
             {
@@ -503,14 +561,17 @@ namespace BorsaciPanigi
             }
             else if (mf.faz == "bakiyor")
             {
-                if (!mf.yakaladi && oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
+                if (!mf.yakaladi && MufettisGoruyor() && oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
                 if (mf.t > 4) { mf.faz = "gidiyor"; mf.t = 0; }
             }
             else if (mf.faz == "gidiyor" && mf.t > 2)
             {
                 mf.faz = "yok"; mf.sonraki = oyun.gecen + Rnd(A.mufettisAralik);
             }
+        }
 
+        void OdulVeSayaclar(float dt)
+        {
             // "Şirket ödül aldı!" haberi
             if (oyun.gecen > oyun.odulSonraki)
             {
@@ -601,13 +662,16 @@ namespace BorsaciPanigi
             _ => "Sahte haber kanalları kapatıldı.",
         };
 
-        void ElektrikKes()
+        void ElektrikKes() => ElektrikKes(true);
+
+        /// <summary>sartel: şartel attı (oyuncu kaldırmalı); false ise planlı kesinti, kendiliğinden gelir.</summary>
+        void ElektrikKes(bool sartel)
         {
             if (!oyun.elektrik) return;
             oyun.elektrik = false;
             Ses.Sartel(false);
             Ses.Ugultu(false);
-            Hud.Altyazi("Şartel attı! Sunucu odasının kuzey duvarındaki sigorta kutusuna git. [F] el feneri", "", 5);
+            if (sartel) Hud.Altyazi("Şartel attı! Sunucu odasının kuzey duvarındaki sigorta kutusuna git. [F] el feneri", "", 5);
         }
 
         void ElektrikVer()

@@ -21,6 +21,8 @@ MonoBehaviour:
   kapiAlt: "G\u0130R\u0130\u015E\u0130M OF\u0130S\u0130"
   ag: "PAT\u0130-NET 2000"
   belgeRengi: {r: 0.98, g: 0.84, b: 0.88, a: 1}
+  mekan: 1
+  kural: 1
   ayar:
     sure: 180
     baslangicFiyat: 100
@@ -56,13 +58,25 @@ MonoBehaviour:
     brutTakasCarpan: 2
     tekFiyatAralik: 10
     yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
     renderY: 300
     firlatma: 7.5
     fareHassasiyet: 1
   gorev: 1
   gorevHedef: 4
   faksGonderen: "+44 20 \u2022\u2022\u2022 \xB7 LONDRA, CONCORDE SALONU"
-  faksMetni: "Stajyer,\nPatik\xF6y.com'das\u0131n: garajdan bozma bir dot-com. Hisse sadece heyecanla ayakta; maskot reklamlar\u0131 her seferinde fiyat\u0131 u\xE7uruyor ve botlar burada daha h\u0131zl\u0131 al\u0131yor.\nSahte haberlerle balonu s\xF6nd\xFCr. Ama i\u011Fneyi yava\u015F bat\u0131r."
+  faksMetni: "Stajyer,\nPatik\xF6y.com'das\u0131n: garajdan bozma bir dot-com. B\xFCt\xFCn \u015Firket tek bir \xE7evirmeli modemle ba\u011Fl\u0131 ve hat s\u0131k s\u0131k kopuyor. Hat kopunca al\u0131m botlar\u0131 susar, hisse kendi kendine kayar; terminalden geri al\u0131m da yapamazs\u0131n.\nModemin fi\u015Fini sen de \xE7ekebilirsin. Ama \xE7ekti\u011Fin anda frenin de gider."
   faksImza: "\u2014 C.E.O. (Concorde'da, 2A)"
   tvKayan: "PAT\u0130K\xD6Y.COM: \xC7ORAP K\xD6PEK HER EVDE!"
   odulHaberleri:

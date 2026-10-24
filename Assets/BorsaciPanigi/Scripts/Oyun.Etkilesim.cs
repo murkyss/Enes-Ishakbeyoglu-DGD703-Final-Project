@@ -146,7 +146,8 @@ namespace BorsaciPanigi
             p.yumruk++; p.zipla = 1;
             oyun.sallanti = Mathf.Max(oyun.sallanti, 0.1f);
             Ses.Yumruk();
-            if (oyun.mufettis.faz == "bakiyor" && !oyun.mufettis.yakaladi) MufettisYakaladi("Klavyeye niye vuruyorsun sen?!");
+            oyun.sonSabotaj = oyun.gecen;
+            if (MufettisGoruyor() && !oyun.mufettis.yakaladi) MufettisYakaladi("Klavyeye niye vuruyorsun sen?!");
             if (p.yumruk >= A.yumrukGereken)
             {
                 p.yumruk = 0; p.bekle = A.haberBekleme; p.manset = Sec(Bolum.pcMansetleri);
@@ -173,6 +174,7 @@ namespace BorsaciPanigi
         void GeriAlim()
         {
             if (!oyun.elektrik) { Hud.Altyazi("Terminal kapalı. Önce elektrik.", "", 1.5f); return; }
+            if (oyun.modemKopuk > 0) { Hud.Altyazi("Modem bağlı değil! Geri alım emri gitmiyor.", "TERMİNAL", 1.5f); return; }
             if (oyun.terminalBekle > 0) return;
             oyun.m = Mathf.Max(-0.6f, oyun.m - A.geriAlim);
             oyun.terminalBekle = A.geriAlimBekleme * (oyun.Tedbirli(0) ? A.brutTakasCarpan : 1); // brüt takas tedbiri

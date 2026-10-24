@@ -454,9 +454,11 @@ namespace BorsaciPanigi
             Yaz(B.pBolge, durdu ? $"DURDURULDU · {Mathf.CeilToInt(o.durdurma)} SN" : Ekranlar.BOLGE_AD[bolge] + (o.alarm ? $" · POLİS {Mathf.CeilToInt(o.alarmSayac)}" : ""));
             UI.SolUst(B.pIbre, 9 + (Mathf.Clamp(s, -1, 3) + 1) / 4 * 192 - 1, 51, 3, 13);
             Yaz(B.pSure, "MESAİ " + Ekranlar.ZamanYaz(A.sure - o.gecen));
-            Yaz(B.pElektrik, o.elektrik ? "" : "ELEKTRİK YOK");
+            Yaz(B.pElektrik, o.uyari != "" ? o.uyari : o.elektrik ? "" : "ELEKTRİK YOK");
             string tedbir = o.supheler > 0 && o.supheler < A.supheMax ? $"\n<color=#ffcf4a>SPK TEDBİRİ: {o.Tedbir}</color>" : "";
-            Yaz(B.suphe, "MÜFETTİŞ ŞÜPHESİ\n<size=18><color=#ff4636><b>" + new string('●', o.supheler) + new string('○', Mathf.Max(0, A.supheMax - o.supheler)) + "</b></color></size>" + tedbir);
+            var mf = o.mufettis;
+            string devriye = mf.faz != "iceride" ? "" : mf.goruyor ? "\n<color=#ff4636><b>◉ SENİ GÖRÜYOR</b></color>" : "\n<color=#d9d6c4>◌ MÜFETTİŞ SALONDA</color>";
+            Yaz(B.suphe, "MÜFETTİŞ ŞÜPHESİ\n<size=18><color=#ff4636><b>" + new string('●', o.supheler) + new string('○', Mathf.Max(0, A.supheMax - o.supheler)) + "</b></color></size>" + tedbir + devriye);
 
             Yaz(B.ipucu, hedefIpucu ?? "");
             B.nisangah.texture = hedefVar ? B.cerceveDoku : B.noktaDoku;

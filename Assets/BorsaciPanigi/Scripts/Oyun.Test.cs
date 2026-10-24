@@ -159,6 +159,65 @@ namespace BorsaciPanigi
             yield return Bekle(1f);
             yield return Foto("09_sunucu");
 
+            // ---- Şirket mekanları ve kuralları ----
+            // Patiköy.com: garaj + modem kopması
+            BolumSec(1); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            TestKonum(2.5f, 3.0f, 1.0f, 0.05f);
+            yield return Bekle(1f);
+            Not($"[{Bolum.kod}] mekan={Bolum.mekan} kural={Bolum.kural} hiz={Ekranlar.F2(oyun.Hiz(A))}");
+            yield return Foto("12_garaj");
+            FaksGoster(1);
+            yield return Bekle(1.2f);
+            yield return Foto("12b_garaj_faks");
+            OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999; TestKonum(1.5f, -2.5f, -0.55f, -0.3f);
+            ModemKopar("test");
+            yield return Bekle(0.5f);
+            float once = oyun.terminalBekle; GeriAlim();
+            Not($"modem: kopuk={Ekranlar.F2(oyun.modemKopuk)} botlar={oyun.botlar} surukleme={Ekranlar.F2(oyun.surukleme)} hiz={Ekranlar.F2(oyun.Hiz(A))} geriAlimEngellendi={oyun.terminalBekle == once}");
+            yield return Foto("13_modem_kopuk");
+            yield return Bekle(5f);
+            Not($"modem sonra: kopuk={Ekranlar.F2(oyun.modemKopuk)} botlar={oyun.botlar}");
+
+            // Kesintron: kontrol odası + planlı kesinti
+            BolumSec(2); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            TestKonum(-2.7f, 1.7f, Mathf.PI / 2, 0.15f);
+            yield return Bekle(1f);
+            Not($"[{Bolum.kod}] mekan={Bolum.mekan} kural={Bolum.kural}");
+            yield return Foto("14_kontrol_odasi");
+            TestKonum(3.2f, 1.5f, Mathf.PI + 0.4f, -0.1f);
+            yield return Bekle(0.5f);
+            yield return Foto("14b_konsollar");
+            TestKonum(-2.7f, 1.7f, Mathf.PI / 2, 0.15f);
+            oyun.gecen = A.kesintiZamanlari[0] - 0.5f;
+            yield return Bekle(1.5f);
+            oyun.mufettis.faz = "bakiyor"; oyun.mufettis.t = 0; Al(Bul("kutu"));
+            yield return Bekle(0.5f);
+            Not($"kesinti: elektrik={oyun.elektrik} kalan={Ekranlar.F2(oyun.kesintiKalan)} surukleme={Ekranlar.F2(oyun.surukleme)} karanlikta supheler={oyun.supheler}");
+            yield return Foto("15_kesinti");
+            Birak();
+            yield return Bekle(A.kesintiSure);
+            Not($"kesinti sonrasi: elektrik={oyun.elektrik}");
+
+            // Firar Havayolları: havalimanı + devriye
+            BolumSec(3); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            TestKonum(-2.0f, 1.6f, Mathf.PI / 2, 0.1f);
+            yield return Bekle(1f);
+            Not($"[{Bolum.kod}] mekan={Bolum.mekan} kural={Bolum.kural}");
+            yield return Foto("16_havalimani_pano");
+            TestKonum(1.0f, -1.5f, Mathf.PI + 0.34f, 0.0f);
+            yield return Bekle(0.5f);
+            yield return Foto("16b_havalimani_salon");
+            // Müfettiş borsa ekranının önünden bu yana yürürken elinde dosya
+            float yol3 = 0;
+            for (int k = 1; k <= 3; k++) yol3 += Vector3.Distance(devriyeYolu[k - 1].position, devriyeYolu[k].position);
+            oyun.mufettis.faz = "iceride"; oyun.mufettis.t = 0; oyun.mufettis.yol = yol3 + 0.5f; oyun.mufettis.yakaladi = false;
+            TestKonum(2.0f, 1.5f, 0, 0.05f);
+            Al(Bul("kutu"));
+            yield return Bekle(0.6f);
+            Not($"devriye: faz={oyun.mufettis.faz} goruyor={oyun.mufettis.goruyor} supheler={oyun.supheler} gorunur={devriyeMufettis.gameObject.activeSelf}");
+            yield return Foto("17_devriye");
+            BolumSec(0);
+
             // Kazanma ekranı
             OyunuBaslat(); oyun.odulSonraki = 999; oyun.mufettis.sonraki = 999;
             oyun.ist.dosya = 9; oyun.ist.haber = 4; oyun.ist.sari = 95; oyun.gecen = 128; oyun.fiyat = 0.05f; oyun.m = 1.2f;

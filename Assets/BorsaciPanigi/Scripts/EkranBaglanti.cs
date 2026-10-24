@@ -38,5 +38,9 @@ namespace BorsaciPanigi
         public Text[] pcAg = new Text[3];
         public Text[] pcTaslak = new Text[3];
         public Text kapiSirket, kapiAlt;
+
+        [Header("Havalimanı kalkış panosu")]
+        public UISekil panoSekil;
+        public Text[] panoSatir = new Text[4];
     }
 }

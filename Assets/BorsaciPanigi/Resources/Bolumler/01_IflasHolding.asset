@@ -21,6 +21,8 @@ MonoBehaviour:
   kapiAlt: ALIM-SATIM
   ag: "\u0130FLAS-NET 98"
   belgeRengi: {r: 0.93, g: 0.92, b: 0.86, a: 1}
+  mekan: 0
+  kural: 0
   ayar:
     sure: 180
     baslangicFiyat: 100
@@ -56,6 +58,18 @@ MonoBehaviour:
     brutTakasCarpan: 2
     tekFiyatAralik: 10
     yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
     renderY: 300
     firlatma: 7.5
     fareHassasiyet: 1

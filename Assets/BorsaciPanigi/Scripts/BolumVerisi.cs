@@ -5,6 +5,12 @@ namespace BorsaciPanigi
     /// <summary>Üçüncü yıldızı veren, şirkete özel görev.</summary>
     public enum GorevTur { DosyaOgut, SahteHaber, SunucuIslat, AlarmsizBitir, SupheyeDusmeden }
 
+    /// <summary>Odanın giydirmesi: "Sahneyi Kur" her biri için sahnede bir dekor grubu kurar.</summary>
+    public enum MekanTur { Ofis, Garaj, KontrolOdasi, Havalimani }
+
+    /// <summary>Bölümün kalıcı kuralı: her yeni şirket bir yeni mekanik getirir.</summary>
+    public enum BolumKurali { Yok, ModemKopmasi, PlanliKesinti, Devriye }
+
     /// <summary>
     /// Bir bölüm = batırılacak bir şirket: denge sayıları, şirkete özel metinler, görev ve faks.
     /// Kampanya Resources/Bolumler altındaki varlıklardan "no" sırasıyla kurulur; "Sahneyi Kur" eksik
@@ -23,6 +29,10 @@ namespace BorsaciPanigi
         [Tooltip("Kapı camında şirket adının altındaki yazı")] public string kapiAlt = "ALIM-SATIM";
         [Tooltip("Ofis bilgisayarlarının ağ adı")] public string ag = "İFLAS-NET 98";
         [Tooltip("Öğütülen belgelerin rengi")] public Color belgeRengi = new Color(0.93f, 0.92f, 0.86f);
+
+        [Header("Mekan ve kural")]
+        public MekanTur mekan = MekanTur.Ofis;
+        [Tooltip("Ayarları Denge altındaki 'Bölüm kuralı' başlıklarında")] public BolumKurali kural = BolumKurali.Yok;
 
         [Header("Denge (oynarken Oyun nesnesinin Inspector'ında da görünür)")]
         public Ayarlar ayar = new Ayarlar();

@@ -21,6 +21,8 @@ MonoBehaviour:
   kapiAlt: "Y\xD6NET\u0130M KATI"
   ag: "F\u0130RAR-NET"
   belgeRengi: {r: 0.96, g: 0.9, b: 0.7, a: 1}
+  mekan: 3
+  kural: 3
   ayar:
     sure: 150
     baslangicFiyat: 100
@@ -48,21 +50,33 @@ MonoBehaviour:
     odulEtki: 1.5
     odulIlk: {x: 40, y: 55}
     odulAralik: {x: 35, y: 50}
-    mufettisIlk: {x: 16, y: 24}
-    mufettisAralik: {x: 20, y: 30}
+    mufettisIlk: {x: 14, y: 20}
+    mufettisAralik: {x: 24, y: 34}
     supheMax: 3
     devreKesiciSure: 8
     devreKesiciHak: 1
     brutTakasCarpan: 2
     tekFiyatAralik: 10
     yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
     renderY: 300
     firlatma: 7.5
     fareHassasiyet: 1
   gorev: 3
   gorevHedef: 0
   faksGonderen: "+1 242 \u2022\u2022\u2022 \u2022\u2022 \xB7 KALKI\u015E SALONU, KAPI 7"
-  faksMetni: "Stajyer,\nSon i\u015Ftirak: Firar Havayollar\u0131. Benim u\xE7a\u011F\u0131m da bu \u015Firketin. Hisse s\u0131f\u0131rlan\u0131nca u\xE7ak kalk\u0131yor.\nMesai k\u0131sa, m\xFCfetti\u015F s\u0131k geliyor. Devre kesiciyi bo\u015Fa harcama: ikinci hatan\u0131n aff\u0131 yok."
+  faksMetni: "Stajyer,\nSon i\u015Ftirak: Firar Havayollar\u0131. Benim u\xE7a\u011F\u0131m da bu \u015Firketin; kalk\u0131\u015F panosundaki saya\xE7 bitince kalk\u0131yor.\nBurada m\xFCfetti\u015F camdan bakm\u0131yor, salonda devriye geziyor. Seni g\xF6r\xFCrken klavyeye vurma, dosya \xF6\u011F\xFCtme, elinde ka\xE7ak tutma. Cam b\xF6lmenin ard\u0131ndaki sunucu odas\u0131n\u0131 g\xF6remez. Devre kesiciyi bo\u015Fa harcama: ikinci hatan\u0131n aff\u0131 yok."
   faksImza: "\u2014 C.E.O. (14F, cam kenar\u0131)"
   tvKayan: "F\u0130RAR HAVAYOLLARI: ZAMANINDA KALKI\u015E \u015EAMP\u0130YONU"
   odulHaberleri:

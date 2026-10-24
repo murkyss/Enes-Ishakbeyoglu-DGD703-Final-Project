@@ -163,6 +163,13 @@ namespace BorsaciPanigi
             UI.YaziNokta(poster.icerik, 64, 36, "BÜYÜME!", 22, Color.white, TextAnchor.MiddleCenter, true);
             UI.YaziNokta(poster.icerik, 64, 222, "HEDEF 2000", 12, H("#333333"), TextAnchor.MiddleCenter, true);
             UI.YaziNokta(poster.icerik, 64, 238, "%300", 12, H("#333333"), TextAnchor.MiddleCenter, true);
+
+            // --- Kalkış panosu 256x128 (havalimanı mekanında) ---
+            var pano = new Tuval(kok, "pano", 256, 128, 8, H("#050505"), rt("pano", 256, 128), t18);
+            b.panoSekil = pano.sekil;
+            UI.YaziNokta(pano.icerik, 8, 12, "KALKIŞ · DEPARTURES", 15, H("#ffcf4a"), TextAnchor.MiddleLeft, true);
+            for (int i = 0; i < 4; i++)
+                b.panoSatir[i] = UI.YaziNokta(pano.icerik, 8, 40 + i * 24, "", 15, H("#ffb43a"), TextAnchor.MiddleLeft, true);
             return b;
         }
 
@@ -249,6 +256,23 @@ namespace BorsaciPanigi
             TerminalCiz(o);
             TvCiz(o, t);
             KapiCiz(o);
+            if (B.panoSekil != null) PanoCiz(o, A, t);
+        }
+
+        /// <summary>Kalkış panosu: CEO'nun uçağı mesai bitince kalkar, yani sayaç mesainin kalanı.</summary>
+        static void PanoCiz(OyunDurumu o, Ayarlar A, float t)
+        {
+            var g = B.panoSekil;
+            g.Temizle();
+            g.Dortgen(0, 0, 256, 24, H("#1a1406"));
+            for (int i = 0; i < 4; i++) g.Dortgen(4, 30 + i * 24, 248, 20, H("#101010"));
+            float kalan = A.sure - o.gecen;
+            bool yan = Mathf.FloorToInt(t * 2) % 2 == 0;
+            string durum = !o.elektrik ? "-----" : kalan > 60 ? "ZAMANINDA" : yan ? "SON ÇAĞRI" : "";
+            Yaz(B.panoSatir[0], $"BAHAMALAR K7 {ZamanYaz(kalan)} {durum}");
+            Yaz(B.panoSatir[1], "ZÜRİH     K3 İPTAL");
+            Yaz(B.panoSatir[2], "CAYMAN    K5 RÖTAR");
+            Yaz(B.panoSatir[3], "MONAKO    K2 BİNİŞ");
         }
 
         static void BorsaCiz(OyunDurumu o, Ayarlar A, float t)
@@ -343,9 +367,9 @@ namespace BorsaciPanigi
             g.Temizle();
             g.Dortgen(0, 0, 128, 128, o.elektrik ? H("#021006") : H("#080a09"));
             B.terminalGrup.SetActive(o.elektrik);
-            bool hazir = o.terminalBekle <= 0;
-            B.terminalDurum.text = hazir ? "[HAZIR]" : Mathf.CeilToInt(o.terminalBekle) + " sn";
-            B.terminalDurum.color = hazir ? H("#6dff8a") : H("#ffcf4a");
+            bool hazir = o.terminalBekle <= 0, kopuk = o.modemKopuk > 0;
+            B.terminalDurum.text = kopuk ? "BAĞLANTI\nYOK" : hazir ? "[HAZIR]" : Mathf.CeilToInt(o.terminalBekle) + " sn";
+            B.terminalDurum.color = kopuk ? H("#ff6a5a") : hazir ? H("#6dff8a") : H("#ffcf4a");
         }
 
         static void TvCiz(OyunDurumu o, float t)

@@ -7,7 +7,7 @@ namespace BorsaciPanigi
     /// Holdingin batırılacak şirketleri (varsayılanlar). "Sahneyi Kur" bunları Resources/Bolumler altına
     /// varlık olarak yazar; varlık zaten varsa dokunmaz, yani Inspector'daki değişikliklerin korunur.
     /// Varlıklar yoksa oyun doğrudan bu listeyi kullanır.
-    /// Not: 2.–4. bölümlerin özel kuralı ve mekan giydirmesi henüz yok; şimdilik denge ve metinleri farklı.
+    /// Her şirketin kendi mekanı (SahneInsaci.Mekan.cs) ve tek bir yeni kuralı (Oyun.Mekan.cs) var.
     /// </summary>
     public static class Kampanya
     {
@@ -20,10 +20,12 @@ namespace BorsaciPanigi
                 b.kapi = "PATİKÖY.COM"; b.kapiAlt = "GİRİŞİM OFİSİ"; b.ag = "PATİ-NET 2000";
                 b.belgeRengi = new Color(0.98f, 0.84f, 0.88f);
                 b.ayar.botYukselis = 0.28f; b.ayar.odulEtki = 2f; b.ayar.odulIlk = new Vector2(30, 42); b.ayar.odulAralik = new Vector2(28, 40);
+                b.mekan = MekanTur.Garaj; b.kural = BolumKurali.ModemKopmasi;
                 b.gorev = GorevTur.SahteHaber; b.gorevHedef = 4;
                 b.faksGonderen = "+44 20 ••• · LONDRA, CONCORDE SALONU";
-                b.faksMetni = "Stajyer,\nPatiköy.com'dasın: garajdan bozma bir dot-com. Hisse sadece heyecanla ayakta; maskot reklamları " +
-                    "her seferinde fiyatı uçuruyor ve botlar burada daha hızlı alıyor.\nSahte haberlerle balonu söndür. Ama iğneyi yavaş batır.";
+                b.faksMetni = "Stajyer,\nPatiköy.com'dasın: garajdan bozma bir dot-com. Bütün şirket tek bir çevirmeli modemle bağlı ve hat sık sık kopuyor. " +
+                    "Hat kopunca alım botları susar, hisse kendi kendine kayar; terminalden geri alım da yapamazsın.\n" +
+                    "Modemin fişini sen de çekebilirsin. Ama çektiğin anda frenin de gider.";
                 b.faksImza = "— C.E.O. (Concorde'da, 2A)";
                 b.tvKayan = "PATİKÖY.COM: ÇORAP KÖPEK HER EVDE!";
                 b.odulHaberleri = new[]
@@ -61,11 +63,13 @@ namespace BorsaciPanigi
                 b.belgeRengi = new Color(0.8f, 0.88f, 0.96f);
                 b.ayar.etkiDamacana = 3f; b.ayar.kesintiOlasilik = 0.9f; b.ayar.damacanaGelis = 14f;
                 b.ayar.kirmiziAlt = 1.3f; b.ayar.alarmSure = 8f;
+                b.mekan = MekanTur.KontrolOdasi; b.kural = BolumKurali.PlanliKesinti;
                 b.gorev = GorevTur.SunucuIslat; b.gorevHedef = 3;
                 b.faksGonderen = "+41 44 ••• · ZÜRİH, BİR KASA DAİRESİ";
-                b.faksMetni = "Stajyer,\nKesintron Enerji'desin. Burada her şey elektrik: sunucuyu ıslatırsan şartel neredeyse kesin atar, " +
-                    "damacana da daha sık geliyor.\nAma Mali Polis burada sabırsız: kırmızı bölge daha erken başlıyor, alarm daha kısa. " +
-                    "En güçlü silahını doz doz kullan.";
+                b.faksMetni = "Stajyer,\nKesintron Enerji'desin. Şebekede planlı kesinti var: belli saatlerde bütün bina kararıyor. " +
+                    "Karanlıkta hisse kendiliğinden kayar, terminal çalışmaz; ama müfettiş de buzlu camdan seni göremez.\n" +
+                    "Kesintiden önce frene bas, karanlıkta kaçak işlerini hallet. Haritadaki ışıklar sararınca kesinti yakındır. " +
+                    "Mali Polis burada sabırsız: kırmızı bölge daha erken başlıyor.";
                 b.faksImza = "— C.E.O. (karanlıkta)";
                 b.tvKayan = "KESİNTRON: GELECEĞİN ENERJİSİ";
                 b.odulHaberleri = new[]
@@ -102,11 +106,13 @@ namespace BorsaciPanigi
                 b.kapi = "FİRAR HAVAYOLLARI"; b.kapiAlt = "YÖNETİM KATI"; b.ag = "FİRAR-NET";
                 b.belgeRengi = new Color(0.96f, 0.9f, 0.7f);
                 b.ayar.sure = 150f; b.ayar.botYukselis = 0.25f;
-                b.ayar.mufettisIlk = new Vector2(16, 24); b.ayar.mufettisAralik = new Vector2(20, 30);
+                b.ayar.mufettisIlk = new Vector2(14, 20); b.ayar.mufettisAralik = new Vector2(24, 34);
+                b.mekan = MekanTur.Havalimani; b.kural = BolumKurali.Devriye;
                 b.gorev = GorevTur.AlarmsizBitir; b.gorevHedef = 0;
                 b.faksGonderen = "+1 242 ••• •• · KALKIŞ SALONU, KAPI 7";
-                b.faksMetni = "Stajyer,\nSon iştirak: Firar Havayolları. Benim uçağım da bu şirketin. Hisse sıfırlanınca uçak kalkıyor.\n" +
-                    "Mesai kısa, müfettiş sık geliyor. Devre kesiciyi boşa harcama: ikinci hatanın affı yok.";
+                b.faksMetni = "Stajyer,\nSon iştirak: Firar Havayolları. Benim uçağım da bu şirketin; kalkış panosundaki sayaç bitince kalkıyor.\n" +
+                    "Burada müfettiş camdan bakmıyor, salonda devriye geziyor. Seni görürken klavyeye vurma, dosya öğütme, elinde kaçak tutma. " +
+                    "Cam bölmenin ardındaki sunucu odasını göremez. Devre kesiciyi boşa harcama: ikinci hatanın affı yok.";
                 b.faksImza = "— C.E.O. (14F, cam kenarı)";
                 b.tvKayan = "FİRAR HAVAYOLLARI: ZAMANINDA KALKIŞ ŞAMPİYONU";
                 b.odulHaberleri = new[]
