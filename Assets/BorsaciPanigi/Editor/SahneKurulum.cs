@@ -28,13 +28,19 @@ namespace BorsaciPanigi.EditorAraclari
         const string SahneYolu = "Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity";
         const string DerlemeYolu = "Builds/BorsaciPanigi.app";
 
-        [MenuItem("Borsacı Paniği/Sahneyi Kur")]
+        [MenuItem("Borsacı Paniği/Sahneyi Sıfırdan Kur")]
+        public static void KurMenu()
+        {
+            if (File.Exists(SahneYolu) && !EditorUtility.DisplayDialog("Sahneyi sıfırdan kur",
+                    "Oyun sahnesi baştan oluşturulacak; sahnede elle yaptığın değişiklikler gider.\n" +
+                    "Materyaller, sesler ve prefablar korunur (silersen yeniden üretilir).", "Kur", "Vazgeç"))
+                return;
+            Kur();
+        }
+
         public static void Kur()
         {
-            Directory.CreateDirectory("Assets/BorsaciPanigi/Sahne");
-            var sahne = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("BorsaciPanigi").AddComponent<Oyun>();
-            EditorSceneManager.SaveScene(sahne, SahneYolu);
+            SahneInsaci.Kur(SahneYolu);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true) };
 
             PlayerSettings.productName = "Borsacı Paniği";
@@ -47,6 +53,7 @@ namespace BorsaciPanigi.EditorAraclari
             PlayerSettings.colorSpace = ColorSpace.Gamma;
             AssetDatabase.SaveAssets();
             Debug.Log("[SahneKurulum] Sahne hazır: " + SahneYolu);
+            if (!Application.isBatchMode) EditorSceneManager.OpenScene(SahneYolu);
         }
 
         [MenuItem("Borsacı Paniği/Mac için Derle")]

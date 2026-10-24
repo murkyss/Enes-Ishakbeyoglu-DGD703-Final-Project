@@ -27,28 +27,7 @@ namespace BorsaciPanigi
         };
         static T Sec<T>(T[] dizi) => dizi[Random.Range(0, dizi.Length)];
 
-        // ---------- Eşya oluşturma ----------
-        Esya EsyaEkle(string tip, float x, float y, float z, Color? renk = null)
-        {
-            var t = EsyaTipleri.T[tip];
-            var go = new GameObject("Esya_" + tip);
-            go.transform.SetParent(transform, false);
-            go.transform.SetPositionAndRotation(V(x, y, z), Quaternion.Euler(0, Random.Range(0f, 360f), 0));
-            go.AddComponent<MeshFilter>().sharedMesh = EsyaTipleri.MeshAl(tip, renk);
-            go.AddComponent<MeshRenderer>().sharedMaterial = matOpak;
-            var bc = go.AddComponent<BoxCollider>();
-            bc.size = t.yari * 2;
-            var rb = go.AddComponent<Rigidbody>();
-            rb.mass = t.kutle;
-            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
-            if (oyuncuCC != null) Physics.IgnoreCollision(bc, oyuncuCC); // HTML'de de eşyalar oyuncuya çarpmaz
-            var e = go.AddComponent<Esya>();
-            e.tip = tip; e.t = t; e.rb = rb; e.kutu = bc;
-            esyalar.Add(e);
-            return e;
-        }
-
+        // ---------- Eşya ----------
         void EsyaSil(Esya e)
         {
             if (e == null || e.sil) return;
@@ -227,7 +206,7 @@ namespace BorsaciPanigi
             oyun.ist.dosya++;
             Ses.Ogut();
             for (int i = 0; i < 24; i++)
-                Parcacik(new Vector3(OGUTUCU.x + Random.Range(-0.2f, 0.2f), 0.95f, OGUTUCU.y),
+                Parcacik(OgutucuNokta(Random.Range(-0.2f, 0.2f), 0.95f, 0),
                     new Vector3(Random.Range(-0.8f, 0.8f), Random.Range(0.5f, 2.2f), Random.Range(-0.8f, 0.8f)),
                     new Color(0.93f, 0.92f, 0.86f), Random.Range(0.8f, 1.6f), Random.Range(0.02f, 0.04f), 6);
             Sabotaj(A.etkiDosya, "DOSYA İMHA EDİLDİ");
@@ -248,7 +227,7 @@ namespace BorsaciPanigi
             oyun.sallanti = Mathf.Max(oyun.sallanti, 0.15f);
             Ses.Dan();
             for (int i = 0; i < 10; i++)
-                Parcacik(new Vector3(OGUTUCU.x, 0.95f, OGUTUCU.y + 0.25f), new Vector3(Random.Range(-2f, 2f), Random.Range(0.5f, 2.5f), Random.Range(0f, 2f)),
+                Parcacik(OgutucuNokta(0, 0.95f, 0.25f), new Vector3(Random.Range(-2f, 2f), Random.Range(0.5f, 2.5f), Random.Range(0f, 2f)),
                     new Color(1, 0.8f, 0.3f), 0.3f, 0.02f, 9.8f, 1);
             if (oyun.tamir >= A.tamirVurus)
             {
@@ -267,9 +246,8 @@ namespace BorsaciPanigi
             oyun.damacanaSayac = A.damacanaGelis;
             oyun.raflar[rafNo].kivilcim = 3;
             Ses.Sicrama();
-            float zc = RAFLAR[rafNo];
             for (int i = 0; i < 40; i++)
-                Parcacik(new Vector3(9.85f, Random.Range(0.8f, 1.8f), zc + Random.Range(-0.3f, 0.3f)),
+                Parcacik(RafOnu(rafNo, Random.Range(0.8f, 1.8f), Random.Range(-0.3f, 0.3f)) + new Vector3(-0.03f, 0, 0),
                     new Vector3(Random.Range(-2.5f, -0.3f), Random.Range(-0.5f, 2f), Random.Range(-1.5f, 1.5f)),
                     new Color(0.45f, 0.65f, 0.95f), Random.Range(0.6f, 1.2f), Random.Range(0.025f, 0.05f), 9.8f);
             oyun.flas = 1;

@@ -91,14 +91,25 @@ namespace BorsaciPanigi
         }
     }
 
-    /// <summary>Sahnedeki taşınabilir eşya. Fizik Unity'nin; tetikleyiciler HTML'deki kurallarla aynı.</summary>
+    /// <summary>
+    /// Taşınabilir eşya (Prefablar klasöründe). Fizik Unity'nin; tetikleyiciler HTML'deki kurallarla aynı.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
     public class Esya : MonoBehaviour
     {
-        public string tip;
-        public EsyaTip t;
-        public Rigidbody rb;
-        public BoxCollider kutu;
-        public bool sil;
+        [Tooltip("kutu, damacana, anahtar veya kupa")]
+        public string tip = "kutu";
+        [System.NonSerialized] public EsyaTip t;
+        [System.NonSerialized] public Rigidbody rb;
+        [System.NonSerialized] public BoxCollider kutu;
+        [System.NonSerialized] public bool sil;
+
+        void Awake()
+        {
+            t = EsyaTipleri.T[tip];
+            rb = GetComponent<Rigidbody>();
+            kutu = GetComponent<BoxCollider>();
+        }
 
         bool Aktif => !sil && Oyun.O != null && Oyun.O.oyun.durum == "oyun" && Oyun.O.oyun.elde != this;
 
@@ -114,7 +125,7 @@ namespace BorsaciPanigi
         {
             if (!Aktif || tip != "damacana" || rb.linearVelocity.magnitude <= 1.2f) return;
             var s = o.GetComponent<SabitHedef>();
-            if (s != null && s.rafNo >= 0) Oyun.O.DamacanaPatlat(this, s.rafNo);
+            if (s != null && s.tur == SabitTur.Sunucu) Oyun.O.DamacanaPatlat(this, s.no);
         }
 
         void OnCollisionEnter(Collision c)
@@ -125,22 +136,9 @@ namespace BorsaciPanigi
             if (tip == "kupa" && h > 1.5f) Ses.Klink();
             if (tip == "damacana" && h > 1.2f)
             {
-                var raf = c.collider.GetComponent<RafIsaret>();
+                var raf = c.collider.GetComponentInParent<RafIsaret>();
                 if (raf != null) Oyun.O.DamacanaPatlat(this, raf.no);
             }
         }
-    }
-
-    /// <summary>Öğütücünün ağız tetikleyicisi.</summary>
-    public class OgutucuAgzi : MonoBehaviour { }
-
-    /// <summary>Sunucu kabininin katı çarpışma kutusu.</summary>
-    public class RafIsaret : MonoBehaviour { public int no; }
-
-    /// <summary>Bakılınca ipucu veren, E/tık ile kullanılan sabit nesne (bilgisayar, telefon, şartel...).</summary>
-    public class SabitHedef : MonoBehaviour
-    {
-        public Sabit sabit;
-        public int rafNo = -1;
     }
 }

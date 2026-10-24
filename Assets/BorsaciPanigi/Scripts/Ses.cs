@@ -5,20 +5,17 @@ using UnityEngine;
 namespace BorsaciPanigi
 {
     /// <summary>
-    /// Dosyasız ses: HTML'deki Web Audio tarifleri (osilatör + filtrelenmiş gürültü + üstel zarf)
-    /// açılışta PCM'e çizilip AudioClip yapılır. Uğultu, siren ve telefon zili döngüdür.
+    /// HTML'deki Web Audio tarifleri (osilatör + filtrelenmiş gürültü + üstel zarf) PCM olarak üretilir.
+    /// "Sahneyi Kur" aracı bunları Assets/BorsaciPanigi/Sesler/ içine WAV olarak kaydeder.
     /// </summary>
-    public static class Ses
+    public static class SesSentez
     {
-        const int SR = 44100;
-        static AudioSource tek, ugultuK, sirenK, zilK;
-        static float ugHedef, sirHedef, zilHedef;
-        static readonly Dictionary<string, AudioClip> klipler = new Dictionary<string, AudioClip>();
+        public const int SR = 44100;
         static readonly System.Random rnd = new System.Random(3);
-        public static bool acik = true;
-        public static float anaSes = 0.7f;
 
-        // ---------- Sentez yapı taşları ----------
+        /// <summary>Döngü sesleri: oyunda sürekli çalar, sesi açılıp kısılır.</summary>
+        public static readonly string[] DONGULER = { "ugultu", "siren", "zil" };
+
         static float Osc(string tip, double faz)
         {
             double f = faz - Math.Floor(faz);
@@ -94,36 +91,26 @@ namespace BorsaciPanigi
             }
         }
 
-        static AudioClip Klip(string ad, float[] b, bool yumusakKirp = true)
-        {
-            if (yumusakKirp) for (int i = 0; i < b.Length; i++) b[i] = (float)Math.Tanh(b[i]);
-            var c = AudioClip.Create(ad, b.Length, 1, SR, false);
-            c.SetData(b, 0);
-            return c;
-        }
-
-        static void Kaydet(string ad, float sure, Action<float[]> ciz)
+        static void Kaydet(Dictionary<string, float[]> d, string ad, float sure, Action<float[]> ciz)
         {
             var b = new float[(int)(sure * SR)];
             ciz(b);
-            klipler[ad] = Klip(ad, b);
+            for (int i = 0; i < b.Length; i++) b[i] = (float)Math.Tanh(b[i]); // yumuşak kırpma (kompresör yerine)
+            d[ad] = b;
         }
 
-        // ---------- Kurulum ----------
-        public static void Kur(Transform ebeveyn)
+        /// <summary>Oyundaki tüm sesler, adlarıyla.</summary>
+        public static Dictionary<string, float[]> HepsiniUret()
         {
-            var kok = new GameObject("Ses");
-            kok.transform.SetParent(ebeveyn, false);
-            tek = kok.AddComponent<AudioSource>();
-            tek.playOnAwake = false; tek.spatialBlend = 0;
+            var d = new Dictionary<string, float[]>();
 
             // Floresan uğultusu: 120 Hz + 240 Hz
             var ug = new float[SR];
-            for (int i = 0; i < ug.Length; i++) { double t = (double)i / SR; ug[i] = (float)(Math.Sin(2 * Math.PI * 120 * t) + 0.3 * Math.Sin(2 * Math.PI * 240 * t)); }
-            ugultuK = Dongu(kok, Klip("ugultu", ug, false));
+            for (int i = 0; i < ug.Length; i++) { double t = (double)i / SR; ug[i] = (float)(Math.Sin(2 * Math.PI * 120 * t) + 0.3 * Math.Sin(2 * Math.PI * 240 * t)) * 0.75f; }
+            d["ugultu"] = ug;
 
-            // Siren: testere dişi, 0.7 Hz ile ±320 Hz salınım, alçak geçiren 1800 Hz (döngü ikinci periyottan alınır)
-            int per = 63000; // 10/7 sn * 44100
+            // Siren: testere dişi, 0.7 Hz ile ±320 Hz salınım, alçak geçiren 1800 Hz (döngü ikinci periyottan)
+            int per = 63000; // 10/7 sn
             var sir = new float[per * 2];
             var lp = new Biquad(); lp.Ayarla("lowpass", 1800, 1);
             double faz = 0;
@@ -135,42 +122,41 @@ namespace BorsaciPanigi
             }
             var sirD = new float[per];
             Array.Copy(sir, per, sirD, 0, per);
-            sirenK = Dongu(kok, Klip("siren", sirD, false));
+            d["siren"] = sirD;
 
-            // Telefon zili: 440 + 480 Hz, 20 Hz titreşim
+            // Telefon zili: 440 + 480 Hz, 20 Hz titreşim (WAV'a sığsın diye yarıya ölçekli)
             var zil = new float[SR];
             for (int i = 0; i < zil.Length; i++)
             {
                 double t = (double)i / SR;
                 double trem = 0.5 + 0.5 * Math.Sin(2 * Math.PI * 20 * t);
-                zil[i] = (float)((Math.Sin(2 * Math.PI * 440 * t) + Math.Sin(2 * Math.PI * 480 * t)) * trem);
+                zil[i] = (float)((Math.Sin(2 * Math.PI * 440 * t) + Math.Sin(2 * Math.PI * 480 * t)) * trem * 0.5);
             }
-            zilK = Dongu(kok, Klip("zil", zil, false));
+            d["zil"] = zil;
 
-            // Tek seferlik efektler (HTML'deki ses.* fonksiyonlarıyla aynı tarifler)
-            Kaydet("yumruk", 0.2f, b => { Ton(b, 110, 0.15f, "sine", 0.5f, 45); Gurultu(b, 0.07f, "bandpass", 2400, 0.25f, -1, 2); Gurultu(b, 0.05f, "highpass", 4000, 0.12f, -1, 1, 0.03f); });
-            Kaydet("ogut", 1.25f, b =>
+            Kaydet(d, "yumruk", 0.2f, b => { Ton(b, 110, 0.15f, "sine", 0.5f, 45); Gurultu(b, 0.07f, "bandpass", 2400, 0.25f, -1, 2); Gurultu(b, 0.05f, "highpass", 4000, 0.12f, -1, 1, 0.03f); });
+            Kaydet(d, "ogut", 1.25f, b =>
             {
                 Gurultu(b, 1.2f, "bandpass", 500, 0.35f, 900, 2);
                 Ton(b, 70, 1.2f, "sawtooth", 0.08f, 90);
                 for (int i = 0; i < 8; i++) Gurultu(b, 0.05f, "bandpass", 1500, 0.15f, -1, 4, i * 0.12f);
             });
-            Kaydet("sikisma", 1.1f, b => { Ton(b, 60, 0.6f, "square", 0.15f, 40); Gurultu(b, 0.8f, "lowpass", 600, 0.3f, 150); Ton(b, 880, 0.15f, "square", 0.08f, -1, 0.6f); Ton(b, 880, 0.15f, "square", 0.08f, -1, 0.9f); });
-            Kaydet("dan", 0.65f, b => { Ton(b, 520, 0.6f, "sine", 0.25f); Ton(b, 1340, 0.6f, "sine", 0.15f); Ton(b, 2210, 0.6f, "sine", 0.08f); Gurultu(b, 0.05f, "highpass", 3000, 0.2f); });
-            Kaydet("vin", 0.3f, b => Gurultu(b, 0.25f, "bandpass", 600, 0.18f, 2400, 1.5f));
-            Kaydet("tok", 0.15f, b => { Ton(b, 140, 0.12f, "sine", 0.35f, 70); Gurultu(b, 0.06f, "lowpass", 900, 0.2f); });
-            Kaydet("klink", 0.3f, b => { Ton(b, 2100, 0.25f, "sine", 0.15f); Ton(b, 2750, 0.2f, "sine", 0.08f); });
-            Kaydet("hisirti", 0.15f, b => Gurultu(b, 0.12f, "highpass", 2500, 0.08f));
-            Kaydet("tekme", 0.5f, b => { Ton(b, 80, 0.25f, "sine", 0.6f, 40); Gurultu(b, 0.2f, "lowpass", 400, 0.3f); Ton(b, 330, 0.4f, "square", 0.04f, 300, 0.05f); });
-            Kaydet("sicrama", 1.9f, b =>
+            Kaydet(d, "sikisma", 1.1f, b => { Ton(b, 60, 0.6f, "square", 0.15f, 40); Gurultu(b, 0.8f, "lowpass", 600, 0.3f, 150); Ton(b, 880, 0.15f, "square", 0.08f, -1, 0.6f); Ton(b, 880, 0.15f, "square", 0.08f, -1, 0.9f); });
+            Kaydet(d, "dan", 0.65f, b => { Ton(b, 520, 0.6f, "sine", 0.25f); Ton(b, 1340, 0.6f, "sine", 0.15f); Ton(b, 2210, 0.6f, "sine", 0.08f); Gurultu(b, 0.05f, "highpass", 3000, 0.2f); });
+            Kaydet(d, "vin", 0.3f, b => Gurultu(b, 0.25f, "bandpass", 600, 0.18f, 2400, 1.5f));
+            Kaydet(d, "tok", 0.15f, b => { Ton(b, 140, 0.12f, "sine", 0.35f, 70); Gurultu(b, 0.06f, "lowpass", 900, 0.2f); });
+            Kaydet(d, "klink", 0.3f, b => { Ton(b, 2100, 0.25f, "sine", 0.15f); Ton(b, 2750, 0.2f, "sine", 0.08f); });
+            Kaydet(d, "hisirti", 0.15f, b => Gurultu(b, 0.12f, "highpass", 2500, 0.08f));
+            Kaydet(d, "tekme", 0.5f, b => { Ton(b, 80, 0.25f, "sine", 0.6f, 40); Gurultu(b, 0.2f, "lowpass", 400, 0.3f); Ton(b, 330, 0.4f, "square", 0.04f, 300, 0.05f); });
+            Kaydet(d, "sicrama", 1.9f, b =>
             {
                 Gurultu(b, 1.2f, "lowpass", 4000, 0.5f, 300);
                 Gurultu(b, 0.9f, "bandpass", 1200, 0.25f, 600, 3, 0.15f);
                 for (int i = 0; i < 10; i++) Gurultu(b, 0.04f, "highpass", 5000, 0.2f, -1, 1, 0.3f + (float)rnd.NextDouble() * 1.5f);
             });
-            Kaydet("sartelAc", 0.4f, b => { Ton(b, 90, 0.3f, "square", 0.25f, 40); Gurultu(b, 0.15f, "lowpass", 800, 0.4f); });
-            Kaydet("sartelKapa", 0.7f, b => { Ton(b, 60, 0.3f, "square", 0.25f, 40); Gurultu(b, 0.15f, "lowpass", 800, 0.4f); Ton(b, 120, 0.6f, "sawtooth", 0.08f, 30, 0.05f); });
-            Kaydet("adimlar", 2.8f, b =>
+            Kaydet(d, "sartelAc", 0.4f, b => { Ton(b, 90, 0.3f, "square", 0.25f, 40); Gurultu(b, 0.15f, "lowpass", 800, 0.4f); });
+            Kaydet(d, "sartelKapa", 0.7f, b => { Ton(b, 60, 0.3f, "square", 0.25f, 40); Gurultu(b, 0.15f, "lowpass", 800, 0.4f); Ton(b, 120, 0.6f, "sawtooth", 0.08f, 30, 0.05f); });
+            Kaydet(d, "adimlar", 2.8f, b =>
             {
                 for (int i = 0; i < 6; i++)
                 {
@@ -178,14 +164,61 @@ namespace BorsaciPanigi
                     Gurultu(b, 0.06f, "lowpass", 500, 0.12f, -1, 1, i * 0.5f);
                 }
             });
-            Kaydet("duduk", 0.65f, b => { Ton(b, 1800, 0.25f, "square", 0.08f, 1700); Ton(b, 1800, 0.3f, "square", 0.08f, 1650, 0.3f); });
-            Kaydet("jingle", 0.75f, b => { float[] f = { 523, 659, 784, 1046 }; for (int i = 0; i < 4; i++) Ton(b, f[i], 0.3f, "square", 0.07f, -1, i * 0.13f); });
-            Kaydet("ahize", 0.15f, b => { Gurultu(b, 0.1f, "bandpass", 1500, 0.3f); Ton(b, 300, 0.08f, "square", 0.05f); });
-            Kaydet("kazandi", 1.35f, b => { float[] f = { 392, 523, 659, 784, 1046 }; for (int i = 0; i < 5; i++) Ton(b, f[i], 0.5f, "triangle", 0.12f, -1, i * 0.12f); Ton(b, 1568, 0.6f, "sine", 0.1f, -1, 0.7f); });
-            Kaydet("kaybetti", 1.3f, b => { float[] f = { 392, 330, 262, 196 }; for (int i = 0; i < 4; i++) Ton(b, f[i], 0.5f, "square", 0.08f, -1, i * 0.25f); });
-            foreach (var f in new[] { 330, 440, 660, 990, 1400 }) Kaydet("bip" + f, 0.12f, b => Ton(b, f, 0.09f, "square", 0.08f));
+            Kaydet(d, "duduk", 0.65f, b => { Ton(b, 1800, 0.25f, "square", 0.08f, 1700); Ton(b, 1800, 0.3f, "square", 0.08f, 1650, 0.3f); });
+            Kaydet(d, "jingle", 0.75f, b => { float[] f = { 523, 659, 784, 1046 }; for (int i = 0; i < 4; i++) Ton(b, f[i], 0.3f, "square", 0.07f, -1, i * 0.13f); });
+            Kaydet(d, "ahize", 0.15f, b => { Gurultu(b, 0.1f, "bandpass", 1500, 0.3f); Ton(b, 300, 0.08f, "square", 0.05f); });
+            Kaydet(d, "kazandi", 1.35f, b => { float[] f = { 392, 523, 659, 784, 1046 }; for (int i = 0; i < 5; i++) Ton(b, f[i], 0.5f, "triangle", 0.12f, -1, i * 0.12f); Ton(b, 1568, 0.6f, "sine", 0.1f, -1, 0.7f); });
+            Kaydet(d, "kaybetti", 1.3f, b => { float[] f = { 392, 330, 262, 196 }; for (int i = 0; i < 4; i++) Ton(b, f[i], 0.5f, "square", 0.08f, -1, i * 0.25f); });
+            foreach (var f in new[] { 330, 440, 660, 990, 1400 }) Kaydet(d, "bip" + f, 0.12f, b => Ton(b, f, 0.09f, "square", 0.08f));
+            return d;
+        }
+    }
 
-            AudioListener.volume = anaSes;
+    /// <summary>
+    /// Oyundaki sesleri çalar. Klipler Oyun nesnesindeki "Ses Klipleri" listesinden adlarıyla bulunur;
+    /// listede olmayan bir ses varsa koddan üretilir. Bir WAV'ı kendi kaydınla değiştirirsen oyun onu çalar.
+    /// </summary>
+    public static class Ses
+    {
+        static AudioSource tek, ugultuK, sirenK, zilK;
+        static float ugHedef, sirHedef, zilHedef;
+        static readonly Dictionary<string, AudioClip> klipler = new Dictionary<string, AudioClip>();
+        public static bool acik = true;
+        public static float anaSes = 0.7f;
+
+        public static void Kur(Transform ebeveyn, AudioClip[] hazir)
+        {
+            klipler.Clear();
+            if (hazir != null) foreach (var c in hazir) if (c != null) klipler[c.name] = c;
+            Dictionary<string, float[]> uretilen = null;
+            foreach (var ad in EksikAdlar())
+            {
+                if (uretilen == null) uretilen = SesSentez.HepsiniUret();
+                var b = uretilen[ad];
+                var c = AudioClip.Create(ad, b.Length, 1, SesSentez.SR, false);
+                c.SetData(b, 0);
+                klipler[ad] = c;
+            }
+
+            var kok = new GameObject("SesKaynaklari");
+            kok.transform.SetParent(ebeveyn, false);
+            tek = kok.AddComponent<AudioSource>();
+            tek.playOnAwake = false; tek.spatialBlend = 0;
+            ugultuK = Dongu(kok, klipler["ugultu"]);
+            sirenK = Dongu(kok, klipler["siren"]);
+            zilK = Dongu(kok, klipler["zil"]);
+            AudioListener.volume = acik ? anaSes : 0;
+        }
+
+        static readonly string[] TUM_ADLAR =
+        {
+            "ugultu", "siren", "zil", "yumruk", "ogut", "sikisma", "dan", "vin", "tok", "klink", "hisirti", "tekme", "sicrama",
+            "sartelAc", "sartelKapa", "adimlar", "duduk", "jingle", "ahize", "kazandi", "kaybetti", "bip330", "bip440", "bip660", "bip990", "bip1400",
+        };
+
+        static IEnumerable<string> EksikAdlar()
+        {
+            foreach (var ad in TUM_ADLAR) if (!klipler.ContainsKey(ad)) yield return ad;
         }
 
         static AudioSource Dongu(GameObject kok, AudioClip c)
@@ -210,9 +243,10 @@ namespace BorsaciPanigi
             if (tek != null && klipler.TryGetValue(ad, out var c)) tek.PlayOneShot(c, hacim);
         }
 
-        public static void Ugultu(bool a) => ugHedef = a ? 0.025f : 0;
+        // Döngülerin hedef sesleri HTML'deki kazançlarla aynı (WAV'daki ölçek düzeltmesi dahil)
+        public static void Ugultu(bool a) => ugHedef = a ? 0.025f / 0.75f : 0;
         public static void Siren(bool a) => sirHedef = a ? 0.07f : 0;
-        public static void Zil(bool caliyor) => zilHedef = caliyor && Time.unscaledTime % 3f < 1.4f ? 0.06f : 0;
+        public static void Zil(bool caliyor) => zilHedef = caliyor && Time.unscaledTime % 3f < 1.4f ? 0.12f : 0;
 
         public static void Yumruk() => Cal("yumruk");
         public static void Ogut() => Cal("ogut");

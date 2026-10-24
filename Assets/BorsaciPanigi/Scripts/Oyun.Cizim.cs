@@ -1,90 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 using Random = UnityEngine.Random;
 
 namespace BorsaciPanigi
 {
-    /// <summary>12. Çizim + 13. oyuncu: düşük çözünürlüklü render, global ışıklar, dinamik nesneler, parçacıklar.</summary>
+    /// <summary>Görüntü + oyuncu: düşük çözünürlüklü render, ışıkların ayarı, hareketli parçalar, parçacıklar.</summary>
     public partial class Oyun
     {
-        Material matOpak, matCam;
-        Camera anaKamera, tutKamera;
         RenderTexture rt;
         int RW, RH;
-        CharacterController oyuncuCC;
-        Transform oyuncuT;
         float yaw, pitch, bob;           // derece (pitch: yukarı pozitif)
         Vector3 oyuncuHiz;
         Vector3 kamGoz, kamIleri = Vector3.forward, kamSag = Vector3.right;
         MaterialPropertyBlock mpb, ekranMpb;
-        Mesh kupMesh;
 
         static readonly int ID_Color = Shader.PropertyToID("_Color"), ID_Emi = Shader.PropertyToID("_Emi");
-        static readonly int ID_LP = Shader.PropertyToID("_LP"), ID_LC = Shader.PropertyToID("_LC"), ID_Amb = Shader.PropertyToID("_Amb");
-        static readonly int ID_CamPos = Shader.PropertyToID("_CamPos"), ID_FlDir = Shader.PropertyToID("_FlDir"), ID_Fl = Shader.PropertyToID("_Fl");
-        static readonly int ID_Fog = Shader.PropertyToID("_Fog"), ID_Res = Shader.PropertyToID("_Res");
-        readonly Vector4[] lp = new Vector4[8], lc = new Vector4[8];
 
         class ParcacikV { public Vector3 p, v; public Color c; public float omur, boy, g, emi; }
         readonly List<ParcacikV> parcaciklar = new List<ParcacikV>();
-
-        void MateryalleriKur()
-        {
-            var sh = Resources.Load<Shader>("BorsaciPSX");
-            if (sh == null) sh = Shader.Find("BorsaciPanigi/PSX");
-            matOpak = new Material(sh) { name = "PSX_Opak" };
-            matCam = new Material(sh) { name = "PSX_Cam", renderQueue = 3000 };
-            matCam.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            matCam.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            matCam.SetFloat("_ZWrite", 0);
-            matCam.SetFloat("_Alpha", 0.16f);
-            matCam.SetFloat("_Emi", 0.3f);
-            matCam.SetColor("_Color", new Color(0.75f, 0.9f, 0.95f));
-            mpb = new MaterialPropertyBlock();
-            ekranMpb = new MaterialPropertyBlock();
-            kupMesh = Geo.Kup();
-        }
-
-        Camera Kamera(string ad, int derinlik, int maske, CameraClearFlags temizle, float yakin)
-        {
-            var go = new GameObject(ad);
-            go.transform.SetParent(transform, false);
-            var c = go.AddComponent<Camera>();
-            c.depth = derinlik; c.cullingMask = maske; c.clearFlags = temizle;
-            c.backgroundColor = new Color(0.01f, 0.01f, 0.015f);
-            c.fieldOfView = 72; c.nearClipPlane = yakin; c.farClipPlane = 40;
-            c.allowHDR = false; c.allowMSAA = false;
-            return c;
-        }
-
-        void KameralariKur()
-        {
-            foreach (var l in FindObjectsByType<AudioListener>()) l.enabled = false;
-
-            var og = new GameObject("Oyuncu") { layer = 2 };
-            og.transform.SetParent(transform, false);
-            oyuncuCC = og.AddComponent<CharacterController>();
-            oyuncuCC.radius = 0.28f; oyuncuCC.height = 1.7f; oyuncuCC.center = new Vector3(0, 0.86f, 0);
-            oyuncuCC.stepOffset = 0.05f; oyuncuCC.skinWidth = 0.02f; oyuncuCC.slopeLimit = 45;
-            oyuncuT = og.transform;
-
-            anaKamera = Kamera("AnaKamera", 0, ~((1 << 5) | (1 << TUT_KATMANI)), CameraClearFlags.SolidColor, 0.05f);
-            anaKamera.gameObject.AddComponent<AudioListener>();
-            // Eldeki eşya ayrı kamerada, derinlik temizlenerek çizilir (duvara gömülmesin)
-            tutKamera = Kamera("TutKamera", 1, 1 << TUT_KATMANI, CameraClearFlags.Depth, 0.01f);
-            // Ekrana boş bir kamera; oyun görüntüsü arayüzdeki RawImage ile pikselli büyütülür
-            var ek = Kamera("EkranKamerasi", 10, 0, CameraClearFlags.SolidColor, 0.3f);
-            ek.backgroundColor = Color.black;
-            RtKontrol();
-        }
-
-        void OyuncuyuYerlestir(float x, float z)
-        {
-            oyuncuCC.enabled = false;
-            oyuncuT.position = V(x, 0.02f, z);
-            oyuncuCC.enabled = true;
-        }
 
         /// <summary>İç çözünürlük: yükseklik sabit, genişlik ekran oranına göre (PSX hissi).</summary>
         void RtKontrol()
@@ -101,6 +34,16 @@ namespace BorsaciPanigi
             RW = rw; RH = rh;
         }
 
+        void OyuncuyuYerlestir(Vector3 p)
+        {
+            oyuncu.enabled = false;
+            oyuncu.transform.position = new Vector3(p.x, 0.02f, p.z);
+            oyuncu.enabled = true;
+        }
+
+        /// <summary>HTML koordinatıyla (test için).</summary>
+        void OyuncuyuYerlestir(float x, float z) => OyuncuyuYerlestir(V(x, 0, z));
+
         void OyuncuGuncelle(float dt, float t)
         {
             var yr = Quaternion.Euler(0, yaw, 0);
@@ -115,7 +58,7 @@ namespace BorsaciPanigi
                 float azami = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? 5.2f : 3.2f;
                 Vector3 hedef = mv.sqrMagnitude > 0 ? mv.normalized * azami : Vector3.zero;
                 oyuncuHiz += (hedef - oyuncuHiz) * Mathf.Min(1, dt * 12);
-                oyuncuCC.Move(oyuncuHiz * dt + Vector3.down * 2f * dt);
+                oyuncu.Move(oyuncuHiz * dt + Vector3.down * 2f * dt);
             }
             float hizBoy = new Vector2(oyuncuHiz.x, oyuncuHiz.z).magnitude;
             bob += hizBoy * dt * 2.4f;
@@ -126,7 +69,7 @@ namespace BorsaciPanigi
             float p = pitch * Mathf.Deg2Rad + salY * 0.5f, y = yaw * Mathf.Deg2Rad + salX * 0.3f;
             kamIleri = new Vector3(Mathf.Sin(y) * Mathf.Cos(p), Mathf.Sin(p), Mathf.Cos(y) * Mathf.Cos(p));
             kamSag = sag;
-            var op = oyuncuT.position;
+            var op = oyuncu.transform.position;
             kamGoz = new Vector3(op.x + salX, 1.6f + Mathf.Sin(bob * 2) * 0.035f * Mathf.Min(1, hizBoy / 3) + salY, op.z);
             var rot = Quaternion.LookRotation(kamIleri);
             anaKamera.transform.SetPositionAndRotation(kamGoz, rot);
@@ -137,7 +80,7 @@ namespace BorsaciPanigi
         void Parcacik(Vector3 hp, Vector3 hv, Color c, float omur, float boy, float yercekimi = 9.8f, float emi = 0)
         {
             if (parcaciklar.Count > 400) return;
-            parcaciklar.Add(new ParcacikV { p = V(hp), v = V(hv), c = c, omur = omur, boy = boy, g = yercekimi, emi = emi });
+            parcaciklar.Add(new ParcacikV { p = Yerlesim.V(hp), v = Yerlesim.V(hv), c = c, omur = omur, boy = boy, g = yercekimi, emi = emi });
         }
 
         void ParcaciklariGuncelle(float dt)
@@ -153,117 +96,107 @@ namespace BorsaciPanigi
             }
         }
 
-        void KupCiz(Vector3 konum, Quaternion don, Vector3 olcek, Color renk, float emi = 0)
+        void Boya(Renderer r, Color renk, float emi)
         {
             mpb.SetColor(ID_Color, renk);
             mpb.SetFloat(ID_Emi, emi);
-            Graphics.DrawMesh(kupMesh, Matrix4x4.TRS(konum, don, olcek), matOpak, 0, null, 0, mpb);
+            r.SetPropertyBlock(mpb);
         }
 
-        void IsiklariHazirla(float t)
+        void IsiklariAyarla(float t)
         {
             bool guc = oyun.elektrik;
             float titre = oyun.isikTitreme > 0 ? (Random.value < 0.5f ? 0.15f : 1) : 1;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < tavanIsiklari.Length; i++)
             {
-                var p = tavanIsiklari[i].p;
                 // 3. lamba ara sıra titrer (ofis hissi)
                 float fl = i == 2 && Mathf.Sin(t * 13) * Mathf.Sin(t * 3.1f) > 0.92f ? 0.3f : 1;
-                var renk = i == 4 ? new Color(0.55f, 0.7f, 0.95f) : new Color(0.95f, 0.88f, 0.62f);
-                float k = 0.95f * (guc ? 1 : 0) * fl * titre;
-                lp[i] = new Vector4(p.x, 2.6f, p.z, 0);
-                lc[i] = new Vector4(renk.r * k, renk.g * k, renk.b * k, 7.5f);
+                tavanIsiklari[i].carpan = (guc ? 1 : 0) * fl * titre;
             }
-            // Alarm lambası: dönen kırmızı ışık
+            // Alarm: lambanın çevresinde dönen kırmızı ışık
+            alarmIsigi.carpan = oyun.alarm ? 1 : 0;
             if (oyun.alarm)
             {
                 float a = t * 6;
-                lp[5] = V(Mathf.Cos(a) * 3, 2.2f, 0.5f + Mathf.Sin(a) * 3);
-                lc[5] = new Vector4(1.6f, 0.08f, 0.04f, 8);
+                var m = alarmLambasi.transform.position;
+                alarmIsigi.transform.position = new Vector3(m.x + Mathf.Cos(a) * 3, 2.2f, m.z - Mathf.Sin(a) * 3);
             }
-            else { lp[5] = new Vector4(0, -10, 0, 0); lc[5] = new Vector4(0, 0, 0, 1); }
-            // Kıvılcım / sıçrama flaşı
-            float f = oyun.flas * 1.5f;
-            lp[6] = V(9.6f, 1.5f, -1.8f);
-            lc[6] = new Vector4(0.6f * f, 0.75f * f, 1.0f * f, 6);
-            // TV parıltısı
-            lp[7] = V(-6.2f, 2.0f, -2.0f);
-            lc[7] = oyun.tvAcik > 0 && guc ? new Vector4(0.2f, 0.3f, 0.7f, 4) : new Vector4(0, 0, 0, 4);
+            flasIsigi.carpan = oyun.flas * 1.5f;
+            tvIsigi.carpan = oyun.tvAcik > 0 && guc ? 1 : 0;
 
-            Shader.SetGlobalVectorArray(ID_LP, lp);
-            Shader.SetGlobalVectorArray(ID_LC, lc);
-            Vector4 amb = guc ? new Vector4(0.2f, 0.19f, 0.16f, 0) : new Vector4(0.022f, 0.022f, 0.03f, 0);
-            if (oyun.alarm) amb.x += 0.12f + 0.08f * Mathf.Sin(t * 12);
-            Shader.SetGlobalVector(ID_Amb, amb);
-            Shader.SetGlobalVector(ID_CamPos, kamGoz);
-            Shader.SetGlobalVector(ID_FlDir, kamIleri);
-            Shader.SetGlobalFloat(ID_Fl, oyun.fener ? 1 : 0);
-            Shader.SetGlobalVector(ID_Fog, guc ? new Vector4(0.05f, 0.05f, 0.045f, 0) : Vector4.zero);
-            Shader.SetGlobalVector(ID_Res, new Vector4(RW, RH, 0, 0));
+            Color amb = guc ? ortam.ortamIsigi : new Color(0.022f, 0.022f, 0.03f);
+            if (oyun.alarm) amb.r += 0.12f + 0.08f * Mathf.Sin(t * 12);
+            ortam.calismaOrtam = amb;
+            ortam.calismaSis = guc ? ortam.sis : Color.black;
+            ortam.kameraKonum = kamGoz;
+            ortam.kameraYon = kamIleri;
+            ortam.fener = oyun.fener;
+            ortam.calismaCozunurluk = new Vector2(RW, RH);
         }
 
         void Ciz(float t)
         {
             RtKontrol();
-            IsiklariHazirla(t);
+            IsiklariAyarla(t);
             bool guc = oyun.elektrik;
 
             // tavan lambaları
-            foreach (var (p, s) in tavanIsiklari)
-                KupCiz(p, Quaternion.identity, s, guc ? new Color(1, 0.97f, 0.85f) : new Color(0.25f, 0.25f, 0.24f), guc ? 1 : 0);
-            // alarm lambası
-            KupCiz(V(0, 2.88f, 0.5f), Quaternion.Euler(0, t * 6 * Mathf.Rad2Deg, 0), new Vector3(0.18f, 0.16f, 0.18f),
-                oyun.alarm ? new Color(1, 0.15f, 0.1f) : new Color(0.4f, 0.08f, 0.06f), oyun.alarm ? 1 : 0);
-            // klavyeler (yumruklanınca zıplar)
-            for (int i = 0; i < BILGISAYAR_MASALARI.Length; i++)
+            foreach (var l in tavanLambalari)
+                Boya(l, guc ? new Color(1, 0.97f, 0.85f) : new Color(0.25f, 0.25f, 0.24f), guc ? 1 : 0);
+            // alarm lambası döner
+            alarmLambasi.transform.rotation = Quaternion.Euler(0, t * 6 * Mathf.Rad2Deg, 0);
+            Boya(alarmLambasi, oyun.alarm ? new Color(1, 0.15f, 0.1f) : new Color(0.4f, 0.08f, 0.06f), oyun.alarm ? 1 : 0);
+            // klavyeler yumruklanınca zıplar
+            for (int i = 0; i < klavyeler.Length; i++)
             {
-                var m = MASALAR[BILGISAYAR_MASALARI[i]];
                 float z = oyun.pc[i].zipla;
-                KupCiz(V(m.x, 0.755f + z * 0.06f, m.y + 0.2f), Quaternion.Euler(0, -z * 0.2f * Mathf.Rad2Deg, z * 0.15f * Mathf.Rad2Deg),
-                    new Vector3(0.44f, 0.03f, 0.15f), new Color(0.72f, 0.68f, 0.57f));
+                klavyeler[i].localPosition = klavyeTaban[i] + Vector3.up * z * 0.06f;
+                klavyeler[i].localRotation = klavyeDonusTaban[i] * Quaternion.Euler(0, -z * 0.2f * Mathf.Rad2Deg, z * 0.15f * Mathf.Rad2Deg);
             }
-            // telefon ahizesi (çalarken titrer)
-            {
-                var tm = MASALAR[TELEFON_MASASI];
-                float z = oyun.telefonCaliyor && Time.unscaledTime % 3 < 1.4f ? Mathf.Sin(t * 60) * 0.012f : 0;
-                KupCiz(V(tm.x - 0.1f + z, 0.83f, tm.y - 0.02f), Quaternion.identity, new Vector3(0.26f, 0.05f, 0.07f), new Color(0.82f, 0.12f, 0.09f));
-            }
+            // telefon ahizesi çalarken titrer
+            float zt = oyun.telefonCaliyor && Time.unscaledTime % 3 < 1.4f ? Mathf.Sin(t * 60) * 0.012f : 0;
+            ahize.localPosition = ahizeTaban + Vector3.right * zt;
             // öğütücü ışığı
-            {
-                var c = !guc ? new Color(0.1f, 0.1f, 0.1f) : oyun.sikisik ? (Mathf.FloorToInt(t * 4) % 2 == 1 ? new Color(1, 0.1f, 0.05f) : new Color(0.3f, 0.05f, 0.05f)) : new Color(0.2f, 1, 0.3f);
-                KupCiz(V(OGUTUCU.x + 0.2f, 0.88f, OGUTUCU.y + 0.252f), Quaternion.identity, new Vector3(0.05f, 0.05f, 0.01f), c, 1);
-            }
-            // sunucu LED'leri
-            var ledBoy = new Vector3(0.012f, 0.025f, 0.04f);
-            for (int i = 0; i < RAFLAR.Length; i++)
+            Boya(ogutucuLedi, !guc ? new Color(0.1f, 0.1f, 0.1f)
+                : oyun.sikisik ? (Mathf.FloorToInt(t * 4) % 2 == 1 ? new Color(1, 0.1f, 0.05f) : new Color(0.3f, 0.05f, 0.05f))
+                : new Color(0.2f, 1, 0.3f), 1);
+            // sunucu LED'leri (kabin başına 8 sıra x 2 sütun)
+            for (int i = 0; i < raflar.Length; i++)
             {
                 var r = oyun.raflar[i];
-                float zc = RAFLAR[i];
                 for (int k = 0; k < 8; k++)
                 {
-                    float y = 0.32f + k * 0.22f;
                     float hash = Mathf.Sin(k * 12.9f + i * 78.2f + Mathf.Floor(t * (3 + k % 3)) * 3.7f);
                     Color c;
                     if (!guc) c = k == 0 && Mathf.FloorToInt(t * 2) % 2 == 1 ? new Color(1, 0.1f, 0.05f) : new Color(0.08f, 0.08f, 0.08f);
                     else if (r.kivilcim > 0) c = Random.value < 0.5f ? new Color(1, 0.2f, 0.1f) : new Color(0.2f, 0.05f, 0.05f);
                     else c = hash > 0.3f ? new Color(0.2f, 1, 0.3f) : hash > -0.2f ? new Color(1, 0.7f, 0.1f) : new Color(0.05f, 0.2f, 0.08f);
-                    KupCiz(V(9.885f, y, zc + 0.2f), Quaternion.identity, ledBoy, c, 1);
-                    KupCiz(V(9.885f, y, zc + 0.12f), Quaternion.identity, ledBoy, hash > 0 ? c : new Color(0.05f, 0.08f, 0.05f), 1);
+                    int n = i * 16 + k * 2;
+                    if (n + 1 >= sunucuLedleri.Length) continue;
+                    Boya(sunucuLedleri[n], c, 1);
+                    Boya(sunucuLedleri[n + 1], hash > 0 ? c : new Color(0.05f, 0.08f, 0.05f), 1);
                 }
             }
-            // şartel kolu
-            KupCiz(V(SARTEL.x, SARTEL.y + (guc ? 0.08f : -0.12f), SARTEL.z + 0.06f), Quaternion.identity, new Vector3(0.06f, 0.16f, 0.06f),
-                guc ? new Color(0.2f, 0.2f, 0.2f) : new Color(0.9f, 0.2f, 0.1f), guc ? 0 : 0.5f);
-            // parçacıklar
+            // şartel kolu: elektrik varken yukarıda
+            sartelKolu.transform.localPosition = kolTaban + Vector3.up * (guc ? 0 : -0.2f);
+            Boya(sartelKolu, guc ? new Color(0.2f, 0.2f, 0.2f) : new Color(0.9f, 0.2f, 0.1f), guc ? 0 : 0.5f);
+
+            // parçacıklar (anlık; sahneye kaydedilmez)
             foreach (var p in parcaciklar)
-                KupCiz(p.p, Quaternion.Euler(0, p.p.x * 7 * Mathf.Rad2Deg, p.p.z * 5 * Mathf.Rad2Deg), Vector3.one * p.boy, p.c, p.emi);
+            {
+                mpb.SetColor(ID_Color, p.c);
+                mpb.SetFloat(ID_Emi, p.emi);
+                Graphics.DrawMesh(kupMesh, Matrix4x4.TRS(p.p, Quaternion.Euler(0, p.p.x * 7 * Mathf.Rad2Deg, p.p.z * 5 * Mathf.Rad2Deg), Vector3.one * p.boy),
+                    psxMateryal, 0, null, 0, mpb);
+            }
 
             // ekranların ışıması (elektrik yoksa monitörler söner, borsa ekranı UPS'te)
-            foreach (var kv in ekranRenderer)
+            foreach (var ek in ekranlar)
             {
-                float acik = kv.Key == "poster" ? 0 : kv.Key == "kapi" ? (guc ? 0.55f : 0.25f) : kv.Key == "borsa" ? 1 : guc ? 1 : 0;
+                if (ek.renderer == null) continue;
+                float acik = ek.ad == "poster" ? 0 : ek.ad == "kapi" ? (guc ? 0.55f : 0.25f) : ek.ad == "borsa" ? 1 : guc ? 1 : 0;
                 ekranMpb.SetFloat(ID_Emi, acik);
-                kv.Value.SetPropertyBlock(ekranMpb);
+                ek.renderer.SetPropertyBlock(ekranMpb);
             }
 
             // eldeki eşya: kameranın önünde

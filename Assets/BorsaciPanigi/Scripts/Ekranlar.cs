@@ -1,33 +1,28 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 namespace BorsaciPanigi
 {
     /// <summary>
-    /// Bir "ekran dokusu": görünmez bir kamera, kendi kanvasını küçük bir RenderTexture'a çizer.
-    /// HTML'de document.createElement("canvas") + texImage2D ile yapılanın karşılığı.
+    /// Bir "ekran dokusu": kendi kamerası olan küçük bir kanvas, bir RenderTexture'a çizilir.
+    /// Sadece "Sahneyi Kur" aracı oluşturur; sahnede EkranTuvalleri altında durur.
     /// </summary>
     public class Tuval
     {
-        public readonly int W, H;
-        public readonly RenderTexture rt;
-        public readonly Camera cam;
         public readonly RectTransform icerik, ust;
         public readonly CanvasGroup grup;
         public readonly UISekil sekil, ustSekil;
 
-        public Tuval(string ad, int w, int h, int no, Color arka, float tarama)
+        public Tuval(Transform kok, string ad, int w, int h, int no, Color arka, RenderTexture rt, Texture2D tarama)
         {
-            W = w; H = h;
-            rt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32)
-            { name = "RT_" + ad, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, antiAliasing = 1 };
-            rt.Create();
-
             var go = new GameObject("Tuval_" + ad) { layer = 5 };
+            go.transform.SetParent(kok, false);
             go.transform.position = new Vector3(10000 + no * 300, 10000, 0);
-            cam = go.AddComponent<Camera>();
+            var cam = go.AddComponent<Camera>();
             cam.orthographic = true; cam.orthographicSize = 1;
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = arka;
             cam.cullingMask = 1 << 5; cam.nearClipPlane = 0.1f; cam.farClipPlane = 20;
@@ -40,15 +35,18 @@ namespace BorsaciPanigi
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 5;
+            // Kanvas boyutu RenderTexture'ınkiyle aynı (piksel koordinatı)
+            ((RectTransform)cgo.transform).sizeDelta = new Vector2(w, h);
 
             icerik = UI.Kutu(cgo.transform, "Icerik"); UI.Gerdir(icerik);
             grup = icerik.gameObject.AddComponent<CanvasGroup>();
             sekil = UI.Sekil(icerik, h);
             ust = UI.Kutu(cgo.transform, "Ust"); UI.Gerdir(ust);
             ustSekil = UI.Sekil(ust, h);
-            if (tarama > 0)
+            if (tarama != null)
             {
-                var tr = UI.Resim(cgo.transform, UI.TaramaDokusu(tarama), Color.white);
+                var tr = UI.Resim(cgo.transform, tarama, Color.white);
+                tr.name = "TaramaCizgileri";
                 UI.Gerdir(tr.rectTransform);
                 tr.uvRect = new Rect(0, 0, 1, h / 3f);
             }
@@ -58,19 +56,10 @@ namespace BorsaciPanigi
     /// <summary>Oyundaki tüm ekranlar (HTML'deki borsaCiz, pcCiz, terminalCiz, tvCiz, kapiCiz, posterCiz).</summary>
     public static class Ekranlar
     {
-        public static readonly Dictionary<string, RenderTexture> dokular = new Dictionary<string, RenderTexture>();
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-
-        static Tuval borsa, terminal, tv, kapi, poster;
-        static readonly Tuval[] pc = new Tuval[3];
-        static Text bSaat, bFiyat, bOk, bDegisim, bUstEt, bSifirEt, bBolge, bHiz, bAlarm, bUps;
-        static readonly GameObject[] pcHaber = new GameObject[3], pcNormal = new GameObject[3];
-        static readonly Text[] pcManset = new Text[3], pcPaylasim = new Text[3];
-        static GameObject tGrup; static Text tDurum;
-        static GameObject tvGrup; static Text tvKayan;
-        static RawImage kapiBuzlu, kapiSiluet;
-        static Texture2D siluetDoku; static float siluetBlur = -1;
-        static float zaman;
+        static EkranBaglanti B;
+        static Texture2D siluetDoku;
+        static float siluetBlur = -1, zaman;
 
         public static readonly Dictionary<string, string> BOLGE_RENK = new Dictionary<string, string>
         { ["yesil"] = "#47ff7a", ["sari"] = "#ffd23a", ["kirmizi"] = "#ff4433" };
@@ -87,97 +76,131 @@ namespace BorsaciPanigi
 
         static Color H(string h, float a = 1) => UI.Hex(h, a);
 
-        public static void Kur(string[] pcAdlari)
+        // ===================== Kurulum (sadece editör aracı çağırır) =====================
+
+        /// <summary>
+        /// Ekran kanvaslarını kok altına kurar. doku: üretilen dokuyu varlık olarak kaydeder;
+        /// rt: ada ve boyuta göre RenderTexture varlığı döndürür.
+        /// </summary>
+        public static EkranBaglanti Insa(Transform kok, Func<Texture2D, string, Texture2D> doku, Func<string, int, int, RenderTexture> rt)
         {
+            var b = kok.gameObject.AddComponent<EkranBaglanti>();
+            var t22 = doku(UI.TaramaDokusu(0.22f), "Tarama_22");
+            var t18 = doku(UI.TaramaDokusu(0.18f), "Tarama_18");
+            var t15 = doku(UI.TaramaDokusu(0.15f), "Tarama_15");
+
             // --- Borsa ekranı 512x256 ---
-            borsa = new Tuval("borsa", 512, 256, 0, H("#010603"), 0.22f);
+            var borsa = new Tuval(kok, "borsa", 512, 256, 0, H("#010603"), rt("borsa", 512, 256), t22);
+            b.borsaSekil = borsa.sekil; b.borsaUst = borsa.ustSekil; b.borsaGrup = borsa.grup;
             var bi = borsa.icerik;
             UI.YaziNokta(bi, 10, 14, "İFLS · İFLAS HOLDİNG A.Ş.", 16, H("#8dffb0"), TextAnchor.MiddleLeft, true);
-            bSaat = UI.YaziNokta(bi, 502, 14, "", 16, H("#8dffb0"), TextAnchor.MiddleRight, true);
-            bFiyat = UI.YaziNokta(bi, 12, 66, "", 58, Color.white, TextAnchor.MiddleLeft, true);
-            bOk = UI.YaziNokta(bi, 270, 66, "", 30, Color.white, TextAnchor.MiddleLeft, true);
-            bDegisim = UI.YaziNokta(bi, 14, 104, "", 14, H("#6fdc8c"), TextAnchor.MiddleLeft);
-            bUstEt = UI.YaziNokta(bi, 14, 126, "", 11, H("#3d8a55"), TextAnchor.MiddleLeft);
-            bSifirEt = UI.YaziNokta(bi, 14, 237, "$0", 11, H("#3d8a55"), TextAnchor.MiddleLeft);
+            b.bSaat = UI.YaziNokta(bi, 502, 14, "MESAİ 3:00", 16, H("#8dffb0"), TextAnchor.MiddleRight, true);
+            b.bFiyat = UI.YaziNokta(bi, 12, 66, "$100.00", 58, H("#47ff7a"), TextAnchor.MiddleLeft, true);
+            b.bOk = UI.YaziNokta(bi, 270, 66, "▲", 30, H("#47ff7a"), TextAnchor.MiddleLeft, true);
+            b.bDegisim = UI.YaziNokta(bi, 14, 104, "", 14, H("#6fdc8c"), TextAnchor.MiddleLeft);
+            b.bUstEt = UI.YaziNokta(bi, 14, 126, "$120", 11, H("#3d8a55"), TextAnchor.MiddleLeft);
+            b.bSifirEt = UI.YaziNokta(bi, 14, 237, "$0", 11, H("#3d8a55"), TextAnchor.MiddleLeft);
             UI.YaziNokta(bi, 425, 92, "ÇÖKÜŞ HIZI", 12, H("#8dffb0"), TextAnchor.MiddleCenter, true);
-            bBolge = UI.YaziNokta(bi, 425, 222, "", 15, Color.white, TextAnchor.MiddleCenter, true);
-            bHiz = UI.YaziNokta(bi, 425, 240, "", 12, H("#6fdc8c"), TextAnchor.MiddleCenter);
-            bAlarm = UI.YaziNokta(borsa.ust, 256, 15, "", 17, Color.white, TextAnchor.MiddleCenter, true);
-            bUps = UI.YaziNokta(borsa.ust, 502, 104, "UPS MODU", 13, H("#ffcf4a"), TextAnchor.MiddleRight, true);
-            dokular["borsa"] = borsa.rt;
+            b.bBolge = UI.YaziNokta(bi, 425, 222, "ÇOK YAVAŞ", 15, H("#47ff7a"), TextAnchor.MiddleCenter, true);
+            b.bHiz = UI.YaziNokta(bi, 425, 240, "", 12, H("#6fdc8c"), TextAnchor.MiddleCenter);
+            b.bAlarm = UI.YaziNokta(borsa.ust, 256, 15, "", 17, Color.white, TextAnchor.MiddleCenter, true);
+            b.bUps = UI.YaziNokta(borsa.ust, 502, 104, "UPS MODU", 13, H("#ffcf4a"), TextAnchor.MiddleRight, true);
+            b.bUps.enabled = false;
 
             // --- Bilgisayar monitörleri 128x128 ---
             for (int i = 0; i < 3; i++)
             {
-                var t = pc[i] = new Tuval("pc" + i, 128, 128, 1 + i, H("#0b0d0c"), 0.18f);
-                var hb = UI.Kutu(t.icerik, "Haber"); UI.Gerdir(hb); pcHaber[i] = hb.gameObject;
+                var t = new Tuval(kok, "pc" + i, 128, 128, 1 + i, H("#0b0d0c"), rt("pc" + i, 128, 128), t18);
+                b.pcSekil[i] = t.sekil;
+                var hb = UI.Kutu(t.icerik, "Haber"); UI.Gerdir(hb); b.pcHaber[i] = hb.gameObject;
                 UI.YaziNokta(hb, 6, 6, "SON DAKİKA", 11, Color.white, TextAnchor.UpperLeft, true);
-                pcManset[i] = UI.YaziNokta(hb, 6, 30, "", 16, H("#cc0000"), TextAnchor.UpperLeft, true);
-                pcManset[i].lineSpacing = 0.97f;
-                pcPaylasim[i] = UI.YaziNokta(hb, 6, 104, "", 10, H("#333333"), TextAnchor.UpperLeft);
-                var nr = UI.Kutu(t.icerik, "Normal"); UI.Gerdir(nr); pcNormal[i] = nr.gameObject;
+                b.pcManset[i] = UI.YaziNokta(hb, 6, 30, "CEO\nKAÇTI!!!", 16, H("#cc0000"), TextAnchor.UpperLeft, true);
+                b.pcManset[i].lineSpacing = 0.97f;
+                b.pcPaylasim[i] = UI.YaziNokta(hb, 6, 104, "", 10, H("#333333"), TextAnchor.UpperLeft);
+                hb.gameObject.SetActive(false);
+                var nr = UI.Kutu(t.icerik, "Normal"); UI.Gerdir(nr); b.pcNormal[i] = nr.gameObject;
                 UI.YaziNokta(nr, 4, 3, "İFLAS-NET 98", 10, Color.black, TextAnchor.UpperLeft, true);
                 UI.YaziNokta(nr, 6, 24, "Yeni gönderi:", 11, Color.white, TextAnchor.UpperLeft);
                 UI.YaziNokta(nr, 6, 42, "CEO KAÇTI!!!", 12, H("#ffef7a"), TextAnchor.UpperLeft, true);
                 UI.YaziNokta(nr, 6, 66, "[GÖNDER] için", 10, Color.white, TextAnchor.UpperLeft);
                 UI.YaziNokta(nr, 6, 78, "klavyeye vur", 10, Color.white, TextAnchor.UpperLeft);
-                dokular[pcAdlari[i]] = t.rt;
             }
 
             // --- Terminal 128x128 ---
-            terminal = new Tuval("terminal", 128, 128, 4, H("#021006"), 0.22f);
-            var tg = UI.Kutu(terminal.icerik, "Grup"); UI.Gerdir(tg); tGrup = tg.gameObject;
+            var terminal = new Tuval(kok, "terminal", 128, 128, 4, H("#021006"), rt("terminal", 128, 128), t22);
+            b.terminalSekil = terminal.sekil;
+            var tg = UI.Kutu(terminal.icerik, "Grup"); UI.Gerdir(tg); b.terminalGrup = tg.gameObject;
             UI.YaziNokta(tg, 64, 22, "HİSSE", 12, H("#6dff8a"), TextAnchor.MiddleCenter, true);
             UI.YaziNokta(tg, 64, 38, "GERİ ALIM", 12, H("#6dff8a"), TextAnchor.MiddleCenter, true);
-            tDurum = UI.YaziNokta(tg, 64, 72, "", 18, H("#6dff8a"), TextAnchor.MiddleCenter, true);
+            b.terminalDurum = UI.YaziNokta(tg, 64, 72, "[HAZIR]", 18, H("#6dff8a"), TextAnchor.MiddleCenter, true);
             UI.YaziNokta(tg, 64, 104, "BOT: AKTİF", 10, H("#3d8a55"), TextAnchor.MiddleCenter);
-            dokular["terminal"] = terminal.rt;
 
             // --- Televizyon 128x128 ---
-            tv = new Tuval("tv", 128, 128, 5, H("#101112"), 0.15f);
-            var vg = UI.Kutu(tv.icerik, "Haber"); UI.Gerdir(vg); tvGrup = vg.gameObject;
+            var tv = new Tuval(kok, "tv", 128, 128, 5, H("#101112"), rt("tv", 128, 128), t15);
+            b.tvSekil = tv.sekil;
+            var vg = UI.Kutu(tv.icerik, "Haber"); UI.Gerdir(vg); b.tvGrup = vg.gameObject;
             UI.YaziNokta(vg, 4, 95, "SON DAKİKA", 11, Color.white, TextAnchor.MiddleLeft, true);
-            tvKayan = UI.YaziNokta(vg, 128, 116, "YILIN ŞİRKETİ: İFLAS HOLDİNG", 10, H("#ffef7a"), TextAnchor.MiddleLeft, true);
-            dokular["tv"] = tv.rt;
+            b.tvKayan = UI.YaziNokta(vg, 128, 116, "YILIN ŞİRKETİ: İFLAS HOLDİNG", 10, H("#ffef7a"), TextAnchor.MiddleLeft, true);
+            vg.gameObject.SetActive(false);
 
-            // --- Kapı camı 128x256 (buzlu cam + ters yazı + müfettiş gölgesi) ---
-            kapi = new Tuval("kapi", 128, 256, 6, H("#b8c3c6"), 0);
-            kapiBuzlu = UI.Resim(kapi.icerik, BuzluDoku(), Color.white);
-            UI.Gerdir(kapiBuzlu.rectTransform);
-            var yazi1 = UI.YaziNokta(kapi.icerik, 64, 30, "İFLAS HOLDİNG", 13, new Color(40 / 255f, 50 / 255f, 60 / 255f, 0.55f), TextAnchor.MiddleCenter, true);
-            var yazi2 = UI.YaziNokta(kapi.icerik, 64, 47, "ALIM-SATIM", 10, new Color(40 / 255f, 50 / 255f, 60 / 255f, 0.55f), TextAnchor.MiddleCenter);
-            yazi1.rectTransform.localScale = new Vector3(-1, 1, 1); // dışarıdan okunuyor: ayna
-            yazi2.rectTransform.localScale = new Vector3(-1, 1, 1);
-            siluetDoku = new Texture2D(64, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            kapiSiluet = UI.Resim(kapi.icerik, siluetDoku, new Color(20 / 255f, 24 / 255f, 30 / 255f, 0));
-            UI.SolUst(kapiSiluet.rectTransform, 0, 0, 128, 256);
-            dokular["kapi"] = kapi.rt;
+            // --- Kapı camı 128x256: buzlu cam + ters yazı + müfettiş gölgesi ---
+            var kapi = new Tuval(kok, "kapi", 128, 256, 6, H("#b8c3c6"), rt("kapi", 128, 256), null);
+            b.kapiBuzlu = UI.Resim(kapi.icerik, doku(BuzluDoku(), "BuzluCam"), Color.white);
+            b.kapiBuzlu.name = "BuzluCam";
+            UI.Gerdir(b.kapiBuzlu.rectTransform);
+            var golge = new Color(40 / 255f, 50 / 255f, 60 / 255f, 0.55f);
+            var y1 = UI.YaziNokta(kapi.icerik, 64, 30, "İFLAS HOLDİNG", 13, golge, TextAnchor.MiddleCenter, true);
+            var y2 = UI.YaziNokta(kapi.icerik, 64, 47, "ALIM-SATIM", 10, golge, TextAnchor.MiddleCenter);
+            y1.rectTransform.localScale = new Vector3(-1, 1, 1); // dışarıdan okunuyor: ayna
+            y2.rectTransform.localScale = new Vector3(-1, 1, 1);
+            b.kapiSiluet = UI.Resim(kapi.icerik, null, new Color(20 / 255f, 24 / 255f, 30 / 255f, 0));
+            b.kapiSiluet.name = "MufettisGolgesi";
+            UI.SolUst(b.kapiSiluet.rectTransform, 0, 0, 128, 256);
 
-            // --- Motivasyon posteri 128x256 (bir kez çizilir) ---
-            poster = new Tuval("poster", 128, 256, 7, H("#f1e6c8"), 0);
-            var ps = poster.sekil;
-            ps.Dortgen(0, 0, 128, 70, H("#1a3f8a"));
+            // --- Motivasyon posteri 128x256 ---
+            var poster = new Tuval(kok, "poster", 128, 256, 7, H("#f1e6c8"), rt("poster", 128, 256), null);
+            b.posterSekil = poster.sekil;
             UI.YaziNokta(poster.icerik, 64, 36, "BÜYÜME!", 22, Color.white, TextAnchor.MiddleCenter, true);
-            var ok = new List<Vector2> { new Vector2(16, 200), new Vector2(50, 160), new Vector2(72, 176), new Vector2(112, 96) };
-            ps.CokluCizgi(ok, 7, H("#1f8a3a"));
-            ps.Cokgen(new[] { new Vector2(112, 86), new Vector2(98, 108), new Vector2(120, 110) }, H("#1f8a3a"));
             UI.YaziNokta(poster.icerik, 64, 222, "HEDEF 2000", 12, H("#333333"), TextAnchor.MiddleCenter, true);
             UI.YaziNokta(poster.icerik, 64, 238, "%300", 12, H("#333333"), TextAnchor.MiddleCenter, true);
-            dokular["poster"] = poster.rt;
+            return b;
         }
 
         static Texture2D BuzluDoku()
         {
-            var t = new Texture2D(64, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+            var t = new Texture2D(64, 128, TextureFormat.RGBA32, false);
             var taban = UI.Hex("#b8c3c6");
             var px = new Color[64 * 128];
+            var r = new System.Random(5);
             for (int i = 0; i < px.Length; i++)
             {
-                float a = Random.value < 0.25f ? Random.value * 0.12f : 0;
+                float a = r.NextDouble() < 0.25 ? (float)r.NextDouble() * 0.12f : 0;
                 px[i] = Color.Lerp(taban, Color.white, a);
             }
             t.SetPixels(px); t.Apply();
             return t;
+        }
+
+        // ===================== Oyun sırasında =====================
+
+        public static void Bagla(EkranBaglanti b)
+        {
+            B = b;
+            foreach (var t in b.GetComponentsInChildren<Text>(true)) t.font = UI.Font;
+            siluetDoku = new Texture2D(64, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            b.kapiSiluet.texture = siluetDoku;
+            siluetBlur = -1; zaman = 0;
+            PosterCiz();
+        }
+
+        static void PosterCiz()
+        {
+            var ps = B.posterSekil;
+            ps.Temizle();
+            ps.Dortgen(0, 0, 128, 70, H("#1a3f8a"));
+            var ok = new List<Vector2> { new Vector2(16, 200), new Vector2(50, 160), new Vector2(72, 176), new Vector2(112, 96) };
+            ps.CokluCizgi(ok, 7, H("#1f8a3a"));
+            ps.Cokgen(new[] { new Vector2(112, 86), new Vector2(98, 108), new Vector2(120, 110) }, H("#1f8a3a"));
         }
 
         /// <summary>Müfettiş silueti: baş + şapka kenarı + omuzlar; kenar yumuşaklığı "blur" kadar.</summary>
@@ -203,6 +226,7 @@ namespace BorsaciPanigi
 
         public static void Guncelle(OyunDurumu o, Ayarlar A, float dt, float t)
         {
+            if (B == null) return;
             zaman -= dt;
             if (zaman > 0) return;
             zaman = 0.1f;
@@ -216,35 +240,35 @@ namespace BorsaciPanigi
         static void BorsaCiz(OyunDurumu o, Ayarlar A, float t)
         {
             float s = o.Hiz(A);
-            string b = o.Bolge(A, s);
-            var renk = H(BOLGE_RENK[b]);
+            string bolge = o.Bolge(A, s);
+            var renk = H(BOLGE_RENK[bolge]);
             bool ups = !o.elektrik;
-            borsa.grup.alpha = ups ? 0.5f + 0.1f * Mathf.Sin(t * 20) : 1;
+            B.borsaGrup.alpha = ups ? 0.5f + 0.1f * Mathf.Sin(t * 20) : 1;
 
-            var g = borsa.sekil;
+            var g = B.borsaSekil;
             g.Temizle();
             g.Dortgen(0, 0, 512, 28, H("#0c2a14"));
-            bSaat.text = "MESAİ " + ZamanYaz(A.sure - o.gecen);
-            bFiyat.text = "$" + F2(o.fiyat); bFiyat.color = renk;
-            bOk.text = s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■"; bOk.color = renk;
+            B.bSaat.text = "MESAİ " + ZamanYaz(A.sure - o.gecen);
+            B.bFiyat.text = "$" + F2(o.fiyat); B.bFiyat.color = renk;
+            B.bOk.text = s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■"; B.bOk.color = renk;
             float fark = o.fiyat - A.baslangicFiyat;
             string isaret = fark >= 0 ? "+" : "";
-            bDegisim.text = $"{isaret}{F2(fark)}  ({isaret}{F1(fark)}%)";
+            B.bDegisim.text = $"{isaret}{F2(fark)}  ({isaret}{F1(fark)}%)";
 
             // grafik
             float gx = 12, gy = 118, gw = 318, gh = 126;
             for (int i = 0; i <= 4; i++) g.Cizgi(gx, gy + gh * i / 4, gx + gw, gy + gh * i / 4, 1, H("#0f3a1e"));
             float ustDeger = Mathf.Max(120, o.fiyat);
             foreach (var v in o.gecmis) ustDeger = Mathf.Max(ustDeger, v);
-            var noktalar = new List<Vector2>(o.gecmis.Count + 1);
             int n = o.gecmis.Count + 1;
+            var noktalar = new List<Vector2>(n);
             for (int i = 0; i < n; i++)
             {
                 float v = i < o.gecmis.Count ? o.gecmis[i] : o.fiyat;
                 noktalar.Add(new Vector2(gx + gw - (n - 1 - i) * (gw / 130f), gy + gh - v / ustDeger * gh));
             }
             g.CokluCizgi(noktalar, 2, renk);
-            bUstEt.text = "$" + Mathf.RoundToInt(ustDeger);
+            B.bUstEt.text = "$" + Mathf.RoundToInt(ustDeger);
 
             // çöküş hızı ibresi
             float cx = 425, cy = 190, r = 70;
@@ -255,27 +279,27 @@ namespace BorsaciPanigi
             float ib = Aci(s);
             g.Cizgi(cx, cy, cx + Mathf.Cos(ib) * (r - 4), cy + Mathf.Sin(ib) * (r - 4), 3, H("#e9ffe9"));
             g.Elips(cx, cy, 5, 5, H("#e9ffe9"));
-            bBolge.text = BOLGE_AD[b]; bBolge.color = renk;
-            bHiz.text = $"{(s >= 0 ? "-" : "+")}${F2(Mathf.Abs(s))}/sn";
+            B.bBolge.text = BOLGE_AD[bolge]; B.bBolge.color = renk;
+            B.bHiz.text = $"{(s >= 0 ? "-" : "+")}${F2(Mathf.Abs(s))}/sn";
 
             // alarm şeridi ve UPS etiketi (saydamlıktan etkilenmez)
-            var u = borsa.ustSekil;
+            var u = B.borsaUst;
             u.Temizle();
             bool yan = o.alarm && Mathf.FloorToInt(t * 4) % 2 == 0;
             if (yan) u.Dortgen(0, 0, 512, 30, H("#e01b10"));
-            bAlarm.enabled = yan;
-            bAlarm.text = $"⚠ MANİPÜLASYON ALARMI · POLİS: {Mathf.CeilToInt(o.alarmSayac)} ⚠";
-            bUps.enabled = ups;
+            B.bAlarm.enabled = yan;
+            B.bAlarm.text = $"⚠ MANİPÜLASYON ALARMI · POLİS: {Mathf.CeilToInt(o.alarmSayac)} ⚠";
+            B.bUps.enabled = ups;
         }
 
         static void PcCiz(OyunDurumu o, Ayarlar A, int i)
         {
             var p = o.pc[i];
-            var g = pc[i].sekil;
+            var g = B.pcSekil[i];
             g.Temizle();
             bool haber = o.elektrik && p.bekle > 0, normal = o.elektrik && p.bekle <= 0;
-            pcHaber[i].SetActive(haber);
-            pcNormal[i].SetActive(normal);
+            B.pcHaber[i].SetActive(haber);
+            B.pcNormal[i].SetActive(normal);
             if (!o.elektrik)
             {
                 g.Dortgen(0, 0, 128, 128, H("#0b0d0c"));
@@ -285,8 +309,8 @@ namespace BorsaciPanigi
             {
                 g.Dortgen(0, 0, 128, 128, Color.white);
                 g.Dortgen(0, 0, 128, 22, H("#cc0000"));
-                pcManset[i].text = string.Join("\n", (p.manset ?? "CEO KAÇTI!!!").Split(' '));
-                pcPaylasim[i].text = $"paylaşım: {F1(12.4f + (30 - p.bekle) * 3.1f)}B";
+                B.pcManset[i].text = string.Join("\n", (p.manset ?? "CEO KAÇTI!!!").Split(' '));
+                B.pcPaylasim[i].text = $"paylaşım: {F1(12.4f + (30 - p.bekle) * 3.1f)}B";
             }
             else
             {
@@ -299,21 +323,21 @@ namespace BorsaciPanigi
 
         static void TerminalCiz(OyunDurumu o)
         {
-            var g = terminal.sekil;
+            var g = B.terminalSekil;
             g.Temizle();
             g.Dortgen(0, 0, 128, 128, o.elektrik ? H("#021006") : H("#080a09"));
-            tGrup.SetActive(o.elektrik);
+            B.terminalGrup.SetActive(o.elektrik);
             bool hazir = o.terminalBekle <= 0;
-            tDurum.text = hazir ? "[HAZIR]" : Mathf.CeilToInt(o.terminalBekle) + " sn";
-            tDurum.color = hazir ? H("#6dff8a") : H("#ffcf4a");
+            B.terminalDurum.text = hazir ? "[HAZIR]" : Mathf.CeilToInt(o.terminalBekle) + " sn";
+            B.terminalDurum.color = hazir ? H("#6dff8a") : H("#ffcf4a");
         }
 
         static void TvCiz(OyunDurumu o, float t)
         {
-            var g = tv.sekil;
+            var g = B.tvSekil;
             g.Temizle();
             bool acik = o.tvAcik > 0 && o.elektrik;
-            tvGrup.SetActive(acik);
+            B.tvGrup.SetActive(acik);
             if (acik)
             {
                 g.Dortgen(0, 0, 128, 128, H("#14306e"));
@@ -321,7 +345,7 @@ namespace BorsaciPanigi
                 g.Dortgen(50, 34, 28, 22, altin); g.Dortgen(60, 56, 8, 12, altin); g.Dortgen(52, 68, 24, 6, altin);
                 g.Dortgen(0, 86, 128, 18, H("#cc0000"));
                 g.Dortgen(0, 104, 128, 24, Color.black);
-                UI.Konumla(tvKayan, 128 - (t * 40 % 300), 116);
+                UI.Konumla(B.tvKayan, 128 - (t * 40 % 300), 116);
             }
             else g.DortgenGecis(0, 0, 128, 128, H("#1c1e20"), H("#08090a"));
         }
@@ -329,14 +353,14 @@ namespace BorsaciPanigi
         static void KapiCiz(OyunDurumu o)
         {
             var mf = o.mufettis;
-            kapiBuzlu.uvRect = new Rect(Random.value, Random.value, 1, 1); // buzlu cam kıpırtısı
+            B.kapiBuzlu.uvRect = new Rect(Random.value, Random.value, 1, 1); // buzlu cam kıpırtısı
             float a = 0, blur = 18, ox = 0;
             if (mf.faz == "adim") { a = mf.t / 3 * 0.5f; blur = 26 - mf.t * 4; ox = 30 - mf.t * 10; }
             else if (mf.faz == "bakiyor") { a = 0.82f; blur = 8; }
             else if (mf.faz == "gidiyor") { a = 0.6f * (1 - mf.t / 2); blur = 14 + mf.t * 6; }
             if (a > 0 && Mathf.Abs(blur - siluetBlur) > 1.5f) { SiluetUret(blur); siluetBlur = blur; }
-            var c = kapiSiluet.color; c.a = Mathf.Clamp01(a); kapiSiluet.color = c;
-            kapiSiluet.rectTransform.anchoredPosition = new Vector2(ox, 0);
+            var c = B.kapiSiluet.color; c.a = Mathf.Clamp01(a); B.kapiSiluet.color = c;
+            B.kapiSiluet.rectTransform.anchoredPosition = new Vector2(ox, 0);
         }
     }
 }

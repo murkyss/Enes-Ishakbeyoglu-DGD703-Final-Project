@@ -103,12 +103,48 @@ namespace BorsaciPanigi
         int oturum;
         [NonSerialized] public bool testModu;
 
-        // Sahneye Oyun nesnesi konmamışsa bile Play'e basınca oyun kurulsun
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void OtomatikKur()
-        {
-            if (FindAnyObjectByType<Oyun>() == null) new GameObject("BorsaciPanigi").AddComponent<Oyun>();
-        }
+        // ---- Sahne bağlantıları ("Borsacı Paniği → Sahneyi Kur" doldurur, istersen elle değiştir) ----
+        [Header("Oyuncu ve kameralar")]
+        public CharacterController oyuncu;
+        public Transform baslangicNoktasi;
+        public Camera anaKamera;
+        [Tooltip("Eldeki eşyayı ayrı çizen kamera (duvara gömülmesin diye)")] public Camera tutKamera;
+
+        [Header("Eşyalar")]
+        [Tooltip("Oyun başında buradaki eşyalar bulundukları yere yeniden konur")] public Transform esyaKoku;
+        public Esya kutuPrefab;
+        public Esya damacanaPrefab;
+        [Tooltip("Yeni gizli dosyaların belirdiği noktalar")] public Transform[] dosyaNoktalari;
+        [Tooltip("Damacananın geldiği yer (sebilin üstü)")] public Transform sebilUstu;
+
+        [Header("Etkileşim nesneleri")]
+        public Transform ogutucu;
+        [Tooltip("Sunucu kabinleri, sırayla")] public Transform[] raflar;
+
+        [Header("Işıklar")]
+        public PsxOrtam ortam;
+        public PsxIsik[] tavanIsiklari;
+        public PsxIsik alarmIsigi, flasIsigi, tvIsigi;
+
+        [Header("Hareketli parçalar")]
+        public Renderer[] tavanLambalari;
+        public Renderer alarmLambasi;
+        public Transform[] klavyeler;
+        public Transform ahize;
+        public Renderer ogutucuLedi;
+        [Tooltip("Kabin başına 16 LED, sırayla")] public Renderer[] sunucuLedleri;
+        public Renderer sartelKolu;
+
+        [Header("Ekranlar ve arayüz")]
+        public EkranKaydi[] ekranlar;
+        public EkranBaglanti ekranBaglanti;
+        public HudBaglanti hudBaglanti;
+
+        [Header("Görüntü ve ses")]
+        public Material psxMateryal;
+        public Mesh kupMesh;
+        [Tooltip("Ses adları dosya adlarıyla eşleşir (ör. ogut, siren). Kendi kaydınla değiştirebilirsin.")]
+        public AudioClip[] sesKlipleri;
 
         void Awake()
         {
@@ -120,14 +156,17 @@ namespace BorsaciPanigi
 
         void Start()
         {
-            MateryalleriKur();
-            SahneKur();
-            KameralariKur();
-            Ses.Kur(transform);
-            Ekranlar.Kur(new[] { "pc0", "pc1", "pc2" });
-            EkranlariBagla();
-            Hud.Kur();
-            Hud.OyunGoruntusu(rt);
+            if (oyuncu == null || anaKamera == null || hudBaglanti == null || ekranBaglanti == null || ortam == null)
+            {
+                Debug.LogError("[Borsacı Paniği] Sahne bağlantıları eksik. Üst menüden: Borsacı Paniği → Sahneyi Kur");
+                enabled = false;
+                return;
+            }
+            SahneyiBagla();
+            Ses.Kur(transform, sesKlipleri);
+            Ekranlar.Bagla(ekranBaglanti);
+            Hud.Bagla(hudBaglanti);
+            RtKontrol();
             Hud.baslaTik = OyunuBaslat;
             Hud.devamTik = Devam;
             Hud.tekrarTik = OyunuBaslat;
@@ -245,20 +284,18 @@ namespace BorsaciPanigi
                 fiyat = A.baslangicFiyat,
                 alarmSayac = A.alarmSure,
                 pc = new[] { new PcDurum(), new PcDurum(), new PcDurum() },
-                raflar = RAFLAR.Select(_ => new RafDurum()).ToArray(),
+                raflar = raflar.Select(_ => new RafDurum()).ToArray(),
                 odulSonraki = Rnd(A.odulIlk),
                 dosyaSayac = 1,
             };
             oyun.mufettis.sonraki = Rnd(A.mufettisIlk);
 
-            foreach (int i in new[] { 0, 2, 3 }) EsyaEkle("kutu", DOSYA_NOKTALARI[i].x, 0.16f, DOSYA_NOKTALARI[i].y);
-            EsyaEkle("damacana", SEBIL.x, 1.27f, SEBIL.y).transform.rotation = Quaternion.identity;
-            EsyaEkle("anahtar", DOLAP.x, 1.04f, DOLAP.y).transform.rotation = Quaternion.Euler(0, -0.3f * Mathf.Rad2Deg, 0);
-            var kupaRenk = new[] { new Color(0.92f, 0.9f, 0.86f), new Color(0.8f, 0.2f, 0.15f), new Color(0.2f, 0.35f, 0.7f), new Color(0.95f, 0.8f, 0.2f) };
-            for (int i = 0; i < MASALAR.Length; i++) EsyaEkle("kupa", MASALAR[i].x + 0.35f, 0.82f, MASALAR[i].y + 0.12f, kupaRenk[i]);
+            // Sahnede yerleştirilmiş eşyalar her oyunda yerine konur
+            foreach (var s in esyaSablonlari) EsyaUret(s.esya, s.konum, s.donus);
 
-            OyuncuyuYerlestir(BASLANGIC.x, BASLANGIC.y);
-            yaw = -0.15f * Mathf.Rad2Deg; pitch = 0.05f * Mathf.Rad2Deg;
+            var b = baslangicNoktasi;
+            OyuncuyuYerlestir(b.position);
+            yaw = b.eulerAngles.y; pitch = 0.05f * Mathf.Rad2Deg;
             oyuncuHiz = Vector3.zero; bob = 0;
         }
 
@@ -393,8 +430,12 @@ namespace BorsaciPanigi
                 oyun.dosyaSayac = A.dosyaAralik;
                 if (esyalar.Count(e => e.tip == "kutu") < A.dosyaMax)
                 {
-                    var bos = DOSYA_NOKTALARI.Where(n => !esyalar.Any(e => Vector2.Distance(Html2(e.transform.position), n) < 0.7f)).ToArray();
-                    if (bos.Length > 0) { var n = bos[Random.Range(0, bos.Length)]; EsyaEkle("kutu", n.x, 0.6f, n.y); }
+                    var bos = dosyaNoktalari.Where(n => !esyalar.Any(e => Duz(e.transform.position - n.position) < 0.7f)).ToArray();
+                    if (bos.Length > 0)
+                    {
+                        var n = bos[Random.Range(0, bos.Length)];
+                        EsyaUret(kutuPrefab, n.position + Vector3.up * 0.6f, Quaternion.Euler(0, Random.Range(0f, 360f), 0));
+                    }
                 }
             }
             if (oyun.damacanaSayac > 0)
@@ -402,7 +443,7 @@ namespace BorsaciPanigi
                 oyun.damacanaSayac -= dt;
                 if (oyun.damacanaSayac <= 0 && !esyalar.Any(e => e.tip == "damacana"))
                 {
-                    EsyaEkle("damacana", SEBIL.x, 1.4f, SEBIL.y).transform.rotation = Quaternion.identity;
+                    EsyaUret(damacanaPrefab, sebilUstu.position + Vector3.up * 0.4f, sebilUstu.rotation);
                     Hud.Altyazi("Sebile yeni damacana geldi.", "", 2);
                 }
             }
@@ -411,7 +452,7 @@ namespace BorsaciPanigi
 
             // Sıkışmış öğütücü duman çıkarır
             if (oyun.sikisik && Random.value < dt * 14)
-                Parcacik(new Vector3(OGUTUCU.x + Random.Range(-0.15f, 0.15f), 1.0f, OGUTUCU.y),
+                Parcacik(OgutucuNokta(Random.Range(-0.15f, 0.15f), 1.0f, 0),
                     new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(0.4f, 0.9f), Random.Range(-0.2f, 0.2f)),
                     new Color(0.35f, 0.35f, 0.36f), 2.5f, 0.08f, -0.2f);
             // Islak raflar kıvılcım saçar
@@ -419,7 +460,7 @@ namespace BorsaciPanigi
             {
                 if (oyun.raflar[i].kivilcim > 0 && Random.value < dt * 20)
                 {
-                    Parcacik(new Vector3(9.88f, Random.Range(0.4f, 1.9f), RAFLAR[i] + Random.Range(-0.3f, 0.3f)),
+                    Parcacik(RafOnu(i, Random.Range(0.4f, 1.9f), Random.Range(-0.3f, 0.3f)),
                         new Vector3(Random.Range(-2f, -0.5f), Random.Range(0f, 2f), Random.Range(-1f, 1f)),
                         new Color(1, 0.85f, 0.3f), 0.4f, 0.025f, 9.8f, 1);
                     if (Random.value < 0.3f) oyun.flas = Mathf.Max(oyun.flas, 0.5f);

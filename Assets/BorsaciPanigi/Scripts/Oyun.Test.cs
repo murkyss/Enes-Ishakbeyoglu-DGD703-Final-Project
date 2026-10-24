@@ -108,9 +108,9 @@ namespace BorsaciPanigi
             for (int k = 0; k < 8; k++)
             {
                 yield return Bekle(0.25f);
-                Not(fk != null ? $"  t={k * 0.25f + 0.25f}: html={Html2(fk.transform.position)} y={Ekranlar.F2(fk.transform.position.y)} v={fk.rb.linearVelocity.magnitude:0.0} sil={fk.sil}" : $"  t={k * 0.25f + 0.25f}: kutu yok oldu (dosya={oyun.ist.dosya})");
+                Not(fk != null ? $"  t={k * 0.25f + 0.25f}: html={Yerlesim.H(fk.transform.position)} y={Ekranlar.F2(fk.transform.position.y)} v={fk.rb.linearVelocity.magnitude:0.0} sil={fk.sil}" : $"  t={k * 0.25f + 0.25f}: kutu yok oldu (dosya={oyun.ist.dosya})");
             }
-            Not(fk != null ? $"firlatilan kutu konumu (html)={Html2(fk.transform.position)} y={Ekranlar.F2(fk.transform.position.y)}" : "kutu yok");
+            Not(fk != null ? $"firlatilan kutu konumu (html)={Yerlesim.H(fk.transform.position)} y={Ekranlar.F2(fk.transform.position.y)}" : "kutu yok");
 
             // Öğütücüye fırlatma: kutu ağza düşüp öğütülmeli
             OyunuBaslat(); TestKonum(5.7f, -3.2f, -Mathf.Atan2(0.6f, 1.2f), -0.75f);
@@ -120,7 +120,7 @@ namespace BorsaciPanigi
             Not($"ogutucuye firlatma oncesi: hedef={(oyun.hedef?.sabit?.ad ?? "yok")}");
             EtkilesimTik();
             yield return Bekle(2f);
-            Not($"ogutucuye firlatma sonrasi: dosya={oyun.ist.dosya} kutu={(ok2 != null ? Html2(ok2.transform.position).ToString() : "ogutuldu")}");
+            Not($"ogutucuye firlatma sonrasi: dosya={oyun.ist.dosya} kutu={(ok2 != null ? Yerlesim.H(ok2.transform.position).ToString() : "ogutuldu")}");
             // Elde kutuyla öğütücüye bakıp E: doğrudan öğütülmeli
             var ok3 = Bul("kutu"); Al(ok3);
             yield return Bekle(0.2f);
