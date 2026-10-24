@@ -3,7 +3,17 @@ guid: 48274c031b028284d877fc86952ebc53
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Detay
+    second: {fileID: 2100000, guid: a8ce5212d42e65f45b1e3a38d4b150d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Palet
+    second: {fileID: 2100000, guid: f2656e5a805bcd045b1d400c8d30ee2b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -44,8 +54,8 @@ ModelImporter:
     importPhysicalCameras: 1
     importVisibility: 1
     importBlendShapes: 1
-    importCameras: 1
-    importLights: 1
+    importCameras: 0
+    importLights: 0
     nodeNameCollisionStrategy: 1
     fileIdsGeneration: 2
     swapUVChannels: 0

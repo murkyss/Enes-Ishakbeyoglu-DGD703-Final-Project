@@ -134,7 +134,7 @@ namespace BorsaciPanigi.EditorAraclari
         // ---------- Ekibin FBX modelleri (doku atlası ile, PSX malzemesinde) ----------
         static Material ModelMat(string kaynak)
         {
-            string ad = kaynak.Contains("Detay") ? "Model_Detay" : kaynak.Contains("Emissive") ? "Model_Isikli" : kaynak.Contains("Ekran") ? "Model_Ekran" : "Model_Palet";
+            string ad = kaynak.Contains("Detay") ? "Model_Detay" : kaynak.Contains("Emissive") || kaynak.Contains("Isikli") ? "Model_Isikli" : kaynak.Contains("Ekran") ? "Model_Ekran" : kaynak.Contains("Klasor") ? "Model_Klasor" : "Model_Palet";
             return Varlik.VarsaYoksaKaydet($"{KOK}/Materyaller/{ad}.mat", () =>
             {
                 var m = new Material(Varlik.Psx) { name = ad };
@@ -142,32 +142,79 @@ namespace BorsaciPanigi.EditorAraclari
                 if (ad != "Model_Ekran")
                 {
                     m.SetFloat("_UseTex", 1);
-                    m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{KOK}/Dokular/Atlas/{(ad == "Model_Detay" ? "T_Detay_Atlas" : "T_Palet_Ofis")}.png"));
+                    m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{KOK}/Dokular/Atlas/{(ad == "Model_Detay" ? "T_Detay_Atlas" : ad == "Model_Klasor" ? "T_Klasor_Raf" : "T_Palet_Ofis")}.png"));
                 }
                 if (ad == "Model_Isikli" || ad == "Model_Ekran") m.SetFloat("_Emi", 1);
                 return m;
             });
         }
 
-        /// <summary>FBX modelini ebeveynin altına koyar, hedef kutuya sığdırır, tabanını verilen noktaya oturtur.</summary>
-        static GameObject Model(string dosya, Transform ebeveyn, Vector3 taban, Vector3 hedef, float yDonus)
+        /// <summary>
+        /// Kendi dokusuyla gelen hazır model (Cosmos paketi gibi) için PSX malzemesi: Materyaller/Model_ad.mat.
+        /// Doku PSX görünümü için noktasal filtreyle, mip'siz alınır.
+        /// </summary>
+        static Material DokuluModelMat(string ad, string doku)
+        {
+            string dokuYolu = $"{KOK}/Modeller/{doku}.png";
+            if (AssetImporter.GetAtPath(dokuYolu) is TextureImporter ti && (ti.filterMode != FilterMode.Point || ti.mipmapEnabled))
+            {
+                ti.filterMode = FilterMode.Point;
+                ti.mipmapEnabled = false;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.SaveAndReimport();
+            }
+            return Varlik.VarsaYoksaKaydet($"{KOK}/Materyaller/Model_{ad}.mat", () =>
+            {
+                var m = new Material(Varlik.Psx) { name = "Model_" + ad };
+                m.SetColor("_Color", Color.white);
+                m.SetFloat("_UseTex", 1);
+                m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(dokuYolu));
+                return m;
+            });
+        }
+
+        /// <summary>
+        /// FBX modelini ebeveynin altına koyar, hedef kutuya sığdırır, tabanını verilen noktaya oturtur.
+        /// doku verilirse model ekip atlası yerine kendi dokusuyla çizilir (dosya ve doku Modeller/ altına göre).
+        /// </summary>
+        static GameObject Model(string dosya, Transform ebeveyn, Vector3 taban, Vector3 hedef, float yDonus, string doku = null)
         {
             string yol = $"{KOK}/Modeller/{dosya}.fbx";
             // Blender Z-yukarı: eksen dönüşümü mesh'e işlensin (ekibin projesindeki ayarla aynı)
-            if (AssetImporter.GetAtPath(yol) is ModelImporter imp && !imp.bakeAxisConversion)
+            // Dokulu hazır modellerde mesh okunabilir olsun (köşe rengi eklemek için kopyalanır)
+            if (AssetImporter.GetAtPath(yol) is ModelImporter imp && (!imp.bakeAxisConversion || (doku != null && !imp.isReadable)))
             {
                 imp.bakeAxisConversion = true;
+                if (doku != null) imp.isReadable = true;
                 imp.SaveAndReimport();
             }
             var kaynak = AssetDatabase.LoadAssetAtPath<GameObject>(yol);
             if (kaynak == null) { Debug.LogWarning($"[SahneInsaci] Model yok: {dosya}"); return null; }
             var go = (GameObject)Object.Instantiate(kaynak);
-            go.name = dosya;
+            string ad = System.IO.Path.GetFileName(dosya);
+            go.name = ad;
+            var dokuMat = doku != null ? DokuluModelMat(ad, doku) : null;
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
-                r.sharedMaterials = r.sharedMaterials.Select(m => ModelMat(m != null ? m.name : "")).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => dokuMat != null ? dokuMat : ModelMat(m != null ? m.name : "")).ToArray();
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
+            }
+            if (dokuMat != null)
+            {
+                // PSX shader köşe rengini çarpan olarak kullanır; köşe rengi olmayan hazır modellere beyaz renkli kopya mesh ver
+                int i = 0;
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                {
+                    var src = mf.sharedMesh;
+                    if (src == null || src.colors32.Length == src.vertexCount) continue;
+                    mf.sharedMesh = Varlik.MeshKaydet($"Model_{ad}_{i++}", () =>
+                    {
+                        var kopya = Object.Instantiate(src);
+                        kopya.colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), kopya.vertexCount).ToArray();
+                        return kopya;
+                    });
+                }
             }
             foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
             // Modelin kendi kök dönüşü ve ölçeği korunur (eksen/birim farkı), üstüne y dönüşü eklenir
@@ -283,9 +330,15 @@ namespace BorsaciPanigi.EditorAraclari
             var senin = AG("Masa_Senin", ofis, 6.5f, 0, 4.5f);
             AMasa(senin, 6.5f, 4.5f, true, 1.6f, 0.8f);
             var tel = AG("KirmiziTelefon", senin, 6.95f, 0.76f, 4.45f);
-            AK("Govde", tel, 6.95f, 0.76f, 4.45f, 0.26f, 0.07f, 0.2f, Kirmizi);
-            AK("Tuslar", tel, 6.95f, 0.83f, 4.48f, 0.1f, 0.01f, 0.1f, M("TelefonTuslari", 0.9f, 0.85f, 0.8f));
-            var ahize = AKM("Ahize", tel, 6.95f, 0.83f, 4.52f, 0.26f, 0.05f, 0.07f, M("Ahize", 0.82f, 0.12f, 0.09f), false, false).transform;
+            // Cosmos telefon modeli tek parça: modelin tamamı "Ahize"nin altında, çalarken bütün telefon titrer
+            Transform ahize = AG("Ahize", tel, 6.95f, 0.76f, 4.45f);
+            if (Model("Cosmos/SM_Telefon", ahize, new Vector3(6.95f, 0.76f, 4.45f), new Vector3(0.28f, 0.1f, 0.37f), 0, "Cosmos/T_Telefon_B") == null)
+            {
+                Object.DestroyImmediate(ahize.gameObject);
+                AK("Govde", tel, 6.95f, 0.76f, 4.45f, 0.26f, 0.07f, 0.2f, Kirmizi);
+                AK("Tuslar", tel, 6.95f, 0.83f, 4.48f, 0.1f, 0.01f, 0.1f, M("TelefonTuslari", 0.9f, 0.85f, 0.8f));
+                ahize = AKM("Ahize", tel, 6.95f, 0.83f, 4.52f, 0.26f, 0.05f, 0.07f, M("Ahize", 0.82f, 0.12f, 0.09f), false, false).transform;
+            }
             AE(SabitTur.Telefon, -1, tel, 6.75f, 0.72f, 4.25f, 7.15f, 1.0f, 4.65f);
             var terminal = AG("Terminal", senin, 6.05f, 0.76f, 4.6f);
             AK("Monitor", terminal, 6.05f, 0.76f, 4.62f, 0.52f, 0.44f, 0.36f, M("TerminalMonitor", 0.26f, 0.28f, 0.3f));
@@ -324,8 +377,11 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Kadran", kasa, 0.72f, 0.5f, 8.5f, 0.04f, 0.16f, 0.16f, Metal);
             var faks = AG("Faks", ceo, 0.35f, 0, 5.3f);
             AK("Dolap", faks, 0.35f, 0, 5.3f, 0.5f, 0.8f, 0.7f, Bej2, true);
-            AK("Makine", faks, 0.35f, 0.8f, 5.3f, 0.4f, 0.15f, 0.36f, Bej);
-            AK("Kagit", faks, 0.3f, 0.95f, 5.3f, 0.04f, 0.12f, 0.3f, M("FaksKagidi", 0.95f, 0.95f, 0.9f));
+            if (Model("Cosmos/SM_Faks", faks, new Vector3(0.35f, 0.8f, 5.3f), new Vector3(0.46f, 0.25f, 0.6f), 0, "Cosmos/T_Faks_B") == null)
+            {
+                AK("Makine", faks, 0.35f, 0.8f, 5.3f, 0.4f, 0.15f, 0.36f, Bej);
+                AK("Kagit", faks, 0.3f, 0.95f, 5.3f, 0.04f, 0.12f, 0.3f, M("FaksKagidi", 0.95f, 0.95f, 0.9f));
+            }
             AK("MisafirKoltugu", ceo, 2.8f, 0, 8.3f, 0.7f, 0.5f, 0.7f, M("DeriKoltuk", 0.35f, 0.15f, 0.1f), true);
             var poster = AG("Poster", ceo, 0.02f, 1.65f, 6.6f);
             AEkran("poster", poster, 0.02f, 1.65f, 6.6f, Vector3.right, 0.85f, 1.15f, Varlik.RT("poster", 128, 256), ekranlar);
@@ -484,7 +540,15 @@ namespace BorsaciPanigi.EditorAraclari
             oyun.sartelKolu = kol;
             oyun.ekranlar = ekranlar.ToArray();
             MufettisKurAtlas(K, oyun);
-            OrtakBitir(sahne, sahneYolu, K, oyun, new Vector3(6.5f, 0, 3.2f), Quaternion.identity);
+            // Polygonal Mind ofis paketiyle giydirme: koltuklar, dekor, karakterler (SahneInsaci.Paket.cs)
+            PaketAtlas(K, oyun);
+            // PSX ofis paketiyle mobilya: masa, koltuk, bilgisayar, sebil, kupa... (SahneInsaci.PsxOfis.cs)
+            PsxOfisAtlas(K, oyun);
+            // Plan 13×9 m kuruldu; şimdi PlanOlcek katı büyütülür (SahneInsaci.Buyut.cs)
+            PlaniBuyut(K);
+            // Arşiv rafları: Enes'in raf modülü (Modeller/Arsiv.fbx) büyümüş rafları doldurur (SahneInsaci.PsxOfis.cs)
+            ArsivRaflari(K);
+            OrtakBitir(sahne, sahneYolu, K, oyun, PlanNokta(new Vector3(6.5f, 0, 3.2f)), Quaternion.identity);
         }
 
         // ================= Kesintron Enerji: kontrol odası giydirmesi =================

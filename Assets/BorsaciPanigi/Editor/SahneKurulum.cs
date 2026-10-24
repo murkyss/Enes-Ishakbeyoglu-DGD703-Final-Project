@@ -28,6 +28,8 @@ namespace BorsaciPanigi.EditorAraclari
         const string SahneYolu = "Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity";
         /// <summary>Ekibin planı (3. bölümden sonrası).</summary>
         const string AtlasYolu = "Assets/BorsaciPanigi/Sahne/BorsaciPanigi_Atlas.unity";
+        /// <summary>Kurulum kodunun Atlas için ürettiği taslak (asıl harita elle düzenlenir).</summary>
+        const string AtlasTaslakYolu = "Assets/BorsaciPanigi/Sahne/BorsaciPanigi_Atlas_Taslak.unity";
         const string DerlemeYolu = "Builds/BorsaciPanigi.app";
 
         [MenuItem("Borsacı Paniği/Sahneyi Sıfırdan Kur")]
@@ -38,6 +40,46 @@ namespace BorsaciPanigi.EditorAraclari
                     "Materyaller, sesler ve prefablar korunur (silersen yeniden üretilir).", "Kur", "Vazgeç"))
                 return;
             Kur();
+        }
+
+        /// <summary>
+        /// Cuma 17:57 haritası (Atlas) artık ELLE düzenlenen sahnedir: kurulum kodu onun üstüne yazmaz.
+        /// Bu menü haritayı koddan ayrı bir taslak sahneye kurar (karşılaştırmak, parça kopyalamak için).
+        /// Asıl haritanın üstüne kurmak ancak ikinci, açık bir onayla olur; önce asıl haritanın yedeği alınır.
+        /// </summary>
+        [MenuItem("Borsacı Paniği/Cuma 17:57 Haritasının Taslağını Kur")]
+        public static void AtlasKurMenu()
+        {
+            int secim = EditorUtility.DisplayDialogComplex("Cuma 17:57 haritası",
+                "Asıl harita (BorsaciPanigi_Atlas) elle düzenleniyor; kurulum ona dokunmaz.\n\n" +
+                "Taslak: haritayı koddan BorsaciPanigi_Atlas_Taslak sahnesine kurar, asıl harita aynen kalır.",
+                "Taslağı kur", "Vazgeç", "Asıl haritanın üstüne kur");
+            if (secim == 1) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            string hedef = AtlasTaslakYolu;
+            if (secim == 2)
+            {
+                if (!EditorUtility.DisplayDialog("Emin misin?",
+                        "Asıl haritada elle yaptığın bütün düzeltmeler silinecek.\n" +
+                        "Önce Sahne/Yedek klasörüne tarihli bir yedeği alınır.", "Evet, üstüne kur", "Vazgeç"))
+                    return;
+                AtlasYedekle();
+                hedef = AtlasYolu;
+            }
+            SahneInsaci.KurAtlas(hedef);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SahneKurulum] Cuma 17:57 haritası kuruldu: " + hedef);
+        }
+
+        /// <summary>Asıl Cuma 17:57 haritasının tarihli kopyasını Sahne/Yedek altına alır.</summary>
+        public static void AtlasYedekle()
+        {
+            if (!File.Exists(AtlasYolu)) return;
+            string klasor = "Assets/BorsaciPanigi/Sahne/Yedek";
+            if (!AssetDatabase.IsValidFolder(klasor)) AssetDatabase.CreateFolder("Assets/BorsaciPanigi/Sahne", "Yedek");
+            string yedek = $"{klasor}/BorsaciPanigi_Atlas_{System.DateTime.Now:yyyyMMdd_HHmmss}.unity";
+            AssetDatabase.CopyAsset(AtlasYolu, yedek);
+            Debug.Log("[SahneKurulum] Cuma 17:57 haritasının yedeği: " + yedek);
         }
 
         /// <summary>Kampanya.cs'teki bölümleri Resources/Bolumler altına yazar; var olan varlığa dokunmaz.</summary>
@@ -54,7 +96,9 @@ namespace BorsaciPanigi.EditorAraclari
         public static void Kur()
         {
             SahneInsaci.Kur(SahneYolu);
-            SahneInsaci.KurAtlas(AtlasYolu);
+            // Cuma 17:57 haritası elle düzenleniyor: varsa dokunulmaz (yoksa ilk kez kurulur)
+            if (!File.Exists(AtlasYolu)) SahneInsaci.KurAtlas(AtlasYolu);
+            else Debug.Log("[SahneKurulum] Cuma 17:57 haritası elle düzenleniyor, yeniden kurulmadı: " + AtlasYolu);
             BolumleriKaydet();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true), new EditorBuildSettingsScene(AtlasYolu, true) };
 
