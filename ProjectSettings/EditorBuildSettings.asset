@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity
     guid: c4c3ebf2c6ad04dcaa06fe2b7c46eaa9
+  - enabled: 1
+    path: Assets/BorsaciPanigi/Sahne/BorsaciPanigi_Atlas.unity
+    guid: be6cb90cb49454140818bcf4fce737ad
   m_configObjects: {}

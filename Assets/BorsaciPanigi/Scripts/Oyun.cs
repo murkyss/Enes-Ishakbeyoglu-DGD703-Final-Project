@@ -226,7 +226,11 @@ namespace BorsaciPanigi
             Hud.devamTik = Devam;
             Hud.tekrarTik = OyunuBaslat;
             Hud.sonrakiTik = () => FaksGoster(bolumSira + 1);
-            BolumSec(testModu ? 0 : Kayit.Siradaki(bolumler));
+            // Başka sahneden bir bölüm seçilip gelindiyse doğrudan o bölümün faksı açılır
+            bool gelindi = bekleyenBolum >= 0;
+            int ilk = gelindi ? bekleyenBolum : testModu ? Math.Max(0, Array.FindIndex(bolumler, b => b.sahne == SahneAdi)) : Kayit.Siradaki(bolumler);
+            bekleyenBolum = -1;
+            BolumSec(ilk);
             OyunuSifirla();
             Hud.Sema(bolumler, bolumSira);
             yaw = -0.35f * Mathf.Rad2Deg; pitch = 0.02f * Mathf.Rad2Deg;
@@ -235,9 +239,14 @@ namespace BorsaciPanigi
             {
                 Konusma.etkin = false;
                 AudioListener.volume = 0;
-                StartCoroutine(OtomatikTest());
+                StartCoroutine(SahneAdi == Kampanya.AnaSahne ? OtomatikTest() : AtlasTesti());
             }
+            else if (gelindi) FaksGoster(ilk);
         }
+
+        static string SahneAdi => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        /// <summary>Sahne değişirken seçilen bölüm (yeni sahnenin Start'ı okur).</summary>
+        static int bekleyenBolum = -1;
 
         void OnDestroy() { Konusma.Sustur(); if (O == this) Time.timeScale = 1; }
 
@@ -349,6 +358,17 @@ namespace BorsaciPanigi
         void FaksGoster(int sira)
         {
             if (sira < 0 || sira >= bolumler.Length || !Kayit.Acik(bolumler, sira)) return;
+            string sahne = bolumler[sira].sahne;
+            if (!string.IsNullOrEmpty(sahne) && sahne != SahneAdi)
+            {
+                if (Application.CanStreamedLevelBeLoaded(sahne))
+                {
+                    bekleyenBolum = sira;
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(sahne);
+                    return;
+                }
+                Debug.LogWarning($"[Borsacı Paniği] '{sahne}' sahnesi derleme listesinde yok; bölüm bu sahnede oynanıyor. Borsacı Paniği → Sahneyi Sıfırdan Kur");
+            }
             BolumSec(sira);
             OyunuSifirla();
             Hud.Faks(Bolum, KuralKarti());

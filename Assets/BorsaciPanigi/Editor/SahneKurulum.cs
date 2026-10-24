@@ -26,6 +26,8 @@ namespace BorsaciPanigi.EditorAraclari
         }
 
         const string SahneYolu = "Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity";
+        /// <summary>Ekibin planı (3. bölümden sonrası).</summary>
+        const string AtlasYolu = "Assets/BorsaciPanigi/Sahne/BorsaciPanigi_Atlas.unity";
         const string DerlemeYolu = "Builds/BorsaciPanigi.app";
 
         [MenuItem("Borsacı Paniği/Sahneyi Sıfırdan Kur")]
@@ -52,8 +54,9 @@ namespace BorsaciPanigi.EditorAraclari
         public static void Kur()
         {
             SahneInsaci.Kur(SahneYolu);
+            SahneInsaci.KurAtlas(AtlasYolu);
             BolumleriKaydet();
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true) };
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true), new EditorBuildSettingsScene(AtlasYolu, true) };
 
             PlayerSettings.productName = "Borsacı Paniği";
             PlayerSettings.companyName = "GameJam";
@@ -73,7 +76,7 @@ namespace BorsaciPanigi.EditorAraclari
         {
             var rapor = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { SahneYolu },
+                scenes = new[] { SahneYolu, AtlasYolu },
                 locationPathName = DerlemeYolu,
                 target = BuildTarget.StandaloneOSX,
                 options = BuildOptions.None,

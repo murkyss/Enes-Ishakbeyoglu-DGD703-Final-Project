@@ -21,6 +21,7 @@ MonoBehaviour:
   kapiAlt: KONTROL ODASI
   ag: "KES\u0130NTRON-NET"
   belgeRengi: {r: 0.8, g: 0.88, b: 0.96, a: 1}
+  sahne: BorsaciPanigi_Atlas
   mekan: 2
   kural: 2
   ayar:

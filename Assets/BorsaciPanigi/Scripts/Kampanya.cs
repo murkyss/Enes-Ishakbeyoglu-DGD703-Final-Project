@@ -11,6 +11,10 @@ namespace BorsaciPanigi
     /// </summary>
     public static class Kampanya
     {
+        public const string AnaSahne = "BorsaciPanigi";
+        /// <summary>Ekibin "Cuma 17:57" planı (3. bölümden sonrası).</summary>
+        public const string AtlasSahnesi = "BorsaciPanigi_Atlas";
+
         public static BolumVerisi[] Varsayilanlar() => new[]
         {
             Yeni("IflasHolding", b => { }), // alanların varsayılanları bu bölüm
@@ -63,7 +67,7 @@ namespace BorsaciPanigi
                 b.belgeRengi = new Color(0.8f, 0.88f, 0.96f);
                 b.ayar.etkiDamacana = 3f; b.ayar.kesintiOlasilik = 0.9f; b.ayar.damacanaGelis = 14f;
                 b.ayar.kirmiziAlt = 1.3f; b.ayar.alarmSure = 8f;
-                b.mekan = MekanTur.KontrolOdasi; b.kural = BolumKurali.PlanliKesinti;
+                b.sahne = Kampanya.AtlasSahnesi; b.mekan = MekanTur.KontrolOdasi; b.kural = BolumKurali.PlanliKesinti;
                 b.gorev = GorevTur.SunucuIslat; b.gorevHedef = 3;
                 b.faksGonderen = "+41 44 ••• · ZÜRİH, BİR KASA DAİRESİ";
                 b.faksMetni = "Stajyer,\nKesintron Enerji'desin. Şebekede planlı kesinti var: belli saatlerde bütün bina kararıyor. " +
@@ -107,7 +111,7 @@ namespace BorsaciPanigi
                 b.belgeRengi = new Color(0.96f, 0.9f, 0.7f);
                 b.ayar.sure = 150f; b.ayar.botYukselis = 0.25f;
                 b.ayar.mufettisIlk = new Vector2(14, 20); b.ayar.mufettisAralik = new Vector2(24, 34);
-                b.mekan = MekanTur.Havalimani; b.kural = BolumKurali.Devriye;
+                b.sahne = Kampanya.AtlasSahnesi; b.mekan = MekanTur.Havalimani; b.kural = BolumKurali.Devriye;
                 b.gorev = GorevTur.AlarmsizBitir; b.gorevHedef = 0;
                 b.faksGonderen = "+1 242 ••• •• · KALKIŞ SALONU, KAPI 7";
                 b.faksMetni = "Stajyer,\nSon iştirak: Firar Havayolları. Benim uçağım da bu şirketin; kalkış panosundaki sayaç bitince kalkıyor.\n" +

@@ -31,6 +31,7 @@ namespace BorsaciPanigi
         [Tooltip("Öğütülen belgelerin rengi")] public Color belgeRengi = new Color(0.93f, 0.92f, 0.86f);
 
         [Header("Mekan ve kural")]
+        [Tooltip("Bölümün geçtiği sahne: BorsaciPanigi (eski ofis) ya da BorsaciPanigi_Atlas (yeni plan)")] public string sahne = "BorsaciPanigi";
         public MekanTur mekan = MekanTur.Ofis;
         [Tooltip("Ayarları Denge altındaki 'Bölüm kuralı' başlıklarında")] public BolumKurali kural = BolumKurali.Yok;
 

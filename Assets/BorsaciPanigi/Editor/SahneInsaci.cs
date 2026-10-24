@@ -166,7 +166,8 @@ namespace BorsaciPanigi.EditorAraclari
         }
 
         // ================================================================
-        public static void Kur(string sahneYolu)
+        /// <summary>Ortak varlıkları hazırlar, boş sahneyi açar, kök nesneye Oyun ve PsxOrtam ekler.</summary>
+        static Oyun SahneAc(out UnityEngine.SceneManagement.Scene sahne)
         {
             Varlik.Sifirla();
             foreach (var k in new[] { "Materyaller", "Meshler", "Dokular", "Sesler", "Prefablar", "Sahne" }) Varlik.Klasor($"{KOK}/{k}");
@@ -177,13 +178,18 @@ namespace BorsaciPanigi.EditorAraclari
                 g.Yuz(new Vector3(-0.5f, -0.5f, 0), new Vector3(0.5f, -0.5f, 0), new Vector3(0.5f, 0.5f, 0), new Vector3(-0.5f, 0.5f, 0), Vector3.back, Color.white, 0);
                 return g.MeshYap("Dortgen");
             });
-
-            var sahne = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            sahne = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var kok = new GameObject("BorsaciPanigi");
-            var oyun = kok.AddComponent<Oyun>();
-            var ortam = kok.AddComponent<PsxOrtam>();
+            kok.AddComponent<PsxOrtam>();
+            return kok.AddComponent<Oyun>();
+        }
+
+        public static void Kur(string sahneYolu)
+        {
+            var oyun = SahneAc(out var sahne);
+            var ortam = oyun.GetComponent<PsxOrtam>();
             var ekranlar = new List<EkranKaydi>();
-            var K = kok.transform;
+            var K = oyun.transform;
 
             // ================= Bina =================
             var bina = Grup("Bina", K, Vector3.zero);
@@ -358,7 +364,7 @@ namespace BorsaciPanigi.EditorAraclari
             Kutu("CopKovasi", ofis, 5.75f, 0, -4.55f, 0.3f, 0.4f, 0.3f, M("CopKovasi", 0.25f, 0.27f, 0.3f), true);
 
             // ================= Şirket mekanları (aynı iskelet, farklı dekor) =================
-            oyun.mekanlar = MekanlariKur(K, oyun, poster.gameObject, bitki.gameObject, izgara, ekranlar);
+            oyun.mekanlar = MekanlariKur(K, oyun, poster.gameObject, bitki.gameObject, izgara);
             oyun.boyaDuvar = duvarlar.GetComponentsInChildren<Renderer>().Where(r => r.name != "DoguDuvar").ToArray();
             oyun.boyaZemin = new[] { zeminOfis.GetComponent<Renderer>() };
             oyun.boyaTavan = new[] { tavanGo.GetComponent<Renderer>() };
@@ -436,9 +442,32 @@ namespace BorsaciPanigi.EditorAraclari
             var noktalar = Grup("DosyaNoktalari", K, Vector3.zero);
             var dosyaNoktalari = Yerlesim.DOSYA_NOKTALARI.Select((p, i) => Grup("Nokta_" + (i + 1), noktalar, V(p.x, 0, p.y))).ToArray();
 
-            // ================= Oyuncu ve kameralar =================
-            var baslangic = Grup("Baslangic", K, V(Yerlesim.BASLANGIC.x, 0, Yerlesim.BASLANGIC.y));
-            baslangic.rotation = Quaternion.Euler(0, 0.15f * Mathf.Rad2Deg * -1, 0);
+            // ================= Bağlantılar (bu sahneye özgü) =================
+            oyun.esyaKoku = esyaKoku;
+            oyun.kutuPrefab = kutuP;
+            oyun.damacanaPrefab = damacanaP;
+            oyun.dosyaNoktalari = dosyaNoktalari;
+            oyun.sebilUstu = sebilUstu;
+            oyun.ogutucu = ogutucu;
+            oyun.raflar = raflar.ToArray();
+            oyun.tavanIsiklari = tavanIsiklari;
+            oyun.alarmIsigi = alarmIsigi; oyun.flasIsigi = flasIsigi; oyun.tvIsigi = tvIsigi;
+            oyun.tavanLambalari = lambaR;
+            oyun.alarmLambasi = alarmLambasi;
+            oyun.klavyeler = klavyeler.ToArray();
+            oyun.ahize = ahize;
+            oyun.ogutucuLedi = ogutucuLedi;
+            oyun.sunucuLedleri = ledler.ToArray();
+            oyun.sartelKolu = kol;
+            oyun.ekranlar = ekranlar.ToArray();
+            OrtakBitir(sahne, sahneYolu, K, oyun, V(Yerlesim.BASLANGIC.x, 0, Yerlesim.BASLANGIC.y), Quaternion.Euler(0, 0.15f * Mathf.Rad2Deg * -1, 0));
+        }
+
+        /// <summary>Her sahnede aynı olan kısım: başlangıç noktası, oyuncu, kameralar, ekran tuvalleri, arayüz, sesler; sonra kaydeder.</summary>
+        static void OrtakBitir(UnityEngine.SceneManagement.Scene sahne, string sahneYolu, Transform K, Oyun oyun, Vector3 baslangicKonum, Quaternion baslangicYon)
+        {
+            var baslangic = Grup("Baslangic", K, baslangicKonum);
+            baslangic.rotation = baslangicYon;
             var oyuncuGo = new GameObject("Oyuncu") { layer = 2 };
             oyuncuGo.transform.SetParent(K, false);
             oyuncuGo.transform.position = baslangic.position + Vector3.up * 0.02f;
@@ -458,38 +487,17 @@ namespace BorsaciPanigi.EditorAraclari
 
             // ================= Ekran dokuları, arayüz, sesler =================
             var tuvalKok = new GameObject("EkranTuvalleri").transform;
-            var ekranBaglanti = Ekranlar.Insa(tuvalKok, Varlik.Png, Varlik.RT);
-            var hudBaglanti = Hud.Insa(Varlik.Png);
-            var sesler = SesSentez.HepsiniUret().Select(kv => Varlik.Wav(kv.Key, kv.Value, SesSentez.SR)).ToArray();
+            oyun.ekranBaglanti = Ekranlar.Insa(tuvalKok, Varlik.Png, Varlik.RT);
+            oyun.hudBaglanti = Hud.Insa(Varlik.Png);
+            oyun.sesKlipleri = SesSentez.HepsiniUret().Select(kv => Varlik.Wav(kv.Key, kv.Value, SesSentez.SR)).ToArray();
 
-            // ================= Bağlantılar =================
             oyun.oyuncu = cc;
             oyun.baslangicNoktasi = baslangic;
             oyun.anaKamera = ana;
             oyun.tutKamera = tut;
-            oyun.esyaKoku = esyaKoku;
-            oyun.kutuPrefab = kutuP;
-            oyun.damacanaPrefab = damacanaP;
-            oyun.dosyaNoktalari = dosyaNoktalari;
-            oyun.sebilUstu = sebilUstu;
-            oyun.ogutucu = ogutucu;
-            oyun.raflar = raflar.ToArray();
-            oyun.ortam = ortam;
-            oyun.tavanIsiklari = tavanIsiklari;
-            oyun.alarmIsigi = alarmIsigi; oyun.flasIsigi = flasIsigi; oyun.tvIsigi = tvIsigi;
-            oyun.tavanLambalari = lambaR;
-            oyun.alarmLambasi = alarmLambasi;
-            oyun.klavyeler = klavyeler.ToArray();
-            oyun.ahize = ahize;
-            oyun.ogutucuLedi = ogutucuLedi;
-            oyun.sunucuLedleri = ledler.ToArray();
-            oyun.sartelKolu = kol;
-            oyun.ekranlar = ekranlar.ToArray();
-            oyun.ekranBaglanti = ekranBaglanti;
-            oyun.hudBaglanti = hudBaglanti;
+            oyun.ortam = oyun.GetComponent<PsxOrtam>();
             oyun.psxMateryal = Beyaz;
             oyun.kupMesh = kup;
-            oyun.sesKlipleri = sesler;
 
             EditorSceneManager.MarkSceneDirty(sahne);
             EditorSceneManager.SaveScene(sahne, sahneYolu);

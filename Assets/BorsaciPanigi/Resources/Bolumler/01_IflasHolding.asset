@@ -21,6 +21,7 @@ MonoBehaviour:
   kapiAlt: ALIM-SATIM
   ag: "\u0130FLAS-NET 98"
   belgeRengi: {r: 0.93, g: 0.92, b: 0.86, a: 1}
+  sahne: BorsaciPanigi
   mekan: 0
   kural: 0
   ayar:

@@ -12,8 +12,11 @@ namespace BorsaciPanigi
     /// </summary>
     public partial class Oyun
     {
-        readonly List<string> testRapor = new List<string>();
-        string testKlasor;
+        // Sahne değişince de sürsün diye statik (ana sahne testi bitince Atlas sahnesi yüklenir)
+        static readonly List<string> testRapor = new List<string>();
+        static string testKlasor;
+        static int testHata;
+        static bool testDinliyor;
 
         void TestKonum(float x, float z, float htmlYaw, float htmlPitch)
         {
@@ -43,11 +46,14 @@ namespace BorsaciPanigi
             int i = Array.IndexOf(args, "-otomatikTest");
             testKlasor = i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : Path.Combine(Application.persistentDataPath, "test");
             Directory.CreateDirectory(testKlasor);
-            int hata = 0;
-            Application.logMessageReceived += (m, st, tip) =>
+            if (!testDinliyor)
             {
-                if (tip == LogType.Error || tip == LogType.Exception || tip == LogType.Assert) { hata++; testRapor.Add("HATA: " + m + " | " + st); }
-            };
+                testDinliyor = true;
+                Application.logMessageReceived += (m, st, tip) =>
+                {
+                    if (tip == LogType.Error || tip == LogType.Exception || tip == LogType.Assert) { testHata++; testRapor.Add("HATA: " + m + " | " + st); }
+                };
+            }
 
             yield return Bekle(1.5f);
             Not($"bolumler={bolumler.Length} ({string.Join(", ", System.Linq.Enumerable.Select(bolumler, b => b.kod))}) secili={Bolum.kod}");
@@ -178,44 +184,6 @@ namespace BorsaciPanigi
             yield return Bekle(5f);
             Not($"modem sonra: kopuk={Ekranlar.F2(oyun.modemKopuk)} botlar={oyun.botlar}");
 
-            // Kesintron: kontrol odası + planlı kesinti
-            BolumSec(2); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
-            TestKonum(-2.7f, 1.7f, Mathf.PI / 2, 0.15f);
-            yield return Bekle(1f);
-            Not($"[{Bolum.kod}] mekan={Bolum.mekan} kural={Bolum.kural}");
-            yield return Foto("14_kontrol_odasi");
-            TestKonum(3.2f, 1.5f, Mathf.PI + 0.4f, -0.1f);
-            yield return Bekle(0.5f);
-            yield return Foto("14b_konsollar");
-            TestKonum(-2.7f, 1.7f, Mathf.PI / 2, 0.15f);
-            oyun.gecen = A.kesintiZamanlari[0] - 0.5f;
-            yield return Bekle(1.5f);
-            oyun.mufettis.faz = "bakiyor"; oyun.mufettis.t = 0; Al(Bul("kutu"));
-            yield return Bekle(0.5f);
-            Not($"kesinti: elektrik={oyun.elektrik} kalan={Ekranlar.F2(oyun.kesintiKalan)} surukleme={Ekranlar.F2(oyun.surukleme)} karanlikta supheler={oyun.supheler}");
-            yield return Foto("15_kesinti");
-            Birak();
-            yield return Bekle(A.kesintiSure);
-            Not($"kesinti sonrasi: elektrik={oyun.elektrik}");
-
-            // Firar Havayolları: havalimanı + devriye
-            BolumSec(3); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
-            TestKonum(-2.0f, 1.6f, Mathf.PI / 2, 0.1f);
-            yield return Bekle(1f);
-            Not($"[{Bolum.kod}] mekan={Bolum.mekan} kural={Bolum.kural}");
-            yield return Foto("16_havalimani_pano");
-            TestKonum(1.0f, -1.5f, Mathf.PI + 0.34f, 0.0f);
-            yield return Bekle(0.5f);
-            yield return Foto("16b_havalimani_salon");
-            // Müfettiş borsa ekranının önünden bu yana yürürken elinde dosya
-            float yol3 = 0;
-            for (int k = 1; k <= 3; k++) yol3 += Vector3.Distance(devriyeYolu[k - 1].position, devriyeYolu[k].position);
-            oyun.mufettis.faz = "iceride"; oyun.mufettis.t = 0; oyun.mufettis.yol = yol3 + 0.5f; oyun.mufettis.yakaladi = false;
-            TestKonum(2.0f, 1.5f, 0, 0.05f);
-            Al(Bul("kutu"));
-            yield return Bekle(0.6f);
-            Not($"devriye: faz={oyun.mufettis.faz} goruyor={oyun.mufettis.goruyor} supheler={oyun.supheler} gorunur={devriyeMufettis.gameObject.activeSelf}");
-            yield return Foto("17_devriye");
             BolumSec(0);
 
             // Kazanma ekranı
@@ -238,10 +206,83 @@ namespace BorsaciPanigi
             yield return Bekle(0.3f);
             Not($"yeniden: durum={oyun.durum} fiyat={Ekranlar.F2(oyun.fiyat)} esya={esyalar.Count}");
 
-            Not($"TOPLAM HATA: {hata}");
+            // Kesintron ve Firar ekibin planında: o sahneye geç, test orada sürer
+            if (Application.CanStreamedLevelBeLoaded(Kampanya.AtlasSahnesi))
+            {
+                Not("--- Atlas sahnesine geçiliyor ---");
+                UnityEngine.SceneManagement.SceneManager.LoadScene(Kampanya.AtlasSahnesi);
+                yield break;
+            }
+            yield return TestiBitir();
+        }
+
+        IEnumerator TestiBitir()
+        {
+            Not($"TOPLAM HATA: {testHata}");
             File.WriteAllLines(Path.Combine(testKlasor, "rapor.txt"), testRapor);
             yield return Bekle(0.5f);
             Application.Quit();
+        }
+
+        /// <summary>Plan koordinatıyla konum (Atlas sahnesi: z kuzey). yaw 0 = kuzey, π/2 = batı.</summary>
+        void TestKonumP(float x, float z, float yaw, float egim) => TestKonum(x, -z, yaw, egim);
+
+        /// <summary>Ekibin planı: odalar, Kesintron (planlı kesinti) ve Firar (devriye).</summary>
+        IEnumerator AtlasTesti()
+        {
+            yield return Bekle(1.5f);
+            int kes = Array.FindIndex(bolumler, b => b.kural == BolumKurali.PlanliKesinti);
+            int fir = Array.FindIndex(bolumler, b => b.kural == BolumKurali.Devriye);
+
+            // Kesintron: plan turu ve planlı kesinti
+            BolumSec(kes); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            Not($"[{Bolum.kod}] sahne={SahneAdi} mekan={Bolum.mekan} kural={Bolum.kural} pc={klavyeler.Length} raf={raflar.Length} isik={tavanIsiklari.Length}");
+            foreach (var (ad, x, z, yw, eg) in new[]
+            {
+                ("20_atlas_ofis", 6.5f, 3.2f, 0f, 0.05f), ("21_atlas_bati", 8.6f, 3.0f, Mathf.PI / 2, 0.05f),
+                ("22_atlas_arsiv", 10.4f, 1.3f, 0.1f, -0.25f), ("23_atlas_sunucu", 10.0f, 6.0f, -Mathf.PI / 2, 0.0f),
+                ("24_atlas_ceo", 2.6f, 5.0f, 0.5f, 0.0f), ("25_atlas_cay", 2.9f, 1.0f, 0.9f, -0.05f),
+            })
+            {
+                TestKonumP(x, z, yw, eg);
+                yield return Bekle(0.6f);
+                yield return Foto(ad);
+            }
+            TestKonumP(10.25f, 3.1f, 0f, -0.75f);
+            yield return Bekle(0.3f);
+            Not($"arsiv hedef={(oyun.hedef?.sabit?.ad ?? "yok")}");
+            TestKonumP(8.6f, 3.0f, Mathf.PI / 2, 0.05f);
+            oyun.gecen = A.kesintiZamanlari[0] - 0.5f;
+            yield return Bekle(1.5f);
+            oyun.mufettis.faz = "bakiyor"; oyun.mufettis.t = 0; Al(Bul("kutu"));
+            yield return Bekle(0.5f);
+            Not($"kesinti: elektrik={oyun.elektrik} kalan={Ekranlar.F2(oyun.kesintiKalan)} surukleme={Ekranlar.F2(oyun.surukleme)} karanlikta supheler={oyun.supheler}");
+            yield return Foto("26_kesinti");
+            Birak();
+            yield return Bekle(A.kesintiSure);
+            Not($"kesinti sonrasi: elektrik={oyun.elektrik}");
+
+            // Firar: havalimanı ve devriye (müfettiş kapıdan girip kuzeye yürürken elinde dosya)
+            BolumSec(fir); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            Not($"[{Bolum.kod}] mekan={Bolum.mekan} kural={Bolum.kural}");
+            TestKonumP(6.5f, 5.6f, Mathf.PI, 0.05f);
+            yield return Bekle(0.8f);
+            yield return Foto("27_havalimani");
+            oyun.mufettis.faz = "iceride"; oyun.mufettis.t = 0; oyun.mufettis.yol = 1.5f; oyun.mufettis.yakaladi = false;
+            TestKonumP(7.0f, 3.3f, Mathf.PI - 0.35f, 0.0f);
+            Al(Bul("kutu"));
+            yield return Bekle(0.6f);
+            Not($"devriye: faz={oyun.mufettis.faz} goruyor={oyun.mufettis.goruyor} supheler={oyun.supheler} gorunur={devriyeMufettis.gameObject.activeSelf}");
+            yield return Foto("28_devriye");
+
+            // Damacana: çay ocağından sunucuya
+            OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+            TestKonumP(10.6f, 6.6f, -Mathf.PI / 2, 0f);
+            var d = Bul("damacana"); Al(d); DamacanaPatlat(d, 1);
+            yield return Bekle(1.2f);
+            Not($"atlas damacana: islatilan={oyun.ist.damacana} m={Ekranlar.F2(oyun.m)}");
+            BolumSec(0);
+            yield return TestiBitir();
         }
     }
 }

@@ -21,6 +21,7 @@ MonoBehaviour:
   kapiAlt: "Y\xD6NET\u0130M KATI"
   ag: "F\u0130RAR-NET"
   belgeRengi: {r: 0.96, g: 0.9, b: 0.7, a: 1}
+  sahne: BorsaciPanigi_Atlas
   mekan: 3
   kural: 3
   ayar:
