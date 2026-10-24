@@ -1,0 +1,63 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css"><link rel="stylesheet" href="olaylar.css">
+<style>
+/* 5. TV son dakika */
+.sondk { position: absolute; left: 0; right: 0; top: 70px; z-index: 32; display: flex; height: 110px; box-shadow: 0 10px 24px rgba(0,0,0,.6); }
+.sondk .k { background: #d4141c; color: #fff; font: italic 900 66px/110px 'Sofia Sans Extra Condensed'; padding: 0 30px; text-transform: uppercase; }
+.sondk .b { flex: 1; background: #f4f4f0; color: #111; font: 800 50px/110px 'Sofia Sans Extra Condensed'; padding: 0 26px; white-space: nowrap; overflow: hidden; }
+.sondk .saat { background: #0a1aa6; color: #fff; font: 400 54px/110px 'Jersey 15'; padding: 0 24px; }
+/* 6. müfettiş gördü + SPK */
+.flas { position: absolute; inset: 0; z-index: 26; box-shadow: inset 0 0 0 26px rgba(255,20,20,.85), inset 0 0 160px 60px rgba(255,0,0,.45); }
+.mektup { position: absolute; left: 110px; top: 210px; width: 600px; z-index: 33; background: var(--a4); padding: 28px 34px 30px; transform: rotate(3deg); box-shadow: 0 24px 40px rgba(0,0,0,.7); }
+.mektup .ust { font: 900 24px/1.15 'Sofia Sans Extra Condensed'; text-align: center; text-transform: uppercase; border-bottom: 3px double #111; padding-bottom: 8px; }
+.mektup h3 { font: 900 50px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; margin: 14px 0 8px; }
+.mektup p { font: 400 23px/1.35 'Tinos'; }
+.mektup .muhur { right: 30px; bottom: 26px; font-size: 30px; transform: rotate(-10deg); }
+.carpi { position: absolute; z-index: 34; font: 400 120px/1 'Black Ops One'; color: #d0141f; right: 260px; top: 70px; transform: rotate(-12deg); filter: url(#murekkep); }
+/* 7. kazanma */
+.donuk { filter: grayscale(1) contrast(1.1) brightness(.7); }
+.buyuk-muhur { position: absolute; left: 330px; top: 300px; z-index: 34; font: 400 210px/1.1 'Black Ops One'; color: #6a3df0; border: 16px solid #6a3df0; border-radius: 18px; padding: 10px 46px 0; transform: rotate(-11deg); filter: url(#murekkep); background: rgba(240,236,255,.08); }
+.buyuk-muhur small { display: block; font: 400 52px/1.2 'Black Ops One'; text-align: center; }
+.adimlar { position: absolute; left: 40px; right: 40px; top: 40px; z-index: 35; display: flex; gap: 18px; }
+.adimlar span { background: rgba(0,0,0,.75); color: #fff; font: 400 30px/1 'Bitcount Single'; padding: 10px 14px; }
+.adimlar span b { color: var(--fosfor-yesil); font-weight: 600; }
+/* 8. polis baskını */
+.strob { position: absolute; inset: 0; z-index: 26; background: linear-gradient(90deg, rgba(255,0,0,.65) 0 50%, rgba(20,70,255,.65) 50% 100%); mix-blend-mode: hard-light; }
+.baskin { position: absolute; left: 0; right: 0; top: 380px; z-index: 34; text-align: center; color: #fff; font: 400 190px/1.1 'Black Ops One'; text-shadow: 10px 10px 0 #000; transform: rotate(-4deg); }
+.baskin small { display: block; font: 900 56px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; text-shadow: 4px 4px 0 #000; }
+</style><style>html,body{height:1360px}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="pano-bas"><h1>Olay efektleri — 2</h1><span>TV haberi, suçüstü ve iki oyun sonu geçişi (gazeteye bağlanır).</span></div>
+
+<div class="hucre" style="left:30px;top:80px"><div class="kare crt">
+  <div class="arka" style="background-image:url(../kaynak/temiz/08_tv.png)"></div>
+  <div class="sondk"><span class="k">Son dakika</span><span class="b">İflas Holding 'Yılın Şirketi' ödülünü aldı!</span><span class="saat">17:59</span></div>
+  <div class="fis2">▲ HİSSELER FIRLIYOR <b>+1,50/sn</b></div>
+  <div class="pager mp"><div class="lcd"><div class="p1"><span class="kod">İFLS</span><span class="fiyat">$101.65</span><span class="ok">▲</span></div><div class="durum lcdf">ÇOK YAVAŞ — YÜKSELİYOR</div><div class="p4"><span>MESAİ 2:59</span><span>ELK ■ HAT ■</span></div></div></div>
+  <div class="alt-yazi"><span class="kim" style="background:#0a1aa6">TV</span><span class="soz">Son dakika! İflas Holding 'Yılın Şirketi' ödülünü aldı!</span></div>
+</div></div>
+<div class="aciklama" style="left:30px;top:614px"><b><i>5</i>TV ödül haberi</b><p>90'lar haber bandı: kırmızı "SON DAKİKA" kutusu, beyaz kayan şerit, mavi saat kutusu. Hisse yükselir; bildirim şeridi kırmızı yazılır (oyuncu için kötü). Ses: jingle.wav.</p></div>
+
+<div class="hucre" style="left:960px;top:80px"><div class="kare crt">
+  <div class="arka" style="background-image:url(../kaynak/temiz/28b_sucustu.png)"></div><div class="flas"></div>
+  <div class="ms"><div class="bas">Müfettiş şüphesi</div><div class="dosyalar"><div class="dsy"><span class="m">ŞÜPHE</span></div><div class="dsy"><span class="m">ŞÜPHE</span></div><div class="dsy bos"></div></div><div class="telsiz k"><i></i>SENİ GÖRDÜ</div></div>
+  <div class="mektup"><div class="ust">Sermaye Piyasası Kurulu<br>Tedbir kararı — Acele</div><h3>Tek fiyat</h3><p>Şirketiniz hisselerinde fiyat ekranları bundan böyle yalnızca 10 saniyede bir güncellenecektir. Gereği rica olunur.</p><div class="muhur">TEDBİR 2/3</div></div>
+  <div class="pager mp"><div class="lcd"><div class="p1"><span class="kod">FRAR</span><span class="fiyat">$101.07</span><span class="ok">▲</span></div><div class="durum lcdf">TEK FİYAT — 10 SN</div><div class="p4"><span>MESAİ 2:26</span><span>ŞÜPHE 2/3</span></div></div></div>
+  <div class="alt-yazi"><span class="kim" style="background:#d0141f">Müfettiş</span><span class="soz">Gördüm seni! Bunu rapora yazıyorum!</span></div>
+</div></div>
+<div class="aciklama" style="left:960px;top:614px"><b><i>6</i>Müfettiş gördü + SPK tedbiri</b><p>Ekran kenarı kırmızı yanar (0,4 sn). Yeni şüphe dosyasına mühür "pat" diye iner. SPK yazısı sağdan kayarak girer, 4 sn kalır, mor mühürle kapanır.</p></div>
+
+<div class="hucre" style="left:30px;top:740px"><div class="kare crt">
+  <div class="arka donuk" style="background-image:url(../kaynak/temiz/20_atlas_ofis.png)"></div>
+  <div class="adimlar"><span><b>1</b> görüntü donar, grileşir</span><span><b>2</b> mühür iner (0,2 sn, kamera sarsılır)</span><span><b>3</b> gazete döne döne gelir</span></div>
+  <div class="buyuk-muhur">İFLAS ETTİ<small>KSNT — $0,00</small></div>
+  <div class="pager mp"><div class="lcd"><div class="p1"><span class="kod">KSNT</span><span class="fiyat">$0.00</span><span class="ok">▼</span></div><div class="durum lcdf">BATTI! — ★★★</div><div class="p4"><span>MESAİ 0:51</span><span>SARI %74</span></div></div></div>
+</div></div>
+<div class="aciklama" style="left:30px;top:1274px"><b><i>7</i>Kazanma geçişi</b><p>Fiyat $0'a değdiği kare donar; dev mor "İFLAS ETTİ" mührü iner; 1 sn sonra ertesi günün gazetesi dönerek ekranı kaplar (sinema klişesi).</p></div>
+
+<div class="hucre" style="left:960px;top:740px"><div class="kare crt">
+  <div class="arka" style="background-image:url(../kaynak/temiz/05_mufettis.png);filter:contrast(1.2)"></div><div class="strob"></div>
+  <div class="pager mp kirmizi" style="z-index:35"><div class="lcd"><div class="p1"><span class="kod">İFLS</span><span class="fiyat">$97.94</span><span class="ok">▼</span></div><div class="durum lcdf">!! BASKIN !!</div><div class="p4"><span>MESAİ 2:58</span><span>POLİS 0</span></div></div></div>
+  <div class="baskin">MALİ POLİS!<small>Çöküş fazla hızlıydı — kimse kıpırdamasın</small></div>
+</div></div>
+<div class="aciklama" style="left:960px;top:1274px"><b><i>8</i>Polis baskını geçişi</b><p>Kırmızı-mavi tam ekran çakar (yarım ekranlar 0,15 sn'de yer değiştirir), kapı omuzlanır, yazı titreyerek büyür. Sonra polis manşetli gazete gelir.</p></div>
+</body></html>

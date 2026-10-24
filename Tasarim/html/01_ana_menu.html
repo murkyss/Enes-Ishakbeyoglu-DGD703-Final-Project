@@ -1,0 +1,103 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak_v1.css">
+<style>
+.arka { background-image: url(../kaynak/psx/masa_ustu.png); filter: brightness(.82) saturate(.9); }
+
+/* klasör */
+.klasor { position: absolute; left: 150px; top: 92px; width: 840px; height: 892px; transform: rotate(-2.2deg); }
+.klasor .arka-kapak { position: absolute; inset: 0; background: var(--manila-koyu); border-radius: 4px 14px 6px 6px; box-shadow: 0 30px 60px rgba(0,0,0,.7); }
+.klasor .sekme { position: absolute; top: -44px; left: 40px; width: 470px; height: 52px; background: var(--manila); border-radius: 10px 14px 0 0;
+  font: 700 17px/52px 'IBM Plex Mono'; letter-spacing: .14em; padding-left: 22px; color: #3a2c12; }
+.klasor .kapak { position: absolute; inset: 0; background: var(--manila); border-radius: 0 14px 6px 6px; overflow: hidden; }
+.klasor .kapak::before { content:''; position:absolute; inset:0; opacity:.6; mix-blend-mode:multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.kahve { position:absolute; right: 30px; top: 40px; width: 190px; height: 190px; border-radius: 50%; border: 9px solid rgba(92,52,18,.28); filter: blur(.6px); }
+.kahve::after { content:''; position:absolute; inset: 14px -6px -8px 10px; border-radius:50%; border: 3px solid rgba(92,52,18,.18); }
+
+/* logo */
+.logo { position: absolute; left: 64px; top: 70px; }
+.logo .ust { font: 700 18px/1 'IBM Plex Mono'; letter-spacing: .32em; color: #4a3916; margin-bottom: 14px; }
+.logo h1 { font: 400 138px/1.2 'Anton'; color: var(--murekkep); letter-spacing: -.005em; text-transform: uppercase; }
+.logo h1 span { display: block; }
+.cokus { position: absolute; left: -30px; top: 70px; width: 760px; height: 330px; }
+.logo .muhur { left: 390px; top: 336px; font-size: 40px; transform: rotate(-7deg); }
+
+/* menü kâğıdı */
+.liste { position: absolute; left: 64px; top: 500px; width: 700px; }
+.liste .baslik { font: 700 15px/1 'IBM Plex Mono'; letter-spacing: .3em; color: #5a4520; border-bottom: 2px solid #5a4520; padding-bottom: 10px; margin-bottom: 8px; display:flex; justify-content: space-between; }
+.secenek { display: flex; align-items: baseline; gap: 18px; padding: 10px 0 8px; border-bottom: 1px dashed rgba(70,50,15,.45); }
+.secenek .no { font: 400 30px/1 'VT323'; color: #6b5226; width: 34px; }
+.secenek .ad { font: 400 44px/1 'Anton'; text-transform: uppercase; letter-spacing: .01em; color: #231a0b; }
+.secenek .alt { margin-left: auto; font: 500 16px/1.2 'IBM Plex Mono'; color: #5d4a25; text-align: right; }
+.secenek.secili .ad { color: #000; }
+.secenek.secili .ok { font: 700 34px/1 'IBM Plex Mono'; color: var(--muhur); margin-left: -6px; }
+.kisayol { position:absolute; left: 64px; bottom: 26px; font: 500 15px/1 'IBM Plex Mono'; color: #5d4a25; display:flex; gap: 22px; align-items:center; }
+
+/* gazete kupürü */
+.kupur { position: absolute; left: 1090px; top: 600px; width: 470px; padding: 20px 24px 24px; transform: rotate(3.5deg); }
+.kupur .gaz { font: 400 30px/1 'Abril Fatface'; letter-spacing: .01em; border-bottom: 3px double var(--murekkep); padding-bottom: 6px; display:flex; justify-content: space-between; align-items: end; }
+.kupur .gaz small { font: 700 11px/1 'IBM Plex Mono'; letter-spacing: .12em; }
+.kupur h2 { font: 400 40px/1.0 'Anton'; text-transform: uppercase; margin: 12px 0 10px; }
+.kupur .foto { height: 150px; background: url(../kaynak/psx/gazete_ceo_jet.png) center 35%/cover; filter: grayscale(1) contrast(1.05); }
+.kupur p { font: 400 15px/1.35 'Old Standard TT'; margin-top: 10px; column-count: 2; column-gap: 16px; }
+.bant-kagit { position:absolute; width: 130px; height: 34px; background: rgba(240,235,200,.55); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+
+/* pager */
+.pager.menu { left: 1530px; top: 150px; width: 300px; transform: rotate(8deg); }
+.pager.menu .lcd { height: 112px; padding: 8px 12px; }
+.pager .satir1 { font-size: 26px; display:flex; justify-content: space-between; }
+.pager .satir2 { font-size: 40px; line-height: 1; margin-top: 4px; }
+.pager .satir3 { font-size: 22px; }
+.yanip { animation: none; }
+.pager .tuslar { display:flex; gap: 14px; justify-content:center; margin-top: 12px; }
+.pager .tuslar i { width: 44px; height: 14px; border-radius: 7px; background: #3a3f34; box-shadow: inset 0 -2px 0 #111; }
+.pager .led { position:absolute; right: 26px; top: 6px; width: 10px; height: 10px; border-radius:50%; background: #ff3b2a; box-shadow: 0 0 12px 3px #ff3b2a; }
+
+.surum { position:absolute; right: 36px; top: 28px; font: 500 14px/1.5 'IBM Plex Mono'; color: rgba(255,240,210,.55); text-align: right; letter-spacing: .1em; }
+.bant { bottom: 0; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+
+<div class="sahne crt">
+  <div class="arka" data-p="ana.arka"></div>
+
+  <div class="klasor" data-p="ana.klasor">
+    <div class="arka-kapak"></div>
+    <div class="sekme">İFLAS HOLDİNG A.Ş. · 1999/417</div>
+    <div class="kapak">
+      <div class="kahve"></div>
+      <div class="logo">
+        <div class="ust">ÇOK GİZLİ · YALNIZCA STAJYER</div>
+        <svg class="cokus" viewBox="0 0 760 330"><polyline points="0,40 90,62 150,30 230,96 300,80 380,170 430,150 500,236 560,224 640,300 760,320" fill="none" stroke="#c4232b" stroke-width="9" stroke-linejoin="round" filter="url(#murekkep)" opacity=".85"/><polygon points="760,320 724,296 736,336" fill="#c4232b" filter="url(#murekkep)"/></svg>
+        <h1><span>BORSACI</span><span>PANİĞİ</span></h1>
+        <div class="muhur cift">Hisseleri çökert!</div>
+      </div>
+      <div class="liste">
+        <div class="baslik"><span>MESAİ ÇİZELGESİ</span><span>CUMA 17:57</span></div>
+        <div class="secenek secili" data-y="ana.s1"><span class="ok" data-y="ana.ok">▸</span><span class="ad fosfor" data-y="ana.s1.ad">Mesaiye devam</span><span class="alt" data-y="ana.s1.alt;sag;w=330">KSNT · Kesintron Enerji<br>şirket 3/4</span></div>
+        <div class="secenek" data-y="ana.s2"><span class="no" data-y="ana.s2.no">02</span><span class="ad" data-y="ana.s2.ad">Holding şeması</span><span class="alt" data-y="ana.s2.alt;sag;w=330">bölüm seç · ★ 5/12</span></div>
+        <div class="secenek" data-y="ana.s3"><span class="no" data-y="ana.s3.no">03</span><span class="ad" data-y="ana.s3.ad">Ayarlar</span><span class="alt" data-y="ana.s3.alt;sag;w=330">ses · görüntü · fare</span></div>
+        <div class="secenek" data-y="ana.s4"><span class="no" data-y="ana.s4.no">04</span><span class="ad" data-y="ana.s4.ad">Mesaiyi bitir</span><span class="alt" data-y="ana.s4.alt;sag;w=330">masaüstüne dön</span></div>
+      </div>
+      <div class="kisayol"><span><span class="tus">↑</span> <span class="tus">↓</span> seç</span><span><span class="tus">Enter</span> aç</span><span><span class="tus">Esc</span> geri</span></div>
+    </div>
+  </div>
+
+  <div class="pager menu" data-p="ana.pager"><div class="led"></div>
+    <div class="lcd"><div class="satir1"><span data-y="ana.p1">1 YENİ FAKS</span><span data-y="ana.p1s;sag">17:57</span></div><div class="satir2" data-y="ana.p2">KSNT $100.00</div><div class="satir3" data-y="ana.p3">GÖNDEREN: ZÜRİH ▸ OKU</div></div>
+    <div class="tuslar"><i></i><i></i><i></i></div><div class="marka">BORSA-PAGER 9000</div></div>
+
+  <div class="kagit doku kupur" data-p="ana.kupur">
+    <div class="bant-kagit" style="left:-30px;top:-14px;transform:rotate(-24deg)"></div>
+    <div class="bant-kagit" style="right:-34px;top:-10px;transform:rotate(28deg)"></div>
+    <div class="gaz">Borsa Gündem<small data-y="ana.kupur.tarih;sag;w=260">25 EKİM 1999 · ÖZEL BASKI</small></div>
+    <h2 data-y="ana.kupur.manset;ust">Patiköy.com kapandı, Çorap Köpek sahipsiz</h2>
+    <div class="foto"></div>
+    <p data-y="ana.kupur.metin;ust">PTKY dün mesai bitimine üç dakika kala $0.00'da işlem gördü. Geriye bir depo dolusu çorap kukla ve "İnternet Çağı" yazan bir pankart kaldı. Analistler: "Kimse bir şey fark etmedi."</p>
+  </div>
+
+  <div class="surum" data-y="ana.surum;sag">CUMA · 25.10.1999 · 17:57<br>GAME JAM SÜRÜMÜ</div>
+
+  <div class="bant" data-y="ana.bant"><span>İFLS <b class="d">▼ $0.00 BATTI</b> ★★★</span><span>PTKY <b class="d">▼ $0.00 BATTI</b> ★★☆</span><span>KSNT <b class="s">■ $100.00 SIRADA</b></span><span>FRAR <b class="s">■ $100.00 KİLİTLİ</b></span><span>BAHAMALAR <b class="y">▲ +29°C GÜNEŞLİ</b></span><span>MALİ POLİS <b class="s">■ NÖBETTE</b></span><span>İFLS ▼ $0.00</span></div>
+  <div class="karart"></div>
+</div>
+</body></html>

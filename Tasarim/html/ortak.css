@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Sofia+Sans+Extra+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Handjet:wght@400;600;800&family=Jersey+10&family=Bitcount+Single:wght@400;500;600;700&family=Jersey+15&family=Tinos:ital,wght@0,400;0,700;1,400&family=Black+Ops+One&family=Mansalva&display=block');
+
+/* =====================================================================
+   Borsacı Paniği · arayüz sistemi v2 "Telli Dosya"
+   1999 Türkiye ofisi: telli dosya, karbonlu form, mor resmi mühür,
+   DOS/CGA borsa terminali, LED kayan bant, termal faks.
+   ===================================================================== */
+:root {
+  /* kâğıt ve formlar (krem değil: soğuk ofis beyazı + karbon kopya renkleri) */
+  --faks: #e9ece6;        /* termal faks kâğıdı, hafif gri-yeşil */
+  --a4: #f3f4f1;          /* fotokopi kâğıdı */
+  --form-pembe: #f2bccb;  /* 2. nüsha */
+  --form-sari: #f1e26a;   /* 3. nüsha, kanarya */
+  --form-mavi: #bcd6ee;   /* 4. nüsha */
+  --karbon: #2b3b8f;      /* karbon kopya mavisi (yazı) */
+  /* telli dosya plastikleri */
+  --dosya-mavi: #1d47c9;
+  --dosya-kirmizi: #d4202c;
+  --dosya-yesil: #11935a;
+  /* mürekkep */
+  --siyah: #121212;
+  --gri: #5d6066;
+  --mor: #4a2c9e;         /* resmi mühür moru */
+  --fosfor-pembe: #ff3c9e;
+  --fosfor-yesil: #a6ff2b;
+  /* CGA / DOS terminal */
+  --dos: #0a1aa6;
+  --dos-koyu: #050c5c;
+  --cga-cyan: #55ffff;
+  --cga-sari: #ffff55;
+  --cga-beyaz: #eeeeee;
+  --cga-kirmizi: #ff5555;
+  --cga-yesil: #55ff55;
+  --cga-mor: #ff55ff;
+  /* LED bant (İMKB salonu panoları) */
+  --led-kirmizi: #ff3b1f;
+  --led-sari: #ffc21a;
+  --led-yesil: #36ff5a;
+  /* oyun bölgeleri: oyundaki değerler */
+  --b-yesil: #47ff7a;
+  --b-sari: #ffd23a;
+  --b-kirmizi: #ff4433;
+  /* olay renkleri */
+  --tehlike: #ffd400;
+  --polis-k: #ff1e1e;
+  --polis-m: #1e5bff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+body { position: relative; font-family: 'Bitcount Single', sans-serif; color: var(--siyah); -webkit-font-smoothing: antialiased; }
+.sahne { position: absolute; inset: 0; overflow: hidden; }
+.arka { position: absolute; inset: 0; background-size: cover; background-position: center; image-rendering: pixelated; }
+
+/* CRT tarama + köşe karartma (oyundaki katman) */
+.crt::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 50;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+.karart { position: absolute; inset: 0; pointer-events: none; z-index: 49; background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 58%, rgba(0,0,0,.7) 100%); }
+
+/* ---------- kâğıt ---------- */
+.kagit { position: absolute; background: var(--a4); box-shadow: 0 1px 0 rgba(0,0,0,.3), 0 20px 36px rgba(0,0,0,.6); }
+.kagit.doku::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .37  0 0 0 0 .4  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+/* sürekli form kenarı: delikli şerit (nokta vuruşlu yazıcı kâğıdı) */
+.delikli { position: absolute; top: 0; bottom: 0; width: 34px; background: radial-gradient(circle at 17px 50%, #2a2a2a 0 6px, transparent 7px) 0 0/34px 34px repeat-y; opacity: .9; }
+
+/* ---------- mühür (mor resmi / kırmızı acil) ---------- */
+.muhur { position: absolute; font-family: 'Black Ops One', sans-serif; color: var(--mor); border: 5px solid currentColor; padding: 4px 14px 2px;
+  text-transform: uppercase; line-height: 1.12; filter: url(#murekkep); opacity: .9; white-space: nowrap; border-radius: 6px; }
+.muhur.kirmizi { color: #d0141f; }
+.muhur.cift { box-shadow: 0 0 0 3px transparent, inset 0 0 0 3px transparent; outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* ---------- fosforlu kalem ---------- */
+.fosfor { position: relative; z-index: 0; }
+.fosfor::before { content: ''; position: absolute; z-index: -1; left: -10px; right: -14px; top: 22%; bottom: 4%; background: var(--fosfor-pembe); opacity: .8;
+  mix-blend-mode: multiply; transform: rotate(-1.2deg) skewX(-8deg); border-radius: 2px 9px 3px 12px / 9px 3px 11px 2px; }
+
+/* ---------- klavye tuşu (bej 90'lar klavyesi) ---------- */
+.tus { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; padding: 0 .4em; font: 600 .78em/1 'Bitcount Single';
+  color: #222; background: linear-gradient(#ece8da, #c9c3b0); border-radius: 3px; box-shadow: 0 3px 0 #857e6a, 0 4px 5px rgba(0,0,0,.45); vertical-align: .08em; }
+
+/* ---------- LED kayan bant ---------- */
+.bant { position: absolute; left: 0; right: 0; height: 50px; background: #050505; border-top: 3px solid #1b1b1b; overflow: hidden; white-space: nowrap;
+  font: 600 36px/48px 'Handjet'; letter-spacing: .04em; color: var(--led-kirmizi); text-shadow: 0 0 8px rgba(255,59,31,.7); }
+.bant::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, transparent 1px, rgba(0,0,0,.55) 1.6px) 0 0/4px 4px; }
+.bant span { margin-right: 54px; }
+.bant .sa { color: var(--led-sari); text-shadow: 0 0 8px rgba(255,194,26,.7); }
+.bant .ye { color: var(--led-yesil); text-shadow: 0 0 8px rgba(54,255,90,.6); }
+
+/* ---------- pager ---------- */
+.pager { position: absolute; background: linear-gradient(165deg, #3a3f45, #191c20 60%); border-radius: 16px 16px 26px 26px; padding: 16px 18px 12px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -4px 0 rgba(0,0,0,.6), 0 14px 28px rgba(0,0,0,.6); }
+.pager .lcd { background: linear-gradient(180deg, #b7c79a, #93a575); border-radius: 4px; color: #1a2410; box-shadow: inset 0 3px 8px rgba(0,0,0,.5);
+  font-family: 'Jersey 10', sans-serif; position: relative; overflow: hidden; }
+.pager .lcd::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px); }
+.pager .marka { font: 700 12px/1 'Sofia Sans Extra Condensed'; letter-spacing: .08em; color: #8d949c; text-align: center; margin-top: 9px; font-style: italic; }
+
+/* ---------- düğme: lastik damga / terminal ---------- */
+.dugme { display: inline-flex; align-items: center; gap: 14px; font: 900 34px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase;
+  padding: 12px 24px 10px; border: 4px solid var(--siyah); color: var(--siyah); }
+.dugme.ana { background: var(--siyah); color: #fff; }
+.dugme.ana.ustunde { background: var(--fosfor-pembe); border-color: var(--fosfor-pembe); color: #000; }
+
+.raptiye { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8fb2ff, #1d47c9 55%, #0a1a5a); box-shadow: 2px 5px 6px rgba(0,0,0,.55); z-index: 5; }
+.raptiye.k { background: radial-gradient(circle at 35% 35%, #ff9a9a, #d4202c 55%, #5a0a0e); }
+.raptiye.y { background: radial-gradient(circle at 35% 35%, #c9ffb0, #11935a 55%, #04381f); }
+.selo { position: absolute; height: 34px; background: rgba(235,240,230,.55); box-shadow: 0 1px 3px rgba(0,0,0,.25); z-index: 6; }
+
+/* yazı rolleri */
+.slab { font-family: 'Alfa Slab One', serif; }
+.dar { font-family: 'Sofia Sans Extra Condensed', sans-serif; }
+.led { font-family: 'Handjet', sans-serif; }
+.lcdf { font-family: 'Jersey 10', sans-serif; }
+.piksel { font-family: 'Bitcount Single', sans-serif; }
+.daktilo { font-family: 'Tinos', serif; }
+.kalem { font-family: 'Mansalva', cursive; }

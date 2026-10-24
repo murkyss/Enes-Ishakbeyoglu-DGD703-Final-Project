@@ -22,7 +22,7 @@ namespace BorsaciPanigi
         /// <summary>İç çözünürlük: yükseklik sabit, genişlik ekran oranına göre (PSX hissi).</summary>
         void RtKontrol()
         {
-            int rh = Mathf.Max(60, A.renderY);
+            int rh = Mathf.Max(60, Mathf.RoundToInt(A.renderY * Tercihler.PsxCarpan));
             int rw = Mathf.Max(1, Mathf.RoundToInt(rh * (float)Screen.width / Mathf.Max(1, Screen.height)));
             if (rt != null && rt.width == rw && rt.height == rh) return;
             if (rt != null) { anaKamera.targetTexture = null; tutKamera.targetTexture = null; rt.Release(); Destroy(rt); }
@@ -64,7 +64,7 @@ namespace BorsaciPanigi
             bob += hizBoy * dt * 2.4f;
 
             // kamera (sarsıntı + yürüme sallantısı)
-            float sl = oyun.sallanti;
+            float sl = Tercihler.sarsinti ? oyun.sallanti : 0;
             float salX = (Random.value - 0.5f) * sl * 0.12f, salY = (Random.value - 0.5f) * sl * 0.12f;
             float p = pitch * Mathf.Deg2Rad + salY * 0.5f, y = yaw * Mathf.Deg2Rad + salX * 0.3f;
             kamIleri = new Vector3(Mathf.Sin(y) * Mathf.Cos(p), Mathf.Sin(p), Mathf.Cos(y) * Mathf.Cos(p));

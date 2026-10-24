@@ -1,0 +1,127 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak_v1.css">
+<style>
+.arka { background-image: url(../kaynak/psx/mantar_pano.png); filter: brightness(.78) saturate(.95); }
+
+/* başlık etiketi */
+.etiket-kagit { position: absolute; left: 70px; top: 46px; padding: 18px 28px 16px; transform: rotate(-1.2deg); }
+.etiket-kagit h1 { font: 400 58px/1.15 'Anton'; text-transform: uppercase; }
+.etiket-kagit p { font: 600 16px/1.3 'IBM Plex Mono'; letter-spacing: .14em; color: var(--soluk); }
+.ozet { position: absolute; left: 640px; top: 70px; transform: rotate(2deg); background: var(--not-sari); width: 250px; padding: 16px 18px; box-shadow: 0 10px 22px rgba(0,0,0,.5); }
+.ozet .el { font-size: 34px; line-height: 1; color: #2b2410; }
+.ozet .etiket { font-size: 12px; color: #6b5a12; margin-top: 8px; }
+
+/* ip (düşen grafik) */
+.ip { position: absolute; left: 0; top: 0; width: 1220px; height: 1080px; z-index: 3; pointer-events: none; }
+
+/* polaroid kartlar */
+.kart { position: absolute; width: 270px; background: #f4f1e8; padding: 13px 13px 0; box-shadow: 0 16px 30px rgba(0,0,0,.6); z-index: 4; }
+.kart .foto { height: 200px; background-size: cover; background-position: center; image-rendering: pixelated; position: relative; overflow: hidden; }
+.kart .alt { padding: 10px 2px 14px; }
+.kart .kod { font: 400 34px/1 'VT323'; color: var(--murekkep); display: flex; justify-content: space-between; align-items: center; }
+.kart .kod small { font: 600 13px/1 'IBM Plex Mono'; letter-spacing: .1em; color: var(--soluk); }
+.kart .ad { font: 700 30px/1 'Caveat'; color: #23314f; margin-top: 4px; }
+.kart .yildiz { font-size: 24px; letter-spacing: 4px; margin-top: 6px; color: var(--muhur); }
+.kart .yildiz .bos { color: rgba(0,0,0,.18); }
+.kart .muhur { font-size: 58px; left: 40px; top: 150px; transform: rotate(-16deg); color: #d4262e; border-width: 7px; mix-blend-mode: normal; opacity: .95; z-index: 6; text-shadow: 0 0 1px #d4262e; }
+.kart .yildiz { font-size: 30px; }
+.kart.batti .foto { filter: grayscale(.85) brightness(.85); }
+.kart.secili { width: 300px; z-index: 7; box-shadow: 0 28px 50px rgba(0,0,0,.75); }
+.kart.secili .foto { height: 224px; }
+.kart.kilitli .foto { background: #8f6a3a; }
+.kart.kilitli .foto::before { content: ''; position:absolute; inset:0; opacity:.7; mix-blend-mode:multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='4'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .28  0 0 0 0 .12  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.kart.kilitli .gizli { position:absolute; inset: 0; display:grid; place-items:center; text-align:center; color: rgba(30,18,6,.75); font: 400 40px/1.05 'Anton'; letter-spacing: .04em; }
+.kart.kilitli .gizli small { display:block; font: 600 13px/1.4 'IBM Plex Mono'; letter-spacing: .14em; margin-top: 6px; }
+.serit-sari { position: absolute; top: 18px; right: -40px; width: 190px; transform: rotate(32deg); background: var(--tehlike); color: #1a1404; font: 400 22px/34px 'Anton'; text-align: center; letter-spacing: .08em; box-shadow: 0 3px 6px rgba(0,0,0,.4); z-index: 8; }
+.cember { position:absolute; left:-30px; top:-26px; width: 370px; height: 470px; z-index: 8; pointer-events:none; }
+
+/* dosya paneli */
+.dosya { position: absolute; left: 1240px; top: 40px; width: 640px; height: 935px; transform: rotate(.6deg); padding: 34px 40px; z-index: 9; }
+.dosya .ust { display:flex; justify-content: space-between; font: 600 14px/1 'IBM Plex Mono'; letter-spacing: .2em; color: var(--soluk); border-bottom: 2px solid var(--murekkep); padding-bottom: 10px; }
+.dosya h2 { font: 400 54px/1.18 'Anton'; text-transform: uppercase; margin-top: 16px; }
+.bilgi { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(0,0,0,.3); border-bottom: 1px solid rgba(0,0,0,.3); margin-top: 12px; }
+.bilgi div { padding: 9px 0 8px; border-right: 1px dashed rgba(0,0,0,.3); padding-left: 10px; }
+.bilgi div:first-child { padding-left: 0; } .bilgi div:last-child { border-right: 0; }
+.bilgi small { display:block; font: 600 11px/1 'IBM Plex Mono'; letter-spacing: .16em; color: var(--soluk); margin-bottom: 5px; }
+.bilgi b { font: 400 30px/1 'VT323'; }
+.bolum-bas { font: 700 13px/1 'IBM Plex Mono'; letter-spacing: .26em; color: var(--soluk); margin: 22px 0 10px; display:flex; align-items:center; gap: 10px; }
+.bolum-bas::after { content:''; flex:1; height:1px; background: rgba(0,0,0,.3); }
+.kural { position: relative; background: #fff; border: 1px solid #c9c2ae; padding: 16px 18px 16px 92px; box-shadow: 0 4px 0 rgba(0,0,0,.08);
+  background-image: repeating-linear-gradient(180deg, transparent 0 29px, rgba(70,110,200,.25) 29px 30px); }
+.kural .ikon { position:absolute; left: 18px; top: 18px; width: 56px; height: 56px; background: var(--murekkep); color: var(--tehlike); display:grid; place-items:center; font: 400 40px/1 'Anton'; }
+.kural h3 { font: 400 28px/1.15 'Anton'; text-transform: uppercase; }
+.kural p { font: 400 17px/30px 'Courier Prime'; }
+.kural .muhur { right: 16px; top: -16px; font-size: 26px; transform: rotate(8deg); border-width: 4px; }
+.gorev { display:flex; align-items:center; gap: 16px; padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,.25); font: 500 19px/1.2 'IBM Plex Mono'; }
+.gorev .kutu { width: 40px; height: 40px; border: 3px dashed rgba(0,0,0,.45); display:grid; place-items:center; font-size: 22px; color: rgba(0,0,0,.25); flex: none; }
+.gorev .y { margin-left:auto; font: 400 24px/1 'VT323'; color: var(--soluk); }
+.zorluk { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; font: 500 16px/1 'IBM Plex Mono'; }
+.zorluk div { display:flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.15); }
+.olcek { display:flex; gap: 4px; } .olcek i { width: 16px; height: 14px; border: 2px solid var(--murekkep); } .olcek i.d { background: var(--murekkep); }
+.dugmeler { position:absolute; left: 40px; right: 40px; bottom: 34px; display:flex; gap: 16px; align-items:center; }
+.dugmeler .geri { margin-left: auto; font: 500 16px/1 'IBM Plex Mono'; color: var(--soluk); }
+.atac { position:absolute; top: -22px; left: 80px; width: 34px; height: 92px; border: 5px solid #9aa0a6; border-radius: 18px; z-index: 12; box-shadow: 1px 2px 2px rgba(0,0,0,.3); }
+
+.kisayol { position:absolute; left: 70px; bottom: 66px; font: 500 16px/1 'IBM Plex Mono'; color: #f1e8cc; display:flex; gap: 26px; z-index: 10; background: rgba(10,10,8,.72); padding: 10px 16px; }
+.bant { bottom: 0; z-index: 20; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="sahne crt">
+  <div class="arka" data-p="sema.arka"></div>
+
+  <div class="kagit doku etiket-kagit" data-p="sema.etiket"><div class="raptiye" style="left:50%;top:-10px"></div>
+    <p>İFLAS HOLDİNG A.Ş. · İŞTİRAK ŞEMASI</p><h1>Holding şeması</h1></div>
+  <div class="ozet" data-p="sema.ozet"><div class="raptiye sari" style="left:110px;top:-12px"></div><div class="el" data-y="sema.ozet.el;ust;w=230">2 şirket battı,<br>2 kaldı. ★ 5/12</div><div class="etiket" data-y="sema.ozet.alt;w=230">bahamalara 2 iştirak</div></div>
+
+  <!-- kırmızı ip: kartların raptiyelerini birleştiren düşüş grafiği -->
+  <svg class="ip" viewBox="0 0 1220 1080"><polyline points="215,262 495,392 790,494 1085,610" fill="none" stroke="#b81c22" stroke-width="4" stroke-linecap="round"/><polyline points="215,262 495,392 790,494" fill="none" stroke="#7a0c10" stroke-width="1.5" stroke-dasharray="2 6" /></svg>
+
+  <div class="kart batti" data-p="sema.kart" style="left:80px;top:252px;transform:rotate(-4deg)"><div class="raptiye" data-p="sema.raptiye" style="left:122px;top:-12px"></div>
+    <div class="foto" data-y="sema.kart.foto" style="background-image:url(../kaynak/psx/foto_iflas_ofis.png)"></div><div class="muhur cift" data-p="sema.batti">BATTI</div>
+    <div class="alt"><div class="kod"><span data-y="sema.kart.kod">İFLS</span> <small data-y="sema.kart.bilgi;sag;w=170">1999 · PLAZA</small></div><div class="ad" data-y="sema.kart.ad;w=244">İflas Holding</div><div class="yildiz" data-y="sema.kart.yildiz;w=200">★★★</div></div></div>
+
+  <div class="kart batti" style="left:360px;top:382px;transform:rotate(3deg)"><div class="raptiye" style="left:122px;top:-12px"></div>
+    <div class="foto" style="background-image:url(../kaynak/psx/foto_patikoy_garaj.png)"></div><div class="muhur cift" style="transform:rotate(-9deg)">BATTI</div>
+    <div class="alt"><div class="kod">PTKY <small>2000 · GARAJ</small></div><div class="ad">Patiköy.com</div><div class="yildiz">★★<span class="bos">★</span></div></div></div>
+
+  <div class="kart secili" data-p="sema.kartS" style="left:640px;top:484px;transform:rotate(-1deg)"><div class="raptiye sari" data-p="sema.raptiyeS" style="left:137px;top:-12px"></div>
+    <div class="serit-sari" data-p="sema.sirada">SIRADA</div>
+    <div class="foto" data-y="sema.kartS.foto" style="background-image:url(../kaynak/psx/foto_kesintron_kontrol.png)"></div>
+    <div class="alt"><div class="kod"><span data-y="sema.kartS.kod">KSNT</span> <small data-y="sema.kartS.bilgi;sag;w=190">2001 · KONTROL</small></div><div class="ad" data-y="sema.kartS.ad;w=274">Kesintron Enerji</div><div class="yildiz" data-y="sema.kartS.yildiz;w=200"><span class="bos">★★★</span></div></div>
+    <svg class="cember" data-p="sema.cember" viewBox="0 0 370 470"><path d="M60,40 C200,-10 360,20 350,200 C345,380 300,460 170,455 C40,450 10,380 14,220 C18,90 70,40 150,30" fill="none" stroke="#c4232b" stroke-width="6" stroke-linecap="round" filter="url(#murekkep)" opacity=".85"/></svg></div>
+
+  <div class="kart kilitli" style="left:950px;top:600px;transform:rotate(4deg)"><div class="raptiye" style="left:122px;top:-12px"></div>
+    <div class="foto" data-p="sema.gizli"><div class="gizli">GİZLİ<small data-y="sema.gizli.alt;orta;w=240">KSNT BATINCA AÇILIR</small></div></div>
+    <div class="alt"><div class="kod">FRAR <small>2001 · ?</small></div><div class="ad">Firar Hava...</div><div class="yildiz"><span class="bos">★★★</span></div></div></div>
+
+  <div class="kisayol" data-p="sema.kisayol"><span><span class="tus">←</span> <span class="tus">→</span> şirket</span><span><span class="tus">Enter</span> faksı oku</span><span><span class="tus">Esc</span> menü</span></div>
+
+  <div class="kagit doku dosya" data-p="sema.dosya"><div class="atac"></div>
+    <div class="ust"><span data-y="sema.d.ust;w=360">ŞİRKET DOSYASI · 3/4</span><span data-y="sema.d.mekan;sag;w=240">KONTROL ODASI</span></div>
+    <h2 data-y="sema.d.unvan;w=560">Kesintron Enerji A.Ş.</h2>
+    <div class="bilgi"><div><small>KOD</small><b data-y="sema.d.kod;w=120">KSNT</b></div><div><small>YIL</small><b data-y="sema.d.yil;w=120">2001</b></div><div><small>MESAİ</small><b data-y="sema.d.mesai;w=120">3:00</b></div><div><small>BAŞLANGIÇ</small><b data-y="sema.d.fiyat;w=120">$100</b></div></div>
+
+    <div class="bolum-bas">YENİ KURAL</div>
+    <div class="kural" data-olc="sema.d.kural"><div class="ikon"><span data-y="sema.d.ikon;orta;w=56">ϟ</span></div><div class="muhur" data-p="sema.d.yeni">YENİ</div>
+      <h3 data-y="sema.d.kuralBaslik;w=420">Planlı kesinti</h3>
+      <p data-y="sema.d.kuralMetin;ust">0:55 ve 1:55'te bina 10 sn kararır. Hisse kendi kayar, terminal susar, müfettiş seni göremez. Haritadaki lambalar sararınca kesinti yakın.</p></div>
+
+    <div class="bolum-bas">YILDIZLAR</div>
+    <div class="gorev"><span class="kutu"><span data-y="sema.d.g1.k;orta;w=34">★</span></span><span data-y="sema.d.g1.ad;w=420">Hisseyi $0'a indir</span><span class="y" data-y="sema.d.g1.y;sag;w=80">—</span></div>
+    <div class="gorev"><span class="kutu"><span data-y="sema.d.g2.k;orta;w=34">★</span></span><span data-y="sema.d.g2.ad;w=420">Sarı bölgede %65 kal</span><span class="y" data-y="sema.d.g2.y;sag;w=80">—</span></div>
+    <div class="gorev"><span class="kutu"><span data-y="sema.d.g3.k;orta;w=34">★</span></span><span data-y="sema.d.g3.ad;w=420">Sunucuları 3 kez ıslat</span><span class="y" data-y="sema.d.g3.y;sag;w=80">0/3</span></div>
+
+    <div class="bolum-bas">RİSK</div>
+    <div class="zorluk">
+      <div>Mali Polis sabrı <span class="olcek" data-y="sema.d.r1"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></span></div>
+      <div>Müfettiş <span class="olcek" data-y="sema.d.r2"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></span></div>
+      <div>Damacana sıklığı <span class="olcek" data-y="sema.d.r3"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></span></div>
+      <div>Alarm süresi <b data-y="sema.d.r4;sag;w=100" style="font:400 24px/1 VT323">8 SN</b></div>
+    </div>
+
+    <div class="dugmeler"><span class="dugme ana" data-p="sema.d.faksDugme">Faksı oku <span class="tus">Enter</span></span><span style="font:500 16px/1.4 IBM Plex Mono;color:var(--soluk)">EN İYİ MESAİ<br><b data-y="sema.d.eniyi;w=230" style="color:var(--murekkep)">henüz yok</b></span><span class="geri">◂ Esc</span></div>
+  </div>
+
+  <div class="bant" data-y="sema.bant"><span>İFLS <b class="d">▼ $0.00 BATTI</b> ★★★</span><span>PTKY <b class="d">▼ $0.00 BATTI</b> ★★☆</span><span>KSNT <b class="s">■ $100.00 SIRADA</b></span><span>FRAR <b class="s">■ ——— GİZLİ</b></span><span>SEKTÖR: ENERJİ <b class="y">▲ KESİNTİ RİSKİ</b></span><span>İFLS ▼ $0.00</span></div>
+  <div class="karart"></div>
+</div>
+</body></html>

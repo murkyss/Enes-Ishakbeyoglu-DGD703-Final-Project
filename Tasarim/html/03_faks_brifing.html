@@ -1,0 +1,85 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+.arka { background-image: url(../kaynak/20_atlas_ofis.png); filter: blur(9px) brightness(.3) saturate(.6); transform: scale(1.1); }
+
+/* faks makinesi ağzı */
+.makine { position: absolute; left: 420px; top: -30px; width: 1000px; height: 92px; background: linear-gradient(#3b3e42, #1c1e21); border-radius: 0 0 22px 22px; box-shadow: 0 16px 30px rgba(0,0,0,.7); z-index: 5; }
+.makine::after { content: ''; position: absolute; left: 80px; right: 80px; bottom: 16px; height: 8px; background: #050505; border-radius: 4px; }
+.makine .isik { position: absolute; right: 36px; top: 46px; width: 12px; height: 12px; border-radius: 50%; background: #3dff5e; box-shadow: 0 0 12px 3px #3dff5e; }
+.makine .ad { position: absolute; left: 36px; top: 42px; font: italic 800 20px/1 'Sofia Sans Extra Condensed'; color: #8e959c; }
+
+/* termal kâğıt */
+.faks { position: absolute; left: 500px; top: 40px; width: 840px; height: 1010px; background: var(--faks); padding: 54px 60px 40px; z-index: 4;
+  box-shadow: 0 30px 60px rgba(0,0,0,.8); transform: rotate(-.6deg); }
+.faks::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(rgba(0,0,0,.28), transparent); }
+.faks .ust { font: 600 26px/1 'Handjet'; display: flex; justify-content: space-between; color: #333; border-bottom: 2px dotted #555; padding-bottom: 8px; letter-spacing: .02em; }
+.termal { color: #23252a; }
+.termal .solgun { opacity: .72; }
+.faks h2 { font: 900 44px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; margin: 22px 0 14px; }
+.faks .metin { font: 400 23px/1.42 'Tinos'; max-width: 520px; }
+.faks .imza { font: 400 38px/1 'Mansalva'; color: #222; margin-top: 14px; transform: rotate(-3deg); display: inline-block; }
+.faks .imza small { font: 400 20px/1 'Tinos'; font-style: italic; margin-left: 10px; }
+/* faks şeridi: satır atlamaları */
+.satir-atlama { position: absolute; left: 0; right: 0; height: 3px; background: rgba(255,255,255,.7); }
+
+.foto { position: absolute; left: 1110px; top: 170px; width: 230px; background: #f6f6f2; padding: 11px 11px 46px; transform: rotate(6deg); box-shadow: 0 10px 18px rgba(0,0,0,.45); z-index: 6; }
+.foto div { height: 208px; background: url(../kaynak/psx/foto_ceo_bahamalar.png) center/cover; image-rendering: pixelated; }
+.foto span { position: absolute; left: 14px; bottom: 8px; font: 400 26px/1 'Mansalva'; color: #1b2f8f; }
+
+/* kural tablosu (faksa basılı) */
+.kurallar { margin-top: 26px; border: 3px solid #23252a; }
+.kurallar .bas { background: #23252a; color: var(--faks); font: 900 26px/1 'Sofia Sans Extra Condensed'; padding: 8px 14px 6px; text-transform: uppercase; display: flex; justify-content: space-between; }
+.k { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; padding: 9px 14px; border-top: 2px dotted #777; font: 400 20px/1.3 'Tinos'; }
+.k .i { width: 44px; height: 44px; border: 2px solid #23252a; display: grid; place-items: center; font: 400 28px/1 'Alfa Slab One'; }
+.k b { font-weight: 700; }
+.k.yeni { position: relative; }
+.k.yeni .vurgu { position: relative; z-index: 0; }
+.k.yeni .vurgu::before { content: ''; position: absolute; z-index: -1; left: -6px; right: -6px; top: 2px; bottom: -2px; background: var(--fosfor-pembe); opacity: .55; mix-blend-mode: multiply; transform: skewX(-6deg); }
+.k.yeni .muhur { right: 6px; top: 46px; font-size: 24px; transform: rotate(8deg); border-width: 4px; }
+.yildizlar { display: flex; gap: 22px; padding: 10px 14px; border-top: 2px solid #23252a; font: 400 19px/1.3 'Tinos'; }
+.yildizlar b { color: #b48a00; font-size: 22px; }
+
+/* yan düğmeler */
+.yan { position: absolute; left: 1400px; top: 700px; z-index: 6; display: flex; flex-direction: column; gap: 18px; }
+.yan .dugme { border-color: #f0efe8; color: #f0efe8; }
+.yan .dugme.ana { background: #f0efe8; color: #111; border-color: #f0efe8; }
+.yan .ip { font: 500 19px/1.35 'Bitcount Single'; color: #b9bcc2; max-width: 380px; }
+.sol { position: absolute; left: 90px; top: 120px; z-index: 6; color: #e8e9e4; width: 360px; }
+.sol .lcdf { font-size: 40px; color: var(--cga-sari); line-height: 1; }
+.sol .dar { font-size: 64px; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
+.sol p { font: 400 20px/1.4 'Bitcount Single'; color: #b9bcc2; margin-top: 10px; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="sahne crt">
+  <div class="arka"></div>
+  <div class="makine" data-p="faks.makine"><span class="ad">PANAFAX UF-90</span><span class="isik"></span></div>
+
+  <div class="sol"><div class="lcdf" data-y="faks.sira;w=360">ŞİRKET 3/4</div><div class="dar" data-y="faks.sirket;ust;w=380">Kesintron<br>Enerji</div><p data-y="faks.solNot;ust">Faks geliyor... Kâğıt satır satır iner, makine her satırda tıkırdar.</p></div>
+
+  <div class="faks kagit doku termal" data-p="faks.kagit">
+    <div class="satir-atlama" style="top:310px"></div><div class="satir-atlama" style="top:640px;opacity:.5"></div>
+    <div class="ust"><span data-y="faks.u1;w=200">25-10-99 17:57</span><span data-y="faks.u2;orta;w=380">+41 44 ••• ••  ZÜRİH</span><span data-y="faks.u3;sag">S.01/01</span></div>
+    <h2 data-y="faks.konu;w=720">Konu: KSNT — Kesintron Enerji A.Ş.</h2>
+    <div class="metin" data-y="faks.metin;ust">Stajyer,<br>Kesintron'dasın. Şebekede planlı kesinti var: belli saatlerde bütün bina kararıyor. Karanlıkta hisse kendiliğinden kayar, terminal çalışmaz. <span class="solgun">Müfettiş buzlu camdan göremez ama elinde fenerle içeri girer.</span><br>Kesintiden önce frene bas, fenerin ışığından uzak dur.</div>
+    <div class="imza" data-y="faks.imza;w=520">C.E.O. <small>(karanlıkta)</small></div>
+
+    <div class="kurallar" data-y="faks.t">
+      <div class="bas" data-y="faks.t.bas"><span data-y="faks.t.basSol">Bugünün kuralları</span><span data-y="faks.t.basSag;sag;w=200">Mesai 3:00</span></div>
+      <div class="k yeni" data-y="faks.t.yeni"><span class="i" data-y="faks.t.yeni.i;orta">ϟ</span><span data-y="faks.t.yeni.m;ust"><span class="vurgu"><b>PLANLI KESİNTİ:</b> 0:55 ve 1:55'te 10 sn karanlık;</span> hisse kayar, müfettiş fenerle girer.</span><span class="muhur kirmizi" data-p="faks.t.yeniDamga">YENİ</span></div>
+      <div class="k" data-y="faks.t.k"><span class="i" data-y="faks.t.k.i;orta">▼</span><span data-y="faks.t.k.m;ust">KSNT'yi <b>$100 → $0</b> indir. Sarı bölge: düşüş 0.35–1.30 $/sn.</span></div>
+      <div class="k"><span class="i">!</span><span>Kırmızıda <b>8 sn</b> kalırsan Mali Polis baskını. İlk kırmızıda işlemler 8 sn durur.</span></div>
+      <div class="k"><span class="i">◉</span><span>Müfettiş her görüşte bir SPK tedbiri; <b>3. şüphede işlem yasağı.</b></span></div>
+      <div class="yildizlar" data-y="faks.t.yildiz"><span><b>★</b> batır</span><span><b>★★</b> sarıda %65</span><span><b>★★★</b> sunucuları 3 kez ıslat</span></div>
+    </div>
+  </div>
+
+  <div class="foto" data-p="faks.foto"><div></div><span>geçen hafta :)</span><div class="selo" style="left:70px;top:-16px;width:110px;height:30px;transform:rotate(-4deg);background:rgba(235,240,230,.6)"></div></div>
+
+  <div class="yan">
+    <span class="dugme ana" data-p="faks.basla">Mesaiye başla <span class="tus">Enter</span></span>
+    <span class="dugme" data-p="faks.geri">Şemaya dön <span class="tus">Esc</span></span>
+    <span class="ip" data-p="faks.ipucu">Faksı geç: <span class="tus">Boşluk</span> — kâğıt hemen iner.</span>
+  </div>
+  <div class="karart"></div>
+</div>
+</body></html>

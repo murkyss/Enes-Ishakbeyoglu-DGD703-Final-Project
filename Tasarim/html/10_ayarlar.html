@@ -1,0 +1,51 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+.arka { background-image: url(../kaynak/psx/masa_ustu.png); filter: brightness(.5) blur(3px); }
+/* kanarya sarısı dilekçe formu */
+.form { position: absolute; left: 260px; top: 40px; width: 1000px; height: 1000px; background: var(--form-sari); transform: rotate(-1.2deg); padding: 34px 44px; box-shadow: 0 30px 60px rgba(0,0,0,.75); }
+.form .ust { display: flex; justify-content: space-between; align-items: end; border-bottom: 4px solid #111; padding-bottom: 10px; }
+.form h1 { font: 400 58px/1.2 'Alfa Slab One'; }
+.form .ust span { font: 900 20px/1.2 'Sofia Sans Extra Condensed'; text-align: right; text-transform: uppercase; }
+.bolum { font: 900 26px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; background: #111; color: var(--form-sari); padding: 8px 12px 6px; margin: 22px 0 6px; display: inline-block; }
+.s { display: grid; grid-template-columns: 300px 1fr 90px; align-items: center; gap: 18px; padding: 10px 0; border-bottom: 2px dotted rgba(0,0,0,.45); font: 400 23px/1.2 'Tinos'; }
+.s.aktif { background: rgba(255,60,158,.28); margin: 0 -14px; padding: 10px 14px; }
+.cetvel { position: relative; height: 26px; border-bottom: 3px solid #111; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 10%) bottom/100% 12px no-repeat; }
+.cetvel i { position: absolute; bottom: -9px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #1d47c9; border: 3px solid #111; }
+.deger { font: 400 32px/1 'Jersey 15'; text-align: right; color: var(--karbon); }
+.kutular { display: flex; gap: 26px; font: 400 23px/1 'Tinos'; }
+.kutular span { display: flex; align-items: center; gap: 8px; }
+.kutular i { width: 28px; height: 28px; border: 3px solid #111; display: grid; place-items: center; font: normal 400 30px/1 'Mansalva'; color: #1b2f8f; }
+.alt { position: absolute; left: 44px; right: 44px; bottom: 30px; display: flex; gap: 18px; align-items: center; }
+.alt .imza { margin-left: auto; text-align: center; font: 400 18px/1.3 'Tinos'; border-top: 2px solid #111; padding-top: 6px; width: 220px; }
+.alt .imza b { display: block; font: 400 38px/1 'Mansalva'; color: #1b2f8f; margin-top: -46px; margin-bottom: 8px; }
+.yan { position: absolute; left: 1330px; top: 150px; width: 470px; color: #e9e7df; }
+.yan h2 { font: 900 40px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; }
+.yan p { font: 400 21px/1.45 'Bitcount Single'; color: #c3c6cc; margin-top: 10px; }
+.yan .tus { font-size: 18px; }
+</style></head><body>
+<div class="sahne crt">
+  <div class="arka" data-p="ayar.arka"></div>
+  <div class="form kagit doku" data-p="ayar.form" style="position:absolute;background:var(--form-sari)">
+    <div class="ust"><h1>Ayarlar</h1><span>Ofis donanım talep formu<br>Nüsha 3 — Bilgi işlem</span></div>
+
+    <div class="bolum">Ses</div>
+    <div class="s" data-olc="ayar.r1"><span>Genel ses</span><div class="cetvel" data-olc="ayar.r1.cetvel"><i data-y="ayar.r1.top" style="left:80%"></i></div><span class="deger" data-y="ayar.r1.deger;sag;w=90">80</span></div>
+    <div class="s" data-olc="ayar.r2"><span>Müzik ve uğultu</span><div class="cetvel" data-olc="ayar.r2.cetvel"><i data-y="ayar.r2.top" style="left:55%"></i></div><span class="deger" data-y="ayar.r2.deger;sag;w=90">55</span></div>
+    <div class="s" data-olc="ayar.r3"><span>Konuşmalar (Yelda)</span><div class="kutular"><span><i data-olc="ayar.r3.k1"><b data-y="ayar.r3.k1.v;orta">✓</b></i> Açık</span><span><i data-olc="ayar.r3.k2"><b data-y="ayar.r3.k2.v;orta"></b></i> Kapalı</span></div><span></span></div>
+
+    <div class="bolum">Görüntü</div>
+    <div class="s" data-olc="ayar.r4"><span>PSX çözünürlüğü</span><div class="kutular"><span><i data-olc="ayar.r4.k1"><b data-y="ayar.r4.k1.v;orta"></b></i> 240p</span><span><i data-olc="ayar.r4.k2"><b data-y="ayar.r4.k2.v;orta">✓</b></i> 300p</span><span><i data-olc="ayar.r4.k3"><b data-y="ayar.r4.k3.v;orta"></b></i> 480p</span></div><span></span></div>
+    <div class="s" data-olc="ayar.r5"><span>CRT tarama çizgisi</span><div class="cetvel" data-olc="ayar.r5.cetvel"><i data-y="ayar.r5.top" style="left:40%"></i></div><span class="deger" data-y="ayar.r5.deger;sag;w=90">40</span></div>
+    <div class="s" data-olc="ayar.r6"><span>Ekran sarsıntısı</span><div class="kutular"><span><i data-olc="ayar.r6.k1"><b data-y="ayar.r6.k1.v;orta">✓</b></i> Açık</span><span><i data-olc="ayar.r6.k2"><b data-y="ayar.r6.k2.v;orta"></b></i> Kapalı</span></div><span></span></div>
+    <div class="s" data-olc="ayar.r7"><span>Çakar ışık efekti</span><div class="kutular"><span><i data-olc="ayar.r7.k1"><b data-y="ayar.r7.k1.v;orta">✓</b></i> Tam</span><span><i data-olc="ayar.r7.k2"><b data-y="ayar.r7.k2.v;orta"></b></i> Hafif</span><span><i data-olc="ayar.r7.k3"><b data-y="ayar.r7.k3.v;orta"></b></i> Yok</span></div><span></span></div>
+
+    <div class="bolum">Kontrol</div>
+    <div class="s" data-olc="ayar.r8"><span>Fare hassasiyeti</span><div class="cetvel" data-olc="ayar.r8.cetvel"><i data-y="ayar.r8.top" style="left:45%"></i></div><span class="deger" data-y="ayar.r8.deger;sag;w=90">4.5</span></div>
+    <div class="s" data-olc="ayar.r9"><span>Fareyi ters çevir</span><div class="kutular"><span><i data-olc="ayar.r9.k1"><b data-y="ayar.r9.k1.v;orta"></b></i> Evet</span><span><i data-olc="ayar.r9.k2"><b data-y="ayar.r9.k2.v;orta">✓</b></i> Hayır</span></div><span></span></div>
+
+    <div class="alt"><span class="dugme ana" data-p="ayar.kaydet">Kaydet <span class="tus">Enter</span></span><span class="dugme" data-p="ayar.vazgec">Vazgeç <span class="tus">Esc</span></span><div class="imza"><b>Stajyer</b>Talep eden</div></div>
+  </div>
+  <div class="yan" data-p="ayar.yan"><h2>Not</h2><p>Satırlar <span class="tus">↑</span> <span class="tus">↓</span> ile, değerler <span class="tus">←</span> <span class="tus">→</span> ile değişir. Seçili satır pembe fosforla işaretlenir.</p><p>"Çakar ışık efekti" ışığa duyarlı oyuncular için: polis ve alarm yanıp sönmesini yumuşatır ya da kapatır.</p></div>
+  <div class="karart"></div>
+</div>
+</body></html>

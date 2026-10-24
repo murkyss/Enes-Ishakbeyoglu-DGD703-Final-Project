@@ -1,0 +1,78 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+.arka { background-image: url(../kaynak/02_baslangic.png); filter: blur(7px) brightness(.32) saturate(.4); transform: scale(1.08); }
+.cay { position: absolute; left: 40px; top: 360px; width: 640px; height: 640px; background: url(../kaynak/psx/cay_bardagi.png) center/cover; image-rendering: pixelated;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 42%, transparent 66%); transform: rotate(-12deg); }
+.buhar { position: absolute; left: 250px; top: 410px; width: 220px; height: 220px; }
+.baslik { position: absolute; left: 90px; top: 64px; color: #f1efe6; }
+.baslik h1 { font: 400 112px/1.2 'Alfa Slab One'; color: #f1efe6; }
+.baslik p { font: 400 26px/1.35 'Bitcount Single'; color: #c4c7cc; margin-top: 6px; }
+
+/* DOS penceresi */
+.dos { position: absolute; left: 720px; top: 110px; width: 1110px; height: 620px; background: var(--dos); font-family: 'Bitcount Single'; color: var(--cga-beyaz);
+  box-shadow: 18px 18px 0 rgba(0,0,0,.55); padding: 14px; }
+.cerceve { position: absolute; inset: 14px; border: 6px double var(--cga-cyan); }
+.dos .bar { position: absolute; left: 0; right: 0; top: 0; height: 44px; background: var(--cga-cyan); color: #000; font: 500 26px/44px 'Bitcount Single'; padding: 0 18px; display: flex; justify-content: space-between; }
+.dos .ic { position: absolute; left: 44px; right: 44px; top: 80px; bottom: 70px; display: grid; grid-template-columns: 470px 1fr; gap: 44px; }
+.menu .sec { font: 500 36px/1 'Bitcount Single'; padding: 12px 16px 10px; color: var(--cga-beyaz); display: flex; justify-content: space-between; }
+.menu .sec.aktif { background: var(--cga-sari); color: #000; }
+.menu .sec .h { color: var(--cga-sari); } .menu .sec.aktif .h { color: #a00; }
+.menu .ayrac { border-top: 3px dashed rgba(85,255,255,.5); margin: 14px 0; }
+.durum h3 { font: 400 34px/1 'Jersey 10'; color: var(--cga-cyan); margin-bottom: 10px; }
+.durum .s { display: flex; justify-content: space-between; font: 400 23px/1.65 'Bitcount Single'; border-bottom: 2px dotted rgba(238,238,238,.25); }
+.durum .s b { font-weight: 500; color: var(--cga-sari); }
+.durum .s .ye { color: var(--cga-yesil); } .durum .s .ki { color: var(--cga-kirmizi); }
+.bar2 { font: 400 30px/1 'Jersey 10'; letter-spacing: 2px; }
+.dos .alt { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #000; display: flex; gap: 0; font: 500 22px/44px 'Bitcount Single'; }
+.dos .alt span { padding: 0 14px; } .dos .alt b { background: var(--cga-cyan); color: #000; padding: 0 8px; font-weight: 500; margin-right: 6px; }
+
+/* kontroller: bej klavye şeridi */
+.kontrol { position: absolute; left: 720px; top: 780px; width: 1110px; display: flex; flex-wrap: wrap; gap: 14px 30px; font: 500 22px/1 'Bitcount Single'; color: #e8e6dd; }
+.kontrol .tus { font-size: 20px; }
+</style></head><body>
+<div class="sahne crt">
+  <div class="arka"></div>
+  <div class="cay" data-p="dur.cay"></div>
+  <svg class="buhar" data-p="dur.buhar" viewBox="0 0 220 220" style="opacity:.45"><path d="M80,210 C40,170 120,150 80,110 C40,70 120,50 90,10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M130,200 C100,160 170,140 135,100 C110,70 160,50 140,20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+  <div class="baslik" data-p="dur.baslik"><h1>Çay<br>molası</h1><p>Müfettişler de çay içiyor.<br>Hisse senin dönmeni bekliyor.</p></div>
+
+  <div class="dos" data-y="dur.dos"><div class="cerceve" data-y="dur.cerceve"></div>
+    <div class="bar" data-y="dur.bar"><span data-y="dur.bar1">■ DURAKLATILDI</span><span data-y="dur.bar2;orta;w=500">KSNT — İŞLEMLER BEKLEMEDE</span><span data-y="dur.bar3;sag;w=160">17:58:16</span></div>
+    <div class="ic">
+      <div class="menu">
+        <div class="sec aktif" data-y="dur.m1"><span data-y="dur.m1.ad;w=380">► Devam et</span><span class="h" data-y="dur.m1.h;sag;w=90">Esc</span></div>
+        <div class="secNone" data-y="dur.m2"><span data-y="dur.m2.ad;w=380">  Baştan al</span><span class="h" data-y="dur.m2.h;sag;w=90">R</span></div>
+        <div class="secNone" data-y="dur.m3"><span data-y="dur.m3.ad;w=380">  Ayarlar</span><span class="h" data-y="dur.m3.h;sag;w=90">F2</span></div>
+        <div class="ayrac" data-y="dur.ayrac"></div>
+        <div class="secNone" data-y="dur.m4"><span data-y="dur.m4.ad;w=380">  Holding şeması</span><span class="h" data-y="dur.m4.h;sag;w=90">F9</span></div>
+        <div class="secNone" data-y="dur.m5"><span data-y="dur.m5.ad;w=380">  Ana menü</span><span class="h" data-y="dur.m5.h;sag;w=90">F10</span></div>
+      </div>
+      <div class="durum">
+        <h3 data-y="dur.h1;w=500">KSNT — ANLIK DURUM</h3>
+        <div class="s" data-y="dur.s1"><span data-y="dur.s1.ad;w=300">Hisse</span><b data-y="dur.s1.d;sag;w=300">$64.20 ▼</b></div>
+        <div class="s" data-y="dur.s2"><span data-y="dur.s2.ad;w=300">Bölge</span><b class="ye" style="color:var(--b-sari)" data-y="dur.s2.d;sag;w=300">KONTROLLÜ ÇÖKÜŞ</b></div>
+        <div class="s" data-y="dur.s3"><span data-y="dur.s3.ad;w=300">Kalan mesai</span><b data-y="dur.s3.d;sag;w=300">1:42</b></div>
+        <div class="s" data-y="dur.s4"><span data-y="dur.s4.ad;w=300">Müfettiş şüphesi</span><b class="ki" data-y="dur.s4.d;sag;w=300">●○○</b></div>
+        <div class="s" data-y="dur.s5"><span data-y="dur.s5.ad;w=300">SPK tedbiri</span><b data-y="dur.s5.d;sag;w=300">BRÜT TAKAS</b></div>
+        <div class="s" data-y="dur.s6"><span data-y="dur.s6.ad;w=300">Devre kesici hakkı</span><b data-y="dur.s6.d;sag;w=300">1</b></div>
+        <h3 style="margin-top:22px" data-y="dur.h2;w=500">YILDIZLAR</h3>
+        <div class="s" data-y="dur.s7"><span data-y="dur.s7.ad;w=300">★ $0'a indir</span><b class="bar2" data-y="dur.s7.d;sag;w=300">██████░░░░</b></div>
+        <div class="s" data-y="dur.s8"><span data-y="dur.s8.ad;w=300">★★ Sarıda %65</span><b class="bar2" data-y="dur.s8.d;sag;w=300">%58</b></div>
+        <div class="s" data-y="dur.s9"><span data-y="dur.s9.ad;w=300">★★★ Sunucu ıslat</span><b class="bar2" data-y="dur.s9.d;sag;w=300">1/3</b></div>
+      </div>
+    </div>
+    <div class="alt" data-p="dur.alt"><span><b>↑↓</b>Seç</span><span><b>Enter</b>Onayla</span><span><b>Esc</b>Devam</span><span style="margin-left:auto;color:#9aa">İFLAS-NET 98 — BAĞLI</span></div>
+  </div>
+
+  <div class="kontrol" data-p="dur.kontrol">
+    <span><span class="tus">W</span><span class="tus">A</span><span class="tus">S</span><span class="tus">D</span> yürü</span>
+    <span><span class="tus">Shift</span> koş</span>
+    <span><span class="tus">E</span> al / kullan</span>
+    <span><span class="tus">Sol tık</span> fırlat, yumrukla, vur</span>
+    <span><span class="tus">Q</span> bırak</span>
+    <span><span class="tus">F</span> fener</span>
+    <span><span class="tus">M</span> ses</span>
+  </div>
+  <div class="karart"></div>
+</div>
+</body></html>

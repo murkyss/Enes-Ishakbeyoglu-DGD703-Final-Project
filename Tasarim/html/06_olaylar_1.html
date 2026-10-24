@@ -1,0 +1,66 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css"><link rel="stylesheet" href="olaylar.css">
+<style>
+/* 1. manipülasyon alarmı */
+.polis-sol { position: absolute; inset: 0; z-index: 25; background: radial-gradient(ellipse 45% 80% at 0% 50%, rgba(255,20,20,.75), transparent 70%); mix-blend-mode: screen; }
+.polis-sag { position: absolute; inset: 0; z-index: 25; background: radial-gradient(ellipse 45% 80% at 100% 50%, rgba(30,90,255,.7), transparent 70%); mix-blend-mode: screen; }
+.siren { position: absolute; left: 0; right: 0; top: 0; height: 176px; z-index: 32; background: #c80d12; display: flex; align-items: center; gap: 30px; padding: 0 40px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.siren .lamba { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #ff3b2a 40%, #7a0606 75%); box-shadow: 0 0 40px 14px rgba(255,60,40,.8); }
+.siren .y { color: #fff; } .siren .y b { display: block; font: 900 76px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; } .siren .y span { font: 400 26px/1.2 'Bitcount Single'; }
+.siren .say { margin-left: auto; background: #fff; color: #c80d12; font: 400 96px/1 'Black Ops One'; padding: 14px 24px 6px; }
+.siren .say small { display: block; font: 900 22px/1 'Sofia Sans Extra Condensed'; color: #000; text-align: center; }
+/* 2. devre kesici */
+.gri { filter: grayscale(.75) brightness(.9); }
+.serit-bant { position: absolute; left: -40px; right: -40px; top: 40px; height: 170px; z-index: 32; transform: rotate(-2deg);
+  background: repeating-linear-gradient(-45deg, #ffd400 0 46px, #111 46px 92px); box-shadow: 0 12px 24px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; gap: 30px; }
+.serit-bant .ic { background: #111; color: #ffd400; padding: 16px 30px 10px; text-align: center; }
+.serit-bant .ic b { display: block; font: 900 70px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; } .serit-bant .ic span { font: 400 24px/1.2 'Bitcount Single'; color: #fff; }
+.serit-bant .say { width: 150px; height: 150px; border-radius: 50%; background: #ffd400; color: #111; display: grid; place-items: center; font: 400 100px/1 'Black Ops One'; border: 8px solid #111; }
+.buz { position: absolute; left: 160px; top: 830px; z-index: 33; font: 400 46px/1 'Black Ops One'; color: #ffd400; transform: rotate(-6deg); border: 5px solid #ffd400; padding: 6px 12px 2px; background: rgba(0,0,0,.6); }
+/* 3. elektrik kesintisi */
+.kesik { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 32; background: #000; border: 3px solid #fff; color: #fff; padding: 14px 30px 10px; text-align: center; }
+.kesik b { display: block; font: 900 60px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; letter-spacing: .02em; }
+.kesik span { font: 400 24px/1.2 'Bitcount Single'; color: #ffd400; }
+.titre { position: absolute; left: 0; right: 0; z-index: 29; height: 3px; background: rgba(255,255,255,.35); }
+/* 4. modem */
+.dosk { position: absolute; left: 560px; top: 160px; width: 800px; z-index: 32; background: var(--dos); border: 6px double var(--cga-cyan); box-shadow: 16px 16px 0 rgba(0,0,0,.6); font-family: 'Bitcount Single'; color: #eee; }
+.dosk .t { background: var(--cga-kirmizi); color: #fff; font: 600 30px/48px 'Bitcount Single'; padding: 0 18px; }
+.dosk .i { padding: 18px 26px; font-size: 28px; line-height: 1.5; }
+.dosk .i .c { color: var(--cga-cyan); } .dosk .i .s { color: var(--cga-sari); }
+</style><style>html,body{height:1360px}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="pano-bas"><h1>Olay efektleri — 1</h1><span>Kural: üst şerit aynı anda tek olay gösterir; önem sırası polis &gt; devre kesici &gt; kesinti &gt; modem.</span></div>
+
+<div class="hucre" style="left:30px;top:80px"><div class="kare crt">
+  <div class="arka" style="background-image:url(../kaynak/03_alarm.png)"></div><div class="polis-sol"></div><div class="polis-sag"></div>
+  <div class="siren"><div class="lamba"></div><div class="y"><b>Manipülasyon alarmı</b><span>Kırmızı telefonu aç ya da çöküşü yavaşlat!</span></div><div class="say">8<small>POLİS GELİYOR</small></div></div>
+  <div class="pager mp kirmizi"><div class="lcd"><div class="p1"><span class="kod">İFLS</span><span class="fiyat">$97.36</span><span class="ok">▼</span></div><div class="durum lcdf">!! MANİPÜLASYON !!</div><div class="p4"><span>MESAİ 2:59</span><span>POLİS 8</span></div></div></div>
+  <div class="alt-yazi"><span class="kim" style="background:#1d6b2e">Telefon</span><span class="soz">Zırrr! Yatırımcı hatta — [E] aç ve yalan söyle.</span></div>
+</div></div>
+<div class="aciklama" style="left:30px;top:614px"><b><i>1</i>Manipülasyon alarmı</b><p>Kenarlardan kırmızı-mavi çakar ışığı süpürür (0,5 sn'de bir yer değiştirir). Kırmızı siren şeridi + beyaz geri sayım kutusu. Pager zemini kırmızıya döner. Ses: siren.wav.</p></div>
+
+<div class="hucre" style="left:960px;top:80px"><div class="kare crt">
+  <div class="arka gri" style="background-image:url(../kaynak/02b_devre_kesici.png)"></div>
+  <div class="serit-bant"><div class="ic"><b>İşlemler durduruldu</b><span>devre kesici — hissen dondu, mesai akıyor</span></div><div class="say">6</div></div>
+  <div class="buz">DONDU</div>
+  <div class="pager mp amber"><div class="lcd"><div class="p1"><span class="kod">İFLS</span><span class="fiyat">$100.64</span><span class="ok">■</span></div><div class="durum lcdf">DURDURULDU — 6 SN</div><div class="p4"><span>MESAİ 2:56</span><span>HAK: 0</span></div></div></div>
+  <div class="alt-yazi"><span class="kim" style="background:#1d47c9">Borsa</span><span class="soz">Bir dahakine affı yok!</span></div>
+</div></div>
+<div class="aciklama" style="left:960px;top:614px"><b><i>2</i>Devre kesici</b><p>Sarı-siyah tehlike bandı ekranın üstüne çapraz iner. Görüntü %75 grileşir (fiyat donmuş hissi). Pager amber. Sayaç her saniye tık sesiyle küçülür.</p></div>
+
+<div class="hucre" style="left:30px;top:730px"><div class="kare crt">
+  <div class="arka" style="background-image:url(../kaynak/temiz/04_kesinti.png)"></div>
+  <div class="titre" style="top:520px"></div><div class="titre" style="top:700px;opacity:.5"></div>
+  <div class="kesik"><b>Elektrik yok</b><span>planlı kesinti — 10 sn — müfettiş fenerle içeride</span></div>
+  <div class="ms"><div class="bas">Müfettiş şüphesi</div><div class="dosyalar"><div class="dsy bos"></div><div class="dsy bos"></div><div class="dsy bos"></div></div><div class="telsiz"><i></i>FENERLE İÇERİDE</div></div>
+  <div class="pager mp sonuk"><div class="lcd"><div class="p1"><span class="kod">KSNT</span><span class="fiyat">$99.14</span><span class="ok">▼</span></div><div class="durum lcdf">ELEKTRİK YOK</div><div class="p4"><span>MESAİ 2:01</span><span>KESİNTİ 6</span></div></div></div>
+</div></div>
+<div class="aciklama" style="left:30px;top:1264px"><b><i>3</i>Elektrik kesintisi</b><p>Siyah-beyaz "ELEKTRİK YOK" levhası; floresan titremesi için yatay ışık çizgileri. Pager arka ışığı söner, yazı soluk kalır. Müfettiş göstergesi "fenerle içeride" der.</p></div>
+
+<div class="hucre" style="left:960px;top:730px"><div class="kare crt">
+  <div class="arka" style="background-image:url(../kaynak/temiz/12_garaj.png)"></div>
+  <div class="dosk"><div class="t">■ HAT KOPTU</div><div class="i"><span class="c">ATDT 0212 444 00 00</span><br>NO CARRIER — taşıyıcı yok<br>Botlar sustu, hisse kendi kayıyor.<br><span class="s">Yeniden aranıyor... ▓▓▓▓▓░░░░░ 5</span></div></div>
+  <div class="pager mp sonuk" style="filter:none"><div class="lcd" style="background:linear-gradient(180deg,#b7c79a,#93a575);color:#1a2410"><div class="p1"><span class="kod">PTKY</span><span class="fiyat">$99.82</span><span class="ok">▼</span></div><div class="durum lcdf">HAT YOK — BOTLAR SUSTU</div><div class="p4"><span>MESAİ 2:40</span><span>HAT ░░░</span></div></div></div>
+  <div class="alt-yazi"><span class="kim" style="background:#11935a">Terminal</span><span class="soz">Modem bağlı değil! Geri alım emri gitmiyor.</span></div>
+</div></div>
+<div class="aciklama" style="left:960px;top:1264px"><b><i>4</i>Modem kopması</b><p>Ortada DOS uyarı kutusu: çevirme komutu, NO CARRIER ve yeniden arama çubuğu. Yalnızca Patiköy bölümünde. Ses: modem cızırtısı (yeni ses önerisi).</p></div>
+</body></html>

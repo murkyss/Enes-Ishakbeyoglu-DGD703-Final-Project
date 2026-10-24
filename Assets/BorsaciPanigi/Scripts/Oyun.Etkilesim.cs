@@ -35,9 +35,9 @@ namespace BorsaciPanigi
             if (Physics.Raycast(new Ray(kamGoz, kamIleri), out var hit, 2.6f, ISIN_MASKESI, QueryTriggerInteraction.Collide))
             {
                 var e = hit.collider.GetComponentInParent<Esya>();
-                if (e != null && !e.sil && e != oyun.elde) return new Hedef { esya = e };
+                if (e != null && !e.sil && e != oyun.elde) return new Hedef { esya = e, kutu = hit.collider };
                 var s = hit.collider.GetComponent<SabitHedef>();
-                if (s != null) return new Hedef { sabit = s.sabit };
+                if (s != null) return new Hedef { sabit = s.sabit, kutu = hit.collider };
             }
             return null;
         }

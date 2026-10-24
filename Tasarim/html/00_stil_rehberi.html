@@ -1,0 +1,63 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+html, body { background: #e9ebe6; }
+.k { position: absolute; }
+h1 { position: absolute; left: 50px; top: 34px; font: 400 66px/1.2 'Alfa Slab One'; }
+.alt { position: absolute; left: 54px; top: 128px; font: 400 21px/1.4 'Tinos'; max-width: 1000px; }
+.bas { font: 900 24px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; border-bottom: 3px solid #111; padding-bottom: 6px; margin-bottom: 12px; }
+/* yazı tipleri */
+.yt { left: 50px; top: 220px; width: 900px; }
+.yt .s { display: grid; grid-template-columns: 330px 1fr; gap: 14px; padding: 8px 0; border-bottom: 1px dashed #999; align-items: center; }
+.yt .s small { font: 400 15px/1.3 'Bitcount Single'; color: #555; }
+.yt .s small b { display: block; font: 600 17px/1.2 'Bitcount Single'; color: #111; }
+/* renkler */
+.renk { left: 1000px; top: 220px; width: 870px; }
+.paletler { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
+.p { height: 96px; padding: 6px 8px; font: 400 14px/1.2 'Bitcount Single'; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.p b { font: 900 17px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; }
+.grup { font: 400 16px/1 'Bitcount Single'; color: #444; margin: 8px 0 6px; }
+/* yasaklar */
+.yasak { left: 1000px; top: 760px; width: 870px; background: #111; color: #e9e7df; padding: 18px 22px; }
+.yasak .bas { color: #a6ff2b; border-color: #a6ff2b; }
+.yasak li { font: 400 18px/1.45 'Bitcount Single'; margin-left: 20px; }
+.yasak li b { color: #ff3c9e; font-weight: 600; }
+</style></head><body>
+<h1>Telli Dosya — arayüz sistemi</h1>
+<div class="alt">1999 İstanbul ofisi: mavi telli dosya, karbonlu formlar (pembe/sarı/mavi nüsha), mor resmi mühür, DOS mavisi terminal, LED borsa bandı, termal faks. Her ekran bir ofis eşyası; düz dijital panel yok.</div>
+
+<div class="k yt"><div class="bas">Yazı tipleri (hepsi Google Fonts, OFL — Unity'ye TTF olarak girer)</div>
+  <div class="s"><small><b>Alfa Slab One</b>logo, ekran başlıkları</small><span style="font:400 54px/1.2 'Alfa Slab One'">Borsacı Paniği</span></div>
+  <div class="s"><small><b>Sofia Sans Extra Condensed 900</b>manşet, düğme, etiket, sekme</small><span style="font:900 54px/1 'Sofia Sans Extra Condensed';text-transform:uppercase">Mesaiye devam · İflas etti</span></div>
+  <div class="s"><small><b>Bitcount Single</b>HUD, istem, altyazı, DOS ekranı</small><span style="font:500 32px/1.2 'Bitcount Single'">E Klavyeyi yumrukla · Bölge 2/6</span></div>
+  <div class="s"><small><b>Jersey 15</b>pager LCD, sayaç, rakamlar</small><span style="font:400 54px/1 'Jersey 15'">$64.20 ▼ MESAİ 1:42</span></div>
+  <div class="s"><small><b>Handjet</b>LED bant, faks başlığı, fiş</small><span style="font:600 46px/1 'Handjet';color:#d4141c">İFLS ▼ 0,00 BATTI ★★★</span></div>
+  <div class="s"><small><b>Tinos</b>faks, gazete, resmi yazı gövdesi</small><span style="font:400 28px/1.3 'Tinos'">Gereğini bilgilerinize sunarım.</span></div>
+  <div class="s"><small><b>Black Ops One</b>yalnızca mühür ve polis</small><span style="font:400 44px/1.1 'Black Ops One';color:#4a2c9e">ONAY · BASKIN · ŞÜPHE</span></div>
+  <div class="s"><small><b>Mansalva</b>el yazısı: imza, not, polaroid</small><span style="font:400 44px/1.1 'Mansalva';color:#1b2f8f">fenerin ışığına girme!!</span></div>
+</div>
+
+<div class="k renk"><div class="bas">Renkler</div>
+  <div class="grup">Kâğıt ve form nüshaları</div>
+  <div class="paletler">
+    <div class="p" style="background:#f3f4f1"><b>A4</b>#F3F4F1</div><div class="p" style="background:#e9ece6"><b>Faks</b>#E9ECE6</div><div class="p" style="background:#e6e3da"><b>Gazete</b>#E6E3DA</div>
+    <div class="p" style="background:#f2bccb"><b>Nüsha 2</b>#F2BCCB</div><div class="p" style="background:#f1e26a"><b>Nüsha 3</b>#F1E26A</div><div class="p" style="background:#bcd6ee"><b>Nüsha 4</b>#BCD6EE</div></div>
+  <div class="grup">Mürekkep ve mühür</div>
+  <div class="paletler">
+    <div class="p" style="background:#121212;color:#fff"><b>Siyah</b>#121212</div><div class="p" style="background:#2b3b8f;color:#fff"><b>Karbon</b>#2B3B8F</div><div class="p" style="background:#4a2c9e;color:#fff"><b>Resmi mor</b>#4A2C9E</div>
+    <div class="p" style="background:#d0141f;color:#fff"><b>Acil kırmızı</b>#D0141F</div><div class="p" style="background:#ff3c9e"><b>Fosfor pembe</b>#FF3C9E</div><div class="p" style="background:#a6ff2b"><b>Fosfor yeşil</b>#A6FF2B</div></div>
+  <div class="grup">Cihaz ekranları</div>
+  <div class="paletler">
+    <div class="p" style="background:#1d47c9;color:#fff"><b>Telli dosya</b>#1D47C9</div><div class="p" style="background:#0a1aa6;color:#fff"><b>DOS</b>#0A1AA6</div><div class="p" style="background:#55ffff"><b>CGA cyan</b>#55FFFF</div>
+    <div class="p" style="background:#ffff55"><b>CGA sarı</b>#FFFF55</div><div class="p" style="background:#a6b88a"><b>LCD</b>#A6B88A</div><div class="p" style="background:#050505;color:#ff3b1f"><b>LED</b>#FF3B1F</div></div>
+  <div class="grup">Oyun bölgeleri (oyundaki değerler, değişmez)</div>
+  <div class="paletler" style="grid-template-columns:repeat(3,1fr)">
+    <div class="p" style="background:#47ff7a;height:60px"><b>Çok yavaş</b>#47FF7A</div><div class="p" style="background:#ffd23a;height:60px"><b>Kontrollü çöküş</b>#FFD23A</div><div class="p" style="background:#ff4433;height:60px;color:#fff"><b>Manipülasyon</b>#FF4433</div></div>
+</div>
+
+<div class="k yasak"><div class="bas">Kaçınılanlar (yapay zekâ / şablon görüntüsü vermesin diye)</div><ul>
+  <li><b>Krem/parşömen zemin + ince serif başlık + turuncu vurgu</b> kullanılmaz; kâğıtlar soğuk beyaz ya da renkli nüsha.</li>
+  <li><b>Inter, Space Grotesk, IBM Plex, JetBrains Mono, Roboto</b> yok.</li>
+  <li><b>Yuvarlak köşeli kart + yumuşak gölge + degrade</b> yok; her kutu gerçek bir nesne (form, fiş, dosya).</li>
+  <li><b>Mor-mavi degrade, cam efekti, emoji ikon</b> yok; ikonlar piksel ya da mühür.</li>
+</ul></div>
+</body></html>

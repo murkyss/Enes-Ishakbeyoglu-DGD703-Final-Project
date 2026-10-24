@@ -495,7 +495,7 @@ namespace BorsaciPanigi.EditorAraclari
             // ================= Ekran dokuları, arayüz, sesler =================
             var tuvalKok = new GameObject("EkranTuvalleri").transform;
             oyun.ekranBaglanti = Ekranlar.Insa(tuvalKok, Varlik.Png, Varlik.RT);
-            oyun.hudBaglanti = Hud.Insa(Varlik.Png);
+            // Arayüz sahneye kurulmaz: oyun başlarken Resources/Arayuz.prefab yüklenir (Borsacı Paniği → Arayüzü Kur)
             oyun.sesKlipleri = SesSentez.HepsiniUret().Select(kv => Varlik.Wav(kv.Key, kv.Value, SesSentez.SR)).ToArray();
 
             oyun.oyuncu = cc;

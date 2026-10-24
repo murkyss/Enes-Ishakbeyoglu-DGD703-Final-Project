@@ -195,6 +195,8 @@ namespace BorsaciPanigi
         static readonly Dictionary<string, AudioClip> klipler = new Dictionary<string, AudioClip>();
         public static bool acik = true;
         public static float anaSes = 0.7f;
+        /// <summary>Döngü seslerinin (uğultu, siren, zil) çarpanı: Ayarlar → Müzik ve uğultu.</summary>
+        public static float dongu = 1;
 
         public static void Kur(Transform ebeveyn, AudioClip[] hazir)
         {
@@ -244,9 +246,9 @@ namespace BorsaciPanigi
         public static void Guncelle(float dt)
         {
             if (tek == null) return;
-            ugultuK.volume += (ugHedef - ugultuK.volume) * (1 - Mathf.Exp(-dt / 0.05f));
-            sirenK.volume += (sirHedef - sirenK.volume) * (1 - Mathf.Exp(-dt / 0.08f));
-            zilK.volume += (zilHedef - zilK.volume) * (1 - Mathf.Exp(-dt / 0.01f));
+            ugultuK.volume += (ugHedef * dongu - ugultuK.volume) * (1 - Mathf.Exp(-dt / 0.05f));
+            sirenK.volume += (sirHedef * dongu - sirenK.volume) * (1 - Mathf.Exp(-dt / 0.08f));
+            zilK.volume += (zilHedef * dongu - zilK.volume) * (1 - Mathf.Exp(-dt / 0.01f));
         }
 
         static void Cal(string ad, float hacim = 1)

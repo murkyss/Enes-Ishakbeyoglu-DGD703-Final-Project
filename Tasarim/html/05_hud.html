@@ -1,0 +1,120 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+.arka { background-image: url(../kaynak/temiz/28c_takip.png); }
+.hud { position: absolute; inset: 0; z-index: 30; }
+
+/* ---------- pager (sol alt) ---------- */
+.pager.hud-p { left: 26px; bottom: 26px; width: 440px; padding: 14px 16px 10px; }
+.pager.hud-p .lcd { height: 240px; padding: 8px 14px; }
+.p1 { display: flex; justify-content: space-between; align-items: baseline; }
+.p1 .kod { font-size: 30px; }
+.p1 .fiyat { font-size: 74px; line-height: .8; letter-spacing: -.01em; }
+.p1 .ok { font-size: 40px; }
+.grafik { position: absolute; left: 14px; right: 14px; top: 80px; height: 44px; }
+.bolge { position: absolute; left: 14px; right: 14px; top: 140px; }
+.bolge .serit { display: grid; grid-template-columns: 34fr 32fr 34fr; height: 14px; border: 2px solid #1a2410; }
+.bolge .serit i:nth-child(1) { background: repeating-linear-gradient(90deg, #1a2410 0 2px, transparent 2px 6px); opacity: .35; }
+.bolge .serit i:nth-child(2) { background: #1a2410; opacity: .8; }
+.bolge .serit i:nth-child(3) { background: repeating-linear-gradient(45deg, #1a2410 0 3px, transparent 3px 7px); opacity: .55; }
+.bolge .ibre { position: absolute; top: -8px; left: 47%; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid #1a2410; }
+.bolge .ad { display: flex; justify-content: space-between; font-size: 24px; margin-top: 2px; }
+.p4 { position: absolute; left: 14px; right: 14px; bottom: 6px; border-top: 2px solid rgba(26,36,16,.4); padding-top: 4px; display: flex; justify-content: space-between; font-size: 26px; }
+.pager .marka2 { display:flex; justify-content: space-between; font: italic 800 15px/1 'Sofia Sans Extra Condensed'; color: #8d949c; margin-top: 8px; }
+
+/* ---------- bildirim şeritleri (pager'dan basılır) ---------- */
+.seritler { position: absolute; left: 60px; bottom: 312px; width: 360px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.fis { background: #f0efe9; color: #1a1a1a; font: 600 27px/1 'Handjet'; padding: 8px 14px 6px; box-shadow: 0 4px 8px rgba(0,0,0,.5);
+  -webkit-mask: radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 0 0/10px 100% repeat-x; display: flex; gap: 12px; }
+.fis b { font-weight: 800; } .fis .iyi { color: #0f6e2c; } .fis .kotu { color: #c4141c; }
+.fis.eski { opacity: .55; transform: translateX(-6px); }
+
+/* ---------- şüphe (sağ üst) ---------- */
+.suphe { position: absolute; right: 28px; top: 24px; width: 380px; text-align: right; }
+.suphe .bas { font: 900 26px/1 'Sofia Sans Extra Condensed'; color: #f2f2ee; text-transform: uppercase; text-shadow: 0 2px 3px #000; margin-bottom: 8px; }
+.dosyalar { display: flex; justify-content: flex-end; gap: 10px; }
+.dsy { position: relative; width: 92px; height: 70px; background: #d8b878; border-radius: 3px 8px 3px 3px; box-shadow: 0 6px 10px rgba(0,0,0,.6); }
+.dsy::before { content: ''; position: absolute; left: 6px; top: -9px; width: 40px; height: 12px; background: #d8b878; border-radius: 4px 4px 0 0; }
+.dsy.bos { background: rgba(216,184,120,.25); border: 2px dashed rgba(240,230,200,.55); box-shadow: none; } .dsy.bos::before { display: none; }
+.dsy .m { position: absolute; left: 6px; top: 20px; font: 400 21px/1 'Black Ops One'; color: #d0141f; border: 3px solid #d0141f; padding: 3px 5px 1px; transform: rotate(-12deg); filter: url(#murekkep); }
+.tedbir { display: inline-block; margin-top: 12px; background: var(--form-sari); color: #111; padding: 8px 12px 6px; transform: rotate(1.5deg); box-shadow: 0 6px 10px rgba(0,0,0,.5); text-align: left; }
+.tedbir b { display: block; font: 900 24px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; }
+.tedbir span { font: 400 18px/1.2 'Bitcount Single'; }
+.telsiz { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; background: #0b0b0b; border: 2px solid #333; padding: 8px 14px 6px; font: 400 30px/1 'Jersey 15'; color: var(--cga-sari); box-shadow: 0 6px 10px rgba(0,0,0,.5); }
+.telsiz i { width: 14px; height: 14px; border-radius: 50%; background: #ffcf1a; box-shadow: 0 0 10px 3px #ffcf1a; }
+
+/* ---------- görev notu (sol üst) ---------- */
+.gorev { position: absolute; left: 28px; top: 24px; width: 300px; background: var(--form-sari); padding: 12px 14px 10px; transform: rotate(-2deg); box-shadow: 0 8px 14px rgba(0,0,0,.55); }
+.gorev .s { display: flex; justify-content: space-between; font: 400 21px/1.45 'Bitcount Single'; color: #1a1a1a; }
+.gorev .s b { font-weight: 600; }
+.gorev .s.ok { text-decoration: line-through; opacity: .55; }
+
+/* ---------- nişangâh + etkileşim ---------- */
+.nisan { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.hedef-kutu { position: absolute; left: 290px; top: 580px; width: 250px; height: 120px; }
+.hedef-kutu i { position: absolute; width: 22px; height: 22px; border-color: #fff; border-style: solid; filter: drop-shadow(0 0 2px #000); }
+.hedef-kutu i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; } .hedef-kutu i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; }
+.hedef-kutu i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; } .hedef-kutu i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; }
+.istem { position: absolute; left: 560px; top: 588px; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+.istem .eylem { font: 600 30px/1 'Bitcount Single'; display: flex; gap: 12px; align-items: center; }
+.istem .eylem .tus { font-size: 24px; text-shadow: none; }
+.istem .nesne { font: 900 24px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; color: var(--cga-sari); margin-top: 8px; }
+
+/* ---------- altyazı (alt orta) ---------- */
+.altyazi { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); max-width: 1000px; display: flex; align-items: stretch; box-shadow: 0 8px 16px rgba(0,0,0,.6); }
+.altyazi .kim { background: var(--polis-k); color: #fff; font: 900 28px/1 'Sofia Sans Extra Condensed'; padding: 12px 14px 8px; text-transform: uppercase; display: flex; align-items: center; }
+.altyazi .soz { background: rgba(8,8,8,.86); color: #fff; font: 400 29px/1.3 'Bitcount Single'; padding: 10px 18px; }
+
+/* ---------- elindeki eşya (sağ alt): delil etiketi ---------- */
+.elde { position: absolute; right: 34px; bottom: 34px; width: 420px; background: #d8b878; padding: 16px 20px 14px 56px; transform: rotate(-3deg); box-shadow: 0 10px 18px rgba(0,0,0,.6);
+  clip-path: polygon(30px 0, 100% 0, 100% 100%, 30px 100%, 0 50%); }
+.elde .delik { position: absolute; left: 28px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #2a2015; box-shadow: 0 0 0 4px #b8914c; }
+.elde small { font: 900 18px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; color: #5a4520; }
+.elde b { display: block; font: 900 36px/1.05 'Sofia Sans Extra Condensed'; text-transform: uppercase; color: #1a1408; margin: 2px 0 8px; }
+.elde .t { font: 400 18px/1.6 'Bitcount Single'; white-space: nowrap; color: #2a2010; }
+.elde .t .tus { font-size: 16px; }
+.elde .muhur { right: 18px; top: 10px; font-size: 24px; transform: rotate(10deg); border-width: 4px; }
+
+/* sunum notları */
+.etk { position: absolute; z-index: 60; font: 600 17px/1.25 'Bitcount Single'; color: #000; background: #a6ff2b; padding: 5px 9px; }
+[data-ihrac] .hud-p .lcd { background: linear-gradient(180deg, #ffffff, #d4d4d4) !important; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="sahne crt">
+  <div class="arka"></div>
+  <div class="karart" style="z-index:20"></div>
+  <div class="hud">
+
+    <div class="gorev" data-p="hud.gorev"><div class="s" data-y="hud.g1"><span data-y="hud.g1.ad;w=200">★ $0'a indir</span><span data-y="hud.g1.d;sag;w=80">—</span></div><div class="s" data-y="hud.g2"><span data-y="hud.g2.ad;w=200">★★ Sarıda %65</span><b data-y="hud.g2.d;sag;w=80">%58</b></div><div class="s" data-y="hud.g3"><span data-y="hud.g3.ad;w=200">★★★ Sunucu ıslat</span><b data-y="hud.g3.d;sag;w=80">1/3</b></div></div>
+
+    <div class="suphe">
+      <div class="bas" data-y="hud.supheBas;sag;w=380">Müfettiş şüphesi</div>
+      <div class="dosyalar"><div class="dsy" data-p="hud.dsyDolu"><span class="m">ŞÜPHE</span></div><div class="dsy bos" data-p="hud.dsyBos"></div><div class="dsy bos" data-y="hud.dsy3"></div></div>
+      <div class="tedbir" data-p="hud.tedbir"><b data-y="hud.tedbir.b;w=260">SPK tedbiri: Brüt takas</b><span data-y="hud.tedbir.s;w=260">geri alım 2 kat yavaş</span></div><br>
+      <div class="telsiz" data-y="hud.telsiz"><i data-y="hud.telsiz.led"></i><span data-y="hud.telsiz.yazi;sag">SENİ TAKİP EDİYOR</span></div>
+    </div>
+
+    <div class="hedef-kutu" data-y="hud.hedef"><i></i><i></i><i></i><i></i></div>
+    <div class="istem" data-y="hud.istem"><div class="eylem"><span class="tus" data-y="hud.istem.tus;orta">E</span> <span data-y="hud.istem.eylem;w=700">Klavyeyi yumrukla</span></div><div class="nesne" data-y="hud.istem.nesne;w=700">Sahte haber &nbsp;<span style="font:400 26px/1 'Jersey 15';letter-spacing:3px;color:#fff">■■□□□□</span>&nbsp; 2/6</div></div>
+    <div class="nisan" data-y="hud.nisan"><svg width="10" height="10"><rect x="3" y="3" width="4" height="4" fill="#fff" stroke="#000"/></svg></div>
+
+    <div class="altyazi" data-y="hud.altyazi"><span class="kim" data-y="hud.altyazi.kim">Müfettiş</span><span class="soz" data-y="hud.altyazi.soz">Rutin denetim. Herkes yerinde kalsın.</span></div>
+
+    <div class="seritler">
+      <div class="fis eski" data-y="hud.fis1"><span>■ GERİ ALIM</span><b class="iyi">fren</b></div>
+      <div class="fis" data-y="hud.fis2"><span data-y="hud.fis2.yazi">▼ SAHTE HABER YAYILDI</span><b class="iyi">−1,00/sn</b></div>
+    </div>
+    <div class="pager hud-p" data-p="hud.pager">
+      <div class="lcd" data-p="hud.lcd">
+        <div class="p1"><span class="kod" data-y="hud.kod">KSNT</span><span class="fiyat" data-y="hud.fiyat;orta;w=280">$64.20</span><span class="ok" data-y="hud.ok;orta">▼</span></div>
+        <svg class="grafik" data-y="hud.grafik" viewBox="0 0 400 46" preserveAspectRatio="none" shape-rendering="crispEdges"><polyline points="0,6 30,6 30,8 60,8 60,10 90,10 90,9 120,9 120,14 150,14 150,18 180,18 180,17 210,17 210,24 240,24 240,27 270,27 270,26 300,26 300,32 330,32 330,36 360,36 360,40 400,40" fill="none" stroke="#1a2410" stroke-width="3"/><line x1="0" y1="45" x2="400" y2="45" stroke="#1a2410" stroke-width="1" stroke-dasharray="2 4"/></svg>
+        <div class="bolge"><div class="serit" data-p="hud.bolgeSerit"><i></i><i></i><i></i></div><div class="ibre" data-p="hud.ibre"></div><div class="ad"><span data-y="hud.bolgeAd;w=260">KONTROLLÜ ÇÖKÜŞ</span><span data-y="hud.hiz;sag;w=140">−0,62/sn</span></div></div>
+        <div class="p4"><span data-y="hud.mesai;w=200">MESAİ 1:42</span><span data-y="hud.durum;sag;w=200">ELK ■ HAT ■</span></div>
+      </div>
+      <div class="marka2"><span>BORSA-PAGER 9000</span><span>●  ●  ●</span></div>
+    </div>
+
+    <div class="elde" data-p="hud.elde"><span class="delik"></span><small>Elinde</small><b data-y="hud.elde.ad;w=330">Gizli ihale dosyası</b>
+      <div class="t" data-y="hud.elde.t"><span class="tus" data-y="hud.elde.tus">Sol tık</span> fırlat &nbsp; <span class="tus">Q</span> bırak</div><div class="muhur kirmizi" data-p="hud.kacak">KAÇAK</div></div>
+  </div>
+</div>
+</body></html>
