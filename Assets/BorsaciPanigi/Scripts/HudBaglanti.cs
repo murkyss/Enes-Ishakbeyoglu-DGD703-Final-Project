@@ -34,5 +34,17 @@ namespace BorsaciPanigi
         public Text menuAlt, sonBaslik, sonAlt, sonMetin;
         public RectTransform sonTablo;
         public Button baslaDugme, devamDugme, tekrarDugme;
+
+        [Header("Holding şeması ve faks")]
+        [Tooltip("Şirket satırları oyun başlarken buraya dizilir")] public RectTransform menuSema;
+        public GameObject faks;
+        public RectTransform faksKagit;
+        public Text faksUst, faksKonu, faksMetin, faksKurallar, faksImza;
+        public Button faksBaslaDugme, faksGeriDugme;
+
+        [Header("Oyun sonu gazetesi")]
+        public GameObject sonGazete;
+        public Text sonGazeteAd, sonManset, sonYildiz;
+        public Button sonrakiDugme, semaDugme;
     }
 }

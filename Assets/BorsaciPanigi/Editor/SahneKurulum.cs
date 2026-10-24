@@ -38,9 +38,21 @@ namespace BorsaciPanigi.EditorAraclari
             Kur();
         }
 
+        /// <summary>Kampanya.cs'teki bölümleri Resources/Bolumler altına yazar; var olan varlığa dokunmaz.</summary>
+        [MenuItem("Borsacı Paniği/Bölüm Varlıklarını Üret")]
+        public static void BolumleriKaydet()
+        {
+            string klasor = $"{Varlik.KOK}/Resources/Bolumler";
+            Varlik.Klasor(klasor);
+            foreach (var b in Kampanya.Varsayilanlar())
+                Varlik.VarsaYoksaKaydet($"{klasor}/{b.no:00}_{b.name}.asset", () => b);
+            AssetDatabase.SaveAssets();
+        }
+
         public static void Kur()
         {
             SahneInsaci.Kur(SahneYolu);
+            BolumleriKaydet();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SahneYolu, true) };
 
             PlayerSettings.productName = "Borsacı Paniği";

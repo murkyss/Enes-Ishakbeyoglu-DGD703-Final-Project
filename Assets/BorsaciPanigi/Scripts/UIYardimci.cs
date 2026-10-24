@@ -8,13 +8,13 @@ namespace BorsaciPanigi
     public static class UI
     {
         static Font osFontu;
-        /// <summary>Oyundaki font: sistemin Menlo'su (sahneye kaydedilemez, oyun başlarken atanır).</summary>
+        /// <summary>Oyundaki font: sistemin Menlo'su (sahneye kaydedilemez, oyun başlarken atanır). ★ ✔ gibi işaretler Windows'ta Segoe UI Symbol'den gelir.</summary>
         public static Font OsFontu
         {
             get
             {
                 if (osFontu == null)
-                    osFontu = Font.CreateDynamicFontFromOSFont(new[] { "Menlo", "Monaco", "Courier New", "Apple Symbols", "Arial Unicode MS" }, 16);
+                    osFontu = Font.CreateDynamicFontFromOSFont(new[] { "Menlo", "Monaco", "Courier New", "Apple Symbols", "Arial Unicode MS", "Segoe UI Symbol" }, 16);
                 return osFontu;
             }
         }

@@ -82,6 +82,7 @@ namespace BorsaciPanigi
                         {
                             var p = oyun.pc[k];
                             if (!oyun.elektrik) return "Bilgisayar kapalı (elektrik yok)";
+                            if (oyun.Tedbirli(2)) return "SPK tedbiri: sahte haber kanalları kapalı";
                             if (p.bekle > 0) return $"Haber yayında · {Mathf.CeilToInt(p.bekle)} sn";
                             return $"{Hud.Tus("[E / Tık]")} Klavyeyi yumrukla: sahte haber ({p.yumruk}/{A.yumrukGereken})";
                         },

@@ -50,7 +50,13 @@ namespace BorsaciPanigi
             };
 
             yield return Bekle(1.5f);
+            Not($"bolumler={bolumler.Length} ({string.Join(", ", System.Linq.Enumerable.Select(bolumler, b => b.kod))}) secili={Bolum.kod}");
             yield return Foto("01_menu");
+
+            // Faks: bölüm başı brifingi ve kural kartı
+            FaksGoster(0);
+            yield return Bekle(1.2f);
+            yield return Foto("01b_faks");
 
             // Başlangıç: borsa ekranına bakış
             OyunuBaslat(); TestKonum(0.5f, 2.6f, 0, 0.05f);
@@ -58,8 +64,17 @@ namespace BorsaciPanigi
             Not($"baslangic fiyat={Ekranlar.F2(oyun.fiyat)} hiz={Ekranlar.F2(oyun.Hiz(A))} bolge={oyun.Bolge(A, oyun.Hiz(A))}");
             yield return Foto("02_baslangic");
 
-            // Alarm
-            oyun.m = 3.2f; TestKonum(-1.2f, 3.5f, 0.2f, -0.1f);
+            // Devre kesici: ilk kırmızıda fiyat donar, alarm çalmaz
+            oyun.m = 3.2f;
+            yield return Bekle(1f);
+            float donmus = oyun.fiyat;
+            yield return Bekle(1f);
+            Not($"devre kesici: durdurma={Ekranlar.F2(oyun.durdurma)} hak={oyun.devreHak} alarm={oyun.alarm} fiyat sabit={Mathf.Approximately(donmus, oyun.fiyat)}");
+            yield return Foto("02b_devre_kesici");
+
+            // Alarm (devre kesici hakkı bitmiş)
+            OyunuBaslat(); oyun.devreHak = 0; TestKonum(-1.2f, 3.5f, 0.2f, -0.1f);
+            oyun.m = 3.2f;
             yield return Bekle(1f);
             Not($"alarm={oyun.alarm} telefon={oyun.telefonCaliyor} sayac={Ekranlar.F2(oyun.alarmSayac)}");
             yield return Foto("03_alarm");
@@ -84,8 +99,11 @@ namespace BorsaciPanigi
             oyun.mufettis.faz = "bakiyor"; oyun.mufettis.t = 0; oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
             Al(Bul("kutu"));
             yield return Bekle(0.6f);
-            Not($"mufettis supheler={oyun.supheler}");
+            Not($"mufettis supheler={oyun.supheler} tedbir={oyun.Tedbir}");
             yield return Foto("05_mufettis");
+            yield return Bekle(3f);
+            Not($"tedbir sonrasi: brut takas={oyun.Tedbirli(0)} tek fiyat={oyun.Tedbirli(1)}");
+            yield return Foto("05b_tedbir");
 
             // Öğütücü: 3 dosya hızlıca → sıkışma, sonra anahtarla tamir
             OyunuBaslat(); TestKonum(5.0f, -3.0f, -Mathf.Atan2(1.3f, 1.4f), -0.45f);
@@ -148,8 +166,8 @@ namespace BorsaciPanigi
             Not($"kazanma durum={oyun.durum}");
             yield return Foto("10_kazandi");
 
-            // Polis baskını
-            OyunuBaslat(); oyun.m = 4;
+            // Polis baskını (devre kesici hakkı bitmiş)
+            OyunuBaslat(); oyun.devreHak = 0; oyun.m = 4;
             yield return Bekle(0.5f);
             oyun.alarmSayac = 0.05f;
             yield return Bekle(1f);

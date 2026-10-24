@@ -170,6 +170,16 @@ namespace BorsaciPanigi
             Kaydet(d, "kazandi", 1.35f, b => { float[] f = { 392, 523, 659, 784, 1046 }; for (int i = 0; i < 5; i++) Ton(b, f[i], 0.5f, "triangle", 0.12f, -1, i * 0.12f); Ton(b, 1568, 0.6f, "sine", 0.1f, -1, 0.7f); });
             Kaydet(d, "kaybetti", 1.3f, b => { float[] f = { 392, 330, 262, 196 }; for (int i = 0; i < 4; i++) Ton(b, f[i], 0.5f, "square", 0.08f, -1, i * 0.25f); });
             foreach (var f in new[] { 330, 440, 660, 990, 1400 }) Kaydet(d, "bip" + f, 0.12f, b => Ton(b, f, 0.09f, "square", 0.08f));
+            // Faks: arama tonu, cevap tonu, el sıkışma cızırtısı, yazıcı adımları
+            Kaydet(d, "faks", 1.8f, b =>
+            {
+                Ton(b, 1100, 0.25f, "sine", 0.12f);
+                Ton(b, 2100, 0.35f, "sine", 0.1f, -1, 0.3f);
+                Gurultu(b, 0.45f, "bandpass", 1800, 0.18f, 1200, 3, 0.7f);
+                for (int i = 0; i < 6; i++) Gurultu(b, 0.06f, "bandpass", 700, 0.2f, -1, 2, 1.2f + i * 0.09f);
+            });
+            // Öğütücüden dökülen kâğıt şeritlerinin hışırtısı
+            Kaydet(d, "serit", 0.7f, b => { for (int i = 0; i < 10; i++) Gurultu(b, 0.035f, "highpass", 3500, 0.1f, -1, 1, i * 0.055f + (float)rnd.NextDouble() * 0.02f); });
             return d;
         }
     }
@@ -214,6 +224,7 @@ namespace BorsaciPanigi
         {
             "ugultu", "siren", "zil", "yumruk", "ogut", "sikisma", "dan", "vin", "tok", "klink", "hisirti", "tekme", "sicrama",
             "sartelAc", "sartelKapa", "adimlar", "duduk", "jingle", "ahize", "kazandi", "kaybetti", "bip330", "bip440", "bip660", "bip990", "bip1400",
+            "faks", "serit",
         };
 
         static IEnumerable<string> EksikAdlar()
@@ -266,6 +277,8 @@ namespace BorsaciPanigi
         public static void Ahize() => Cal("ahize");
         public static void Kazandi() => Cal("kazandi");
         public static void Kaybetti() => Cal("kaybetti");
+        public static void Faks() => Cal("faks");
+        public static void Serit() => Cal("serit", 0.8f);
 
         public static bool AcKapa()
         {

@@ -10,22 +10,8 @@ namespace BorsaciPanigi
         // Işın: oyuncu (2), arayüz (5) ve eldeki eşya (8) hariç her şey
         static readonly int ISIN_MASKESI = ~((1 << 2) | (1 << 5) | (1 << TUT_KATMANI));
 
-        static readonly string[] PC_MANSET = { "CEO KAÇTI!!!", "KASADA PARA YOK", "İFLAS KAPIDA", "BİLANÇO SAHTE" };
-        static readonly string[] HABER_SATIRLARI =
-        {
-            "#CEOKaçtı gündemin bir numarasında!",
-            "Forumlar çalkalanıyor: 'İflas Holding'in kasası boş!'",
-            "'CEO havalimanında görüldü' haberi yayıldı.",
-            "Teletekst sayfa 404: 'İflas Holding batıyor mu?'",
-        };
-        static readonly string[] TELEFON_YALANLARI =
-        {
-            "Alo?! Hisseler mi eriyor? Yok canım, piyasa düzeltme yapıyor!",
-            "Her şey kontrol altında, büyüyoruz!",
-            "Kriz mi? Hayır hayır, bu bir strateji. Çok gizli bir strateji.",
-            "CEO mu? Toplantıda. Uzun bir toplantı. Bahamalar'da.",
-        };
-        static T Sec<T>(T[] dizi) => dizi[Random.Range(0, dizi.Length)];
+        // Manşetler, haber satırları ve telefon yalanları şirkete özel: BolumVerisi
+        static T Sec<T>(T[] dizi) => dizi == null || dizi.Length == 0 ? default : dizi[Random.Range(0, dizi.Length)];
 
         // ---------- Eşya ----------
         void EsyaSil(Esya e)
@@ -155,6 +141,7 @@ namespace BorsaciPanigi
         {
             var p = oyun.pc[i];
             if (!oyun.elektrik) { Hud.Altyazi("Elektrik yok. Önce şartel.", "", 1.5f); return; }
+            if (oyun.Tedbirli(2)) { Hud.Altyazi("SPK tedbiri: sahte haber kanalları kapalı.", "SPK", 1.5f); return; }
             if (p.bekle > 0) return;
             p.yumruk++; p.zipla = 1;
             oyun.sallanti = Mathf.Max(oyun.sallanti, 0.1f);
@@ -162,11 +149,11 @@ namespace BorsaciPanigi
             if (oyun.mufettis.faz == "bakiyor" && !oyun.mufettis.yakaladi) MufettisYakaladi("Klavyeye niye vuruyorsun sen?!");
             if (p.yumruk >= A.yumrukGereken)
             {
-                p.yumruk = 0; p.bekle = A.haberBekleme; p.manset = Sec(PC_MANSET);
+                p.yumruk = 0; p.bekle = A.haberBekleme; p.manset = Sec(Bolum.pcMansetleri);
                 oyun.ist.haber++;
                 Sabotaj(A.etkiHaber, "SAHTE HABER YAYILDI");
                 Ses.Bip(660); Zamanla(() => Ses.Bip(990), 0.12f);
-                Hud.Altyazi(Sec(HABER_SATIRLARI), "", 3);
+                Hud.Altyazi(Sec(Bolum.haberSatirlari), "", 3);
             }
         }
 
@@ -177,7 +164,7 @@ namespace BorsaciPanigi
             if (oyun.m > 0) oyun.m *= A.telefonCarpan;
             oyun.ist.telefon++;
             Ses.Ahize();
-            string soz = Sec(TELEFON_YALANLARI);
+            string soz = Sec(Bolum.telefonYalanlari);
             Hud.Altyazi(soz, "SEN", 3.5f);
             Konusma.Konus(soz, 1.3f);
             Hud.Bildir("✔ YATIRIMCI SAKİNLEŞTİ");
@@ -188,7 +175,7 @@ namespace BorsaciPanigi
             if (!oyun.elektrik) { Hud.Altyazi("Terminal kapalı. Önce elektrik.", "", 1.5f); return; }
             if (oyun.terminalBekle > 0) return;
             oyun.m = Mathf.Max(-0.6f, oyun.m - A.geriAlim);
-            oyun.terminalBekle = A.geriAlimBekleme;
+            oyun.terminalBekle = A.geriAlimBekleme * (oyun.Tedbirli(0) ? A.brutTakasCarpan : 1); // brüt takas tedbiri
             Ses.Bip(440); Zamanla(() => Ses.Bip(330), 0.14f);
             Hud.Altyazi("Botlar hisse geri alıyor... ateş biraz düştü.", "TERMİNAL", 2.5f);
             Hud.Bildir("■ GERİ ALIM");
@@ -204,11 +191,23 @@ namespace BorsaciPanigi
             }
             EsyaSil(e);
             oyun.ist.dosya++;
-            Ses.Ogut();
-            for (int i = 0; i < 24; i++)
+            Ses.Ogut(); Zamanla(Ses.Serit, 0.35f);
+            oyun.sallanti = Mathf.Max(oyun.sallanti, 0.08f);
+            var belge = Bolum.belgeRengi;
+            // Konfeti: kısa ömürlü kâğıt kırıntıları yukarı fışkırır
+            for (int i = 0; i < 14; i++)
                 Parcacik(OgutucuNokta(Random.Range(-0.2f, 0.2f), 0.95f, 0),
                     new Vector3(Random.Range(-0.8f, 0.8f), Random.Range(0.5f, 2.2f), Random.Range(-0.8f, 0.8f)),
-                    new Color(0.93f, 0.92f, 0.86f), Random.Range(0.8f, 1.6f), Random.Range(0.02f, 0.04f), 6);
+                    belge, Random.Range(0.8f, 1.6f), Random.Range(0.02f, 0.04f), 6);
+            // Şeritler: yavaşça süzülüp öğütücünün çevresine yığılır, bir süre yerde kalır
+            for (int i = 0; i < 16; i++)
+            {
+                float ton = Random.Range(0.85f, 1f);
+                Parcacik(OgutucuNokta(Random.Range(-0.18f, 0.18f), 1.0f, Random.Range(-0.1f, 0.1f)),
+                    new Vector3(Random.Range(-0.9f, 0.9f), Random.Range(0.2f, 1.2f), Random.Range(-0.9f, 0.9f)),
+                    new Color(belge.r * ton, belge.g * ton, belge.b * ton), Random.Range(14f, 24f), 0.05f, 2.2f, 0,
+                    new Vector3(0.4f, 0.06f, Random.Range(1.6f, 2.6f)));
+            }
             Sabotaj(A.etkiDosya, "DOSYA İMHA EDİLDİ");
             oyun.atimlar.Add(oyun.gecen);
             if (oyun.atimlar.Count >= A.sikismaAdet)

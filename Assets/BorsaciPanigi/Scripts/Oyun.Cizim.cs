@@ -16,7 +16,7 @@ namespace BorsaciPanigi
 
         static readonly int ID_Color = Shader.PropertyToID("_Color"), ID_Emi = Shader.PropertyToID("_Emi");
 
-        class ParcacikV { public Vector3 p, v; public Color c; public float omur, boy, g, emi; }
+        class ParcacikV { public Vector3 p, v, olcek; public Color c; public float omur, boy, g, emi; }
         readonly List<ParcacikV> parcaciklar = new List<ParcacikV>();
 
         /// <summary>İç çözünürlük: yükseklik sabit, genişlik ekran oranına göre (PSX hissi).</summary>
@@ -77,10 +77,11 @@ namespace BorsaciPanigi
         }
 
         // ---------- Parçacıklar (HTML koordinatıyla verilir) ----------
-        void Parcacik(Vector3 hp, Vector3 hv, Color c, float omur, float boy, float yercekimi = 9.8f, float emi = 0)
+        /// <summary>olcek: küpün boyuna göre en/boy/derinlik (null = küp; ör. kâğıt şeridi için ince ve uzun).</summary>
+        void Parcacik(Vector3 hp, Vector3 hv, Color c, float omur, float boy, float yercekimi = 9.8f, float emi = 0, Vector3? olcek = null)
         {
             if (parcaciklar.Count > 400) return;
-            parcaciklar.Add(new ParcacikV { p = Yerlesim.V(hp), v = Yerlesim.V(hv), c = c, omur = omur, boy = boy, g = yercekimi, emi = emi });
+            parcaciklar.Add(new ParcacikV { p = Yerlesim.V(hp), v = Yerlesim.V(hv), c = c, omur = omur, boy = boy, g = yercekimi, emi = emi, olcek = olcek ?? Vector3.one });
         }
 
         void ParcaciklariGuncelle(float dt)
@@ -92,7 +93,8 @@ namespace BorsaciPanigi
                 if (p.omur <= 0) { parcaciklar.RemoveAt(i); continue; }
                 p.v.y -= p.g * dt;
                 p.p += p.v * dt;
-                if (p.p.y < p.boy / 2) { p.p.y = p.boy / 2; p.v = new Vector3(p.v.x * 0.5f, 0, p.v.z * 0.5f); }
+                float yari = p.boy * p.olcek.y / 2;
+                if (p.p.y < yari) { p.p.y = yari; p.v = new Vector3(p.v.x * 0.5f, 0, p.v.z * 0.5f); }
             }
         }
 
@@ -186,7 +188,7 @@ namespace BorsaciPanigi
             {
                 mpb.SetColor(ID_Color, p.c);
                 mpb.SetFloat(ID_Emi, p.emi);
-                Graphics.DrawMesh(kupMesh, Matrix4x4.TRS(p.p, Quaternion.Euler(0, p.p.x * 7 * Mathf.Rad2Deg, p.p.z * 5 * Mathf.Rad2Deg), Vector3.one * p.boy),
+                Graphics.DrawMesh(kupMesh, Matrix4x4.TRS(p.p, Quaternion.Euler(0, p.p.x * 7 * Mathf.Rad2Deg, p.p.z * 5 * Mathf.Rad2Deg), p.olcek * p.boy),
                     psxMateryal, 0, null, 0, mpb);
             }
 

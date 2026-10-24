@@ -93,7 +93,7 @@ namespace BorsaciPanigi
             var borsa = new Tuval(kok, "borsa", 512, 256, 0, H("#010603"), rt("borsa", 512, 256), t22);
             b.borsaSekil = borsa.sekil; b.borsaUst = borsa.ustSekil; b.borsaGrup = borsa.grup;
             var bi = borsa.icerik;
-            UI.YaziNokta(bi, 10, 14, "İFLS · İFLAS HOLDİNG A.Ş.", 16, H("#8dffb0"), TextAnchor.MiddleLeft, true);
+            b.bSirket = UI.YaziNokta(bi, 10, 14, "İFLS · İFLAS HOLDİNG A.Ş.", 16, H("#8dffb0"), TextAnchor.MiddleLeft, true);
             b.bSaat = UI.YaziNokta(bi, 502, 14, "MESAİ 3:00", 16, H("#8dffb0"), TextAnchor.MiddleRight, true);
             b.bFiyat = UI.YaziNokta(bi, 12, 66, "$100.00", 58, H("#47ff7a"), TextAnchor.MiddleLeft, true);
             b.bOk = UI.YaziNokta(bi, 270, 66, "▲", 30, H("#47ff7a"), TextAnchor.MiddleLeft, true);
@@ -119,9 +119,9 @@ namespace BorsaciPanigi
                 b.pcPaylasim[i] = UI.YaziNokta(hb, 6, 104, "", 10, H("#333333"), TextAnchor.UpperLeft);
                 hb.gameObject.SetActive(false);
                 var nr = UI.Kutu(t.icerik, "Normal"); UI.Gerdir(nr); b.pcNormal[i] = nr.gameObject;
-                UI.YaziNokta(nr, 4, 3, "İFLAS-NET 98", 10, Color.black, TextAnchor.UpperLeft, true);
+                b.pcAg[i] = UI.YaziNokta(nr, 4, 3, "İFLAS-NET 98", 10, Color.black, TextAnchor.UpperLeft, true);
                 UI.YaziNokta(nr, 6, 24, "Yeni gönderi:", 11, Color.white, TextAnchor.UpperLeft);
-                UI.YaziNokta(nr, 6, 42, "CEO KAÇTI!!!", 12, H("#ffef7a"), TextAnchor.UpperLeft, true);
+                b.pcTaslak[i] = UI.YaziNokta(nr, 6, 42, "CEO KAÇTI!!!", 12, H("#ffef7a"), TextAnchor.UpperLeft, true);
                 UI.YaziNokta(nr, 6, 66, "[GÖNDER] için", 10, Color.white, TextAnchor.UpperLeft);
                 UI.YaziNokta(nr, 6, 78, "klavyeye vur", 10, Color.white, TextAnchor.UpperLeft);
             }
@@ -149,10 +149,10 @@ namespace BorsaciPanigi
             b.kapiBuzlu.name = "BuzluCam";
             UI.Gerdir(b.kapiBuzlu.rectTransform);
             var golge = new Color(40 / 255f, 50 / 255f, 60 / 255f, 0.55f);
-            var y1 = UI.YaziNokta(kapi.icerik, 64, 30, "İFLAS HOLDİNG", 13, golge, TextAnchor.MiddleCenter, true);
-            var y2 = UI.YaziNokta(kapi.icerik, 64, 47, "ALIM-SATIM", 10, golge, TextAnchor.MiddleCenter);
-            y1.rectTransform.localScale = new Vector3(-1, 1, 1); // dışarıdan okunuyor: ayna
-            y2.rectTransform.localScale = new Vector3(-1, 1, 1);
+            b.kapiSirket = UI.YaziNokta(kapi.icerik, 64, 30, "İFLAS HOLDİNG", 13, golge, TextAnchor.MiddleCenter, true);
+            b.kapiAlt = UI.YaziNokta(kapi.icerik, 64, 47, "ALIM-SATIM", 10, golge, TextAnchor.MiddleCenter);
+            b.kapiSirket.rectTransform.localScale = new Vector3(-1, 1, 1); // dışarıdan okunuyor: ayna
+            b.kapiAlt.rectTransform.localScale = new Vector3(-1, 1, 1);
             b.kapiSiluet = UI.Resim(kapi.icerik, null, new Color(20 / 255f, 24 / 255f, 30 / 255f, 0));
             b.kapiSiluet.name = "MufettisGolgesi";
             UI.SolUst(b.kapiSiluet.rectTransform, 0, 0, 128, 256);
@@ -192,6 +192,20 @@ namespace BorsaciPanigi
             siluetBlur = -1; zaman = 0;
             PosterCiz();
         }
+
+        /// <summary>Şirkete özel yazılar: bölüm seçilince çağrılır. Eski sahnede eksik olanlar atlanır.</summary>
+        public static void SirketYaz(BolumVerisi b)
+        {
+            if (B == null) return;
+            Yaz(B.bSirket, $"{b.kod} · {b.unvan}");
+            foreach (var t in B.pcAg) Yaz(t, b.ag);
+            foreach (var t in B.pcTaslak) Yaz(t, b.IlkManset);
+            Yaz(B.kapiSirket, b.kapi);
+            Yaz(B.kapiAlt, b.kapiAlt);
+            Yaz(B.tvKayan, b.tvKayan);
+        }
+
+        static void Yaz(Text t, string s) { if (t != null) t.text = s; }
 
         static void PosterCiz()
         {
@@ -239,9 +253,10 @@ namespace BorsaciPanigi
 
         static void BorsaCiz(OyunDurumu o, Ayarlar A, float t)
         {
-            float s = o.Hiz(A);
+            float s = o.gHiz; // tek fiyat tedbirinde ekran gecikir
             string bolge = o.Bolge(A, s);
-            var renk = H(BOLGE_RENK[bolge]);
+            bool durdu = o.durdurma > 0;
+            var renk = durdu ? H("#ffcf4a") : H(BOLGE_RENK[bolge]);
             bool ups = !o.elektrik;
             B.borsaGrup.alpha = ups ? 0.5f + 0.1f * Mathf.Sin(t * 20) : 1;
 
@@ -249,22 +264,22 @@ namespace BorsaciPanigi
             g.Temizle();
             g.Dortgen(0, 0, 512, 28, H("#0c2a14"));
             B.bSaat.text = "MESAİ " + ZamanYaz(A.sure - o.gecen);
-            B.bFiyat.text = "$" + F2(o.fiyat); B.bFiyat.color = renk;
-            B.bOk.text = s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■"; B.bOk.color = renk;
-            float fark = o.fiyat - A.baslangicFiyat;
+            B.bFiyat.text = "$" + F2(o.gFiyat); B.bFiyat.color = renk;
+            B.bOk.text = durdu ? "■" : s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■"; B.bOk.color = renk;
+            float fark = o.gFiyat - A.baslangicFiyat;
             string isaret = fark >= 0 ? "+" : "";
-            B.bDegisim.text = $"{isaret}{F2(fark)}  ({isaret}{F1(fark)}%)";
+            B.bDegisim.text = $"{isaret}{F2(fark)}  ({isaret}{F1(fark)}%)" + (o.Tedbirli(1) ? "  · TEK FİYAT" : "");
 
             // grafik
             float gx = 12, gy = 118, gw = 318, gh = 126;
             for (int i = 0; i <= 4; i++) g.Cizgi(gx, gy + gh * i / 4, gx + gw, gy + gh * i / 4, 1, H("#0f3a1e"));
-            float ustDeger = Mathf.Max(120, o.fiyat);
+            float ustDeger = Mathf.Max(120, o.gFiyat);
             foreach (var v in o.gecmis) ustDeger = Mathf.Max(ustDeger, v);
             int n = o.gecmis.Count + 1;
             var noktalar = new List<Vector2>(n);
             for (int i = 0; i < n; i++)
             {
-                float v = i < o.gecmis.Count ? o.gecmis[i] : o.fiyat;
+                float v = i < o.gecmis.Count ? o.gecmis[i] : o.gFiyat;
                 noktalar.Add(new Vector2(gx + gw - (n - 1 - i) * (gw / 130f), gy + gh - v / ustDeger * gh));
             }
             g.CokluCizgi(noktalar, 2, renk);
@@ -279,16 +294,17 @@ namespace BorsaciPanigi
             float ib = Aci(s);
             g.Cizgi(cx, cy, cx + Mathf.Cos(ib) * (r - 4), cy + Mathf.Sin(ib) * (r - 4), 3, H("#e9ffe9"));
             g.Elips(cx, cy, 5, 5, H("#e9ffe9"));
-            B.bBolge.text = BOLGE_AD[bolge]; B.bBolge.color = renk;
-            B.bHiz.text = $"{(s >= 0 ? "-" : "+")}${F2(Mathf.Abs(s))}/sn";
+            B.bBolge.text = durdu ? "DURDURULDU" : BOLGE_AD[bolge]; B.bBolge.color = renk;
+            B.bHiz.text = durdu ? $"{Mathf.CeilToInt(o.durdurma)} sn" : $"{(s >= 0 ? "-" : "+")}${F2(Mathf.Abs(s))}/sn";
 
-            // alarm şeridi ve UPS etiketi (saydamlıktan etkilenmez)
+            // alarm / devre kesici şeridi ve UPS etiketi (saydamlıktan etkilenmez)
             var u = B.borsaUst;
             u.Temizle();
-            bool yan = o.alarm && Mathf.FloorToInt(t * 4) % 2 == 0;
-            if (yan) u.Dortgen(0, 0, 512, 30, H("#e01b10"));
+            bool yan = (o.alarm || durdu) && Mathf.FloorToInt(t * 4) % 2 == 0;
+            if (yan) u.Dortgen(0, 0, 512, 30, durdu ? H("#b07a00") : H("#e01b10"));
             B.bAlarm.enabled = yan;
-            B.bAlarm.text = $"⚠ MANİPÜLASYON ALARMI · POLİS: {Mathf.CeilToInt(o.alarmSayac)} ⚠";
+            B.bAlarm.text = durdu ? $"▌▌ DEVRE KESİCİ · İŞLEMLER DURDU: {Mathf.CeilToInt(o.durdurma)} ▌▌"
+                : $"⚠ MANİPÜLASYON ALARMI · POLİS: {Mathf.CeilToInt(o.alarmSayac)} ⚠";
             B.bUps.enabled = ups;
         }
 

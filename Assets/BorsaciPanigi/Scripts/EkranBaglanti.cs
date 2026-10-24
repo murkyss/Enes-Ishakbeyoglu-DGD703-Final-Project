@@ -32,5 +32,11 @@ namespace BorsaciPanigi
         public RawImage kapiBuzlu;
         public RawImage kapiSiluet;
         public UISekil posterSekil;
+
+        [Header("Şirkete özel yazılar (bölüm seçilince değişir)")]
+        public Text bSirket;
+        public Text[] pcAg = new Text[3];
+        public Text[] pcTaslak = new Text[3];
+        public Text kapiSirket, kapiAlt;
     }
 }

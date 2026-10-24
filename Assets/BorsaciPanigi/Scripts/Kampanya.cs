@@ -1,0 +1,150 @@
+using System;
+using UnityEngine;
+
+namespace BorsaciPanigi
+{
+    /// <summary>
+    /// Holdingin batırılacak şirketleri (varsayılanlar). "Sahneyi Kur" bunları Resources/Bolumler altına
+    /// varlık olarak yazar; varlık zaten varsa dokunmaz, yani Inspector'daki değişikliklerin korunur.
+    /// Varlıklar yoksa oyun doğrudan bu listeyi kullanır.
+    /// Not: 2.–4. bölümlerin özel kuralı ve mekan giydirmesi henüz yok; şimdilik denge ve metinleri farklı.
+    /// </summary>
+    public static class Kampanya
+    {
+        public static BolumVerisi[] Varsayilanlar() => new[]
+        {
+            Yeni("IflasHolding", b => { }), // alanların varsayılanları bu bölüm
+            Yeni("Patikoy", b =>
+            {
+                b.no = 2; b.sirket = "Patiköy.com"; b.unvan = "PATİKÖY.COM A.Ş."; b.kod = "PTKY"; b.yil = "2000";
+                b.kapi = "PATİKÖY.COM"; b.kapiAlt = "GİRİŞİM OFİSİ"; b.ag = "PATİ-NET 2000";
+                b.belgeRengi = new Color(0.98f, 0.84f, 0.88f);
+                b.ayar.botYukselis = 0.28f; b.ayar.odulEtki = 2f; b.ayar.odulIlk = new Vector2(30, 42); b.ayar.odulAralik = new Vector2(28, 40);
+                b.gorev = GorevTur.SahteHaber; b.gorevHedef = 4;
+                b.faksGonderen = "+44 20 ••• · LONDRA, CONCORDE SALONU";
+                b.faksMetni = "Stajyer,\nPatiköy.com'dasın: garajdan bozma bir dot-com. Hisse sadece heyecanla ayakta; maskot reklamları " +
+                    "her seferinde fiyatı uçuruyor ve botlar burada daha hızlı alıyor.\nSahte haberlerle balonu söndür. Ama iğneyi yavaş batır.";
+                b.faksImza = "— C.E.O. (Concorde'da, 2A)";
+                b.tvKayan = "PATİKÖY.COM: ÇORAP KÖPEK HER EVDE!";
+                b.odulHaberleri = new[]
+                {
+                    "Son dakika! Patiköy.com'un maskotu Çorap Köpek reklam ödülü aldı!",
+                    "Son dakika! Patiköy.com'a 'internetin geleceği' unvanı!",
+                    "Son dakika! Analistler: 'Mama internetten satılır, Patiköy uçar!'",
+                };
+                b.pcMansetleri = new[] { "MAMA ZARARINA SATILIYOR", "SİTE ÇÖKTÜ", "MASKOT İSTİFA ETTİ", "KARGO BEDAVA KASA BOŞ" };
+                b.haberSatirlari = new[]
+                {
+                    "#ÇorapKöpekAğlıyor gündemin bir numarasında!",
+                    "Forumlar: 'Patiköy her mama paketinde para kaybediyor!'",
+                    "'Patiköy'ün deposu bomboş' fotoğrafı yayıldı.",
+                    "Teletekst: 'Dot-com balonu patlıyor mu?'",
+                };
+                b.telefonYalanlari = new[]
+                {
+                    "Zarar mı? Hayır, bu bir büyüme yatırımı!",
+                    "Kullanıcı sayımız katlanıyor! Para mı? O sonra gelir.",
+                    "Çorap Köpek mi? Kendisi motivasyon koçumuz.",
+                    "Kâr etmek geçen yüzyılda kaldı, biz vizyon satıyoruz!",
+                };
+                b.kazanmaMetni = "PTKY $0.00'da. Geriye bir depo dolusu çorap kukla ve 'İnternet Çağı' yazan bir pankart kaldı.";
+                b.mansetUsta = "DOT-COM BALONU KUSURSUZ SÖNDÜ";
+                b.mansetBatti = "PATİKÖY.COM KAPANDI, ÇORAP KÖPEK SAHİPSİZ";
+                b.mansetPolis = "MALİ POLİS PATİKÖY'ÜN GARAJINA BASKIN YAPTI";
+                b.mansetMesai = "PATİKÖY HİSSESİ HÂLÂ HAVLIYOR";
+                b.mansetYasak = "SPK'DAN PATİKÖY.COM'A İŞLEM YASAĞI";
+            }),
+            Yeni("Kesintron", b =>
+            {
+                b.no = 3; b.sirket = "Kesintron Enerji"; b.unvan = "KESİNTRON ENERJİ A.Ş."; b.kod = "KSNT"; b.yil = "2001";
+                b.kapi = "KESİNTRON ENERJİ"; b.kapiAlt = "KONTROL ODASI"; b.ag = "KESİNTRON-NET";
+                b.belgeRengi = new Color(0.8f, 0.88f, 0.96f);
+                b.ayar.etkiDamacana = 3f; b.ayar.kesintiOlasilik = 0.9f; b.ayar.damacanaGelis = 14f;
+                b.ayar.kirmiziAlt = 1.3f; b.ayar.alarmSure = 8f;
+                b.gorev = GorevTur.SunucuIslat; b.gorevHedef = 3;
+                b.faksGonderen = "+41 44 ••• · ZÜRİH, BİR KASA DAİRESİ";
+                b.faksMetni = "Stajyer,\nKesintron Enerji'desin. Burada her şey elektrik: sunucuyu ıslatırsan şartel neredeyse kesin atar, " +
+                    "damacana da daha sık geliyor.\nAma Mali Polis burada sabırsız: kırmızı bölge daha erken başlıyor, alarm daha kısa. " +
+                    "En güçlü silahını doz doz kullan.";
+                b.faksImza = "— C.E.O. (karanlıkta)";
+                b.tvKayan = "KESİNTRON: GELECEĞİN ENERJİSİ";
+                b.odulHaberleri = new[]
+                {
+                    "Son dakika! Kesintron 'En Yenilikçi Enerji Şirketi' seçildi!",
+                    "Son dakika! Kesintron hisseleri yeni rekorda!",
+                    "Son dakika! Kesintron: 'Kesintilerle hiçbir ilgimiz yok!'",
+                };
+                b.pcMansetleri = new[] { "BİLANÇO HAYALİ", "KÂR KÂĞIT ÜSTÜNDE", "DENETÇİ KAÇTI", "ZARAR GİZLENDİ" };
+                b.haberSatirlari = new[]
+                {
+                    "#KesintronKarartma gündemin bir numarasında!",
+                    "Forumlar: 'Kesintron'un kârı sadece kâğıt üstünde!'",
+                    "'Denetçiler belge imha ediyor' iddiası yayıldı.",
+                    "Teletekst: 'Kesintron bilançosu tutmuyor.'",
+                };
+                b.telefonYalanlari = new[]
+                {
+                    "Kesinti mi? Hayır, şebekeyi dinlendiriyoruz.",
+                    "Bilançomuz çok karmaşık, siz anlamazsınız.",
+                    "Karartma bir pazarlama stratejisi!",
+                    "Gelecek biziz. Gelecek biraz karanlık olabilir.",
+                };
+                b.kazanmaMetni = "KSNT $0.00'da. Ofiste yalnızca öğütülmüş bilançolar ve hâlâ titreyen bir floresan kaldı.";
+                b.mansetUsta = "KESİNTRON'DA KONTROLLÜ KARARTMA";
+                b.mansetBatti = "KESİNTRON ENERJİ İFLAS ETTİ, IŞIKLAR SÖNDÜ";
+                b.mansetPolis = "MALİ POLİS KESİNTRON'A FENERLE GİRDİ";
+                b.mansetMesai = "KESİNTRON HÂLÂ ŞEBEKEDE";
+                b.mansetYasak = "SPK KESİNTRON'UN FİŞİNİ ÇEKTİ";
+            }),
+            Yeni("FirarHavayollari", b =>
+            {
+                b.no = 4; b.sirket = "Firar Havayolları"; b.unvan = "FİRAR HAVAYOLLARI A.Ş."; b.kod = "FRAR"; b.yil = "2001";
+                b.kapi = "FİRAR HAVAYOLLARI"; b.kapiAlt = "YÖNETİM KATI"; b.ag = "FİRAR-NET";
+                b.belgeRengi = new Color(0.96f, 0.9f, 0.7f);
+                b.ayar.sure = 150f; b.ayar.botYukselis = 0.25f;
+                b.ayar.mufettisIlk = new Vector2(16, 24); b.ayar.mufettisAralik = new Vector2(20, 30);
+                b.gorev = GorevTur.AlarmsizBitir; b.gorevHedef = 0;
+                b.faksGonderen = "+1 242 ••• •• · KALKIŞ SALONU, KAPI 7";
+                b.faksMetni = "Stajyer,\nSon iştirak: Firar Havayolları. Benim uçağım da bu şirketin. Hisse sıfırlanınca uçak kalkıyor.\n" +
+                    "Mesai kısa, müfettiş sık geliyor. Devre kesiciyi boşa harcama: ikinci hatanın affı yok.";
+                b.faksImza = "— C.E.O. (14F, cam kenarı)";
+                b.tvKayan = "FİRAR HAVAYOLLARI: ZAMANINDA KALKIŞ ŞAMPİYONU";
+                b.odulHaberleri = new[]
+                {
+                    "Son dakika! Firar Havayolları 'Yılın En Dakik Havayolu' seçildi!",
+                    "Son dakika! Firar Havayolları'ndan yeni uçak siparişi!",
+                    "Son dakika! Analistler: 'Firar uçuşa geçiyor!'",
+                };
+                b.pcMansetleri = new[] { "PİLOTLAR MAAŞ ALAMIYOR", "UÇAKLAR KİRALIK ÇIKTI", "CEO UÇAKTA GÖRÜLDÜ", "BİLETLER KARŞILIKSIZ" };
+                b.haberSatirlari = new[]
+                {
+                    "#FirarNereye gündemin bir numarasında!",
+                    "Forumlar: 'Firar'ın uçuşları hep tek yön!'",
+                    "'Şirket jeti gece yarısı kalktı' haberi yayıldı.",
+                    "Teletekst: 'Firar Havayolları rötarda.'",
+                };
+                b.telefonYalanlari = new[]
+                {
+                    "Rötar mı? Hayır, stratejik bekleme!",
+                    "Uçaklarımız güvende, sadece biraz uzaktalar.",
+                    "CEO mu? İş seyahatinde. Tek yön.",
+                    "Kemerlerinizi bağlayın, ufak bir türbülans!",
+                };
+                b.kazanmaMetni = "FRAR $0.00'da. Kalkış panosunda tek uçuş kaldı: BAHAMALAR · KALKTI. İflas Holding resmen tarihe karıştı.";
+                b.mansetUsta = "HOLDİNGİN SON İŞTİRAKİ KUSURSUZ İNİŞ YAPTI";
+                b.mansetBatti = "FİRAR HAVAYOLLARI BATTI, HOLDİNG TARİHE KARIŞTI";
+                b.mansetPolis = "MALİ POLİS FİRAR'IN UÇAĞINI PİSTTE DURDURDU";
+                b.mansetMesai = "FİRAR HİSSESİ PİSTTE BEKLİYOR";
+                b.mansetYasak = "SPK'DAN FİRAR'A UÇUŞ VE İŞLEM YASAĞI";
+            }),
+        };
+
+        static BolumVerisi Yeni(string ad, Action<BolumVerisi> doldur)
+        {
+            var b = ScriptableObject.CreateInstance<BolumVerisi>();
+            b.name = ad;
+            doldur(b);
+            return b;
+        }
+    }
+}

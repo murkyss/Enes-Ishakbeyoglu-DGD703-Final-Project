@@ -8,6 +8,8 @@
 
 - **Unity sürümü:** 6000.6.7f1 (Built-in Render Pipeline)
 - Projeyi Unity Hub'dan aç, `Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity` sahnesinde **Play**'e bas.
+- Arayüzü (şema, faks, gazete) koddan yeniden üretmek için: **Borsacı Paniği → Sahneyi Sıfırdan Kur**.
+  Bu, eksik bölüm varlıklarını da `Resources/Bolumler/` altına yazar (var olanlara dokunmaz).
 - Mac uygulaması üretmek için: üst menü **Borsacı Paniği → Mac için Derle** (çıktı `Builds/` klasörüne).
 
 ## Kontroller
@@ -30,6 +32,20 @@
 - **Fren:** alarm çalınca kırmızı telefonu aç; terminalden hisse geri alımı yap.
 - **Kaos:** öğütücü sıkışır (İngiliz anahtarıyla vur), TV'den "ödül aldı" haberi çıkar,
   elektrik kesilir (sunucu odasındaki şartel), müfettiş buzlu camdan bakar (elinde kaçak eşya olmasın).
+- **Devre kesici:** kırmızıya ilk girişte işlemler 8 sn durur (fiyat donar, mesai akar). Hak bitince kırmızı doğrudan alarm.
+- **SPK tedbirleri:** müfettiş her gördüğünde sıradaki tedbir gelir: brüt takas (geri alım yavaşlar),
+  tek fiyat (ekranlar 10 sn'de bir güncellenir); 3. şüphe işlem yasağı, oyun biter.
+
+## Kampanya
+
+Holding şemasındaki şirketler sırayla batırılır; bir şirket batınca sıradaki açılır. Her bölüm kaçan
+CEO'nun faksıyla ve bölümün ayarından üretilen kural kartıyla açılır, ertesi günün gazete manşetiyle kapanır.
+
+- **Yıldızlar:** ★ hisseyi $0'a indir · ★★ sarı bölgede %65 · ★★★ şirkete özel görev. Kayıt `PlayerPrefs`'te.
+- **Yeni şirket:** Project penceresinde *Create → Borsacı Paniği → Bölüm*, `Resources/Bolumler/` altına koy,
+  `no` alanıyla sırasını ver. Denge, metinler, görev ve faks hep bu varlıkta.
+- Şu an 4 şirket var (İflas Holding, Patiköy.com, Kesintron Enerji, Firar Havayolları). 2–4'ün yalnızca dengesi
+  ve metinleri farklı; özel kural ve mekan giydirmesi henüz yok.
 
 ## Kod yapısı
 
@@ -37,12 +53,15 @@ Her şey koddan kurulur; sahnede tek bir `BorsaciPanigi` nesnesi var.
 
 | Dosya | İçerik |
 | --- | --- |
-| `Scripts/Oyun.cs` | Denge ayarları (Inspector'dan değiştirilebilir), borsa ekonomisi, olaylar, oyun akışı |
+| `Scripts/Oyun.cs` | Denge ayarları, borsa ekonomisi, devre kesici, olaylar, kampanya ve oyun akışı |
+| `Scripts/BolumVerisi.cs` | Bir bölüm (şirket): denge, metinler, görev, faks, gazete manşetleri |
+| `Scripts/Kampanya.cs` | Varsayılan şirketler ("Sahneyi Kur" bunlardan varlık üretir) |
+| `Scripts/Kayit.cs` | Batırılan şirketler ve yıldızlar (PlayerPrefs) |
 | `Scripts/Oyun.Sahne.cs` | Ofis, sunucu odası, çarpışmalar, etkileşim noktaları |
 | `Scripts/Oyun.Etkilesim.cs` | Al / bırak / fırlat, sabotaj ve fren eylemleri |
 | `Scripts/Oyun.Cizim.cs` | Kameralar, düşük çözünürlüklü render, ışıklar, dinamik nesneler |
 | `Scripts/Ekranlar.cs` | Borsa ekranı, monitörler, TV, kapı camı, poster |
-| `Scripts/Hud.cs` | HUD, menüler, oyun sonu ekranı |
+| `Scripts/Hud.cs` | HUD, holding şeması, faks, oyun sonu gazetesi |
 | `Scripts/Ses.cs` | Dosyasız, koddan sentezlenen sesler |
 | `Scripts/Konusma.cs` | macOS `say` (Yelda) ile Türkçe replikler |
 | `Resources/BorsaciPSX.shader` | PSX titremesi, dither, özel ışık hesabı |
