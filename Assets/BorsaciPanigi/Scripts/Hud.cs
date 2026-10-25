@@ -962,7 +962,7 @@ namespace BorsaciPanigi
             Ac("gecis.damga", !s.kazandi && !polis);
             if (s.kazandi) Yaz("gecis.iflas.alt", $"{s.bolum.kod} — $0,00");
             if (!s.kazandi && !polis) B.I("gecis.damgaResim").sprite = B.damgalar[s.neden == "mesai" ? 1 : 2];
-            GecisAnimasyon(0, Time.unscaledTime);
+            GecisAnimasyon(0, Zaman.t);
         }
 
         /// <summary>Geçişi atlar (test ve Enter).</summary>

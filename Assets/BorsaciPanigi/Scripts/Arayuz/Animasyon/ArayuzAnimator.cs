@@ -57,7 +57,7 @@ namespace BorsaciPanigi
         readonly List<Zamanli> zamanli = new List<Zamanli>();
         readonly List<Boyunca> boyunca = new List<Boyunca>();
 
-        static float Saat => Time.unscaledTime;
+        static float Saat => Zaman.t;
 
         // ---------------- Kurma ----------------
 
