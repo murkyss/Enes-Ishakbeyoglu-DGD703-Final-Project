@@ -339,6 +339,26 @@ namespace BorsaciPanigi
                     r0 + on * 0.5f + Vector3.up * 1.2f, r1 + on * 0.5f + Vector3.up * 1.0f - (r1 - r0).normalized * 0.3f), false);
             }
 
+            // Uyanış: stajyerin başı masada (yan yatmış), alarmla doğrulup borsa ekranına bakar
+            if (pc1 != null)
+            {
+                Vector3 M = pc1.bounds.center, pn = Yuz(pc1), py = Vector3.Cross(Vector3.up, pn);
+                Vector3 bas0 = M + pn * 0.62f + py * 0.15f, bas0y = new Vector3(bas0.x, 0.93f, bas0.z);
+                Vector3 bas1 = M + pn * 0.85f + py * 0.05f; bas1.y = 1.5f;
+                Vector3 h0 = M + py * 0.6f + Vector3.down * 0.25f, h1 = B + Vector3.down * 0.25f;
+                Hazirla(ifls, 0.9f); Kamera(60);
+                yield return Cek("16_uyanis", 8, t =>
+                {
+                    float u = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.2f, 5.6f, t));
+                    float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.0f, 3.4f, t));   // baş önce kalkar
+                    var goz = Vector3.Lerp(bas0y, bas1, u) + Vector3.up * Mathf.Sin(t * 1.3f) * 0.006f * (1 - u);
+                    var hedef = Vector3.Lerp(h0, h1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 6.2f, t)));
+                    float roll = Mathf.Lerp(72f, 0f, k) + Mathf.Sin(t * 0.7f) * 1.5f * (1 - k);
+                    var p0 = Bak(goz, hedef);
+                    return El(new Pose(goz, p0.rotation * Quaternion.Euler(0, 0, roll)), t, 0.3f);
+                }, false);
+            }
+
             var kapi = Ekran("kapi");
             Vector3 K = kapi.bounds.center, kn = Yuz(kapi), kyan = Vector3.Cross(Vector3.up, kn);
             Hazirla(ifls, 0.9f); Kamera(50);
