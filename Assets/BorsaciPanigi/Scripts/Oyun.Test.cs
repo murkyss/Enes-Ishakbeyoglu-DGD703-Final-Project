@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace BorsaciPanigi
@@ -35,7 +36,59 @@ namespace BorsaciPanigi
         {
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(Path.Combine(testKlasor, ad + ".png"));
+            TasmaDenetle(ad);
             yield return null; yield return null; yield return null;
+        }
+
+        /// <summary>
+        /// Görünen yazılar zemininden (Hud.Zemin: altındaki kart, levha, kutu) taşıyor mu ya da sol alttaki pager'ın altına giriyor mu.
+        /// Yazının çizilen harflerinin sınırı ölçülür; 3 pikselden fazla taşma rapora "TASMA" diye yazılır ve hata sayılır.
+        /// </summary>
+        void TasmaDenetle(string ekran)
+        {
+            var pager = GameObject.Find("hud.pager");
+            Rect pagerR = pager != null ? EkranDortgeni((RectTransform)pager.transform) : default;
+            foreach (var t in FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None))
+            {
+                if (!t.isActiveAndEnabled || string.IsNullOrWhiteSpace(t.text) || t.color.a < 0.05f) continue;
+                if (t.GetComponentsInParent<CanvasGroup>().Any(g => g.alpha < 0.05f)) continue;
+                var verts = t.cachedTextGenerator.verts;
+                if (verts.Count == 0) continue;
+                float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+                foreach (var v in verts)
+                {
+                    var p = RectTransformUtility.WorldToScreenPoint(null, t.rectTransform.TransformPoint(v.position / t.pixelsPerUnit));
+                    x0 = Mathf.Min(x0, p.x); y0 = Mathf.Min(y0, p.y); x1 = Mathf.Max(x1, p.x); y1 = Mathf.Max(y1, p.y);
+                }
+                var yazi = Rect.MinMaxRect(x0, y0, x1, y1);
+                string ad = t.name.Length > 1 ? t.name : t.transform.parent.name + "/" + t.name;
+                string ozet = t.text.Replace("\n", " ");
+                if (ozet.Length > 40) ozet = ozet.Substring(0, 40) + "…";
+                // Çerçeve: yazının üstünde durduğu zemin (kart, levha, kutu)
+                var zemin = Hud.Zemin(t);
+                if (zemin != null)
+                {
+                    // Zeminin kendi ekseninde (eğik kartlar da doğru ölçülsün), sonra ekran pikseline
+                    var zr = zemin.rect;
+                    float lx0 = float.MaxValue, ly0 = float.MaxValue, lx1 = float.MinValue, ly1 = float.MinValue;
+                    foreach (var v in verts)
+                    {
+                        var l = zemin.InverseTransformPoint(t.rectTransform.TransformPoint(v.position / t.pixelsPerUnit));
+                        lx0 = Mathf.Min(lx0, l.x); ly0 = Mathf.Min(ly0, l.y); lx1 = Mathf.Max(lx1, l.x); ly1 = Mathf.Max(ly1, l.y);
+                    }
+                    float tas = Mathf.Max(zr.xMin - lx0, lx1 - zr.xMax, zr.yMin - ly0, ly1 - zr.yMax) * zemin.TransformVector(Vector3.right).magnitude;
+                    if (tas > 3) { Not($"TASMA [{ekran}] {ad} \"{ozet}\" çerçeve {zemin.name} dışına {tas:F0} px"); testHata++; }
+                }
+                if (pager != null && pager.activeInHierarchy && !t.transform.IsChildOf(pager.transform) && yazi.Overlaps(pagerR) && t.name.StartsWith("hud.altyazi"))
+                { Not($"TASMA [{ekran}] {ad} \"{ozet}\" pager'ın altına giriyor"); testHata++; }
+            }
+        }
+
+        static Rect EkranDortgeni(RectTransform r)
+        {
+            var k = new Vector3[4]; r.GetWorldCorners(k);
+            var a = RectTransformUtility.WorldToScreenPoint(null, k[0]); var b = RectTransformUtility.WorldToScreenPoint(null, k[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
 
         /// <summary>Oyun içi ekranın dokusunu (RenderTexture) PNG olarak kaydeder.</summary>
@@ -78,13 +131,23 @@ namespace BorsaciPanigi
             Not($"bolumler={bolumler.Length} ({string.Join(", ", System.Linq.Enumerable.Select(bolumler, b => b.kod))}) secili={Bolum.kod}");
             Not($"ana menu: ekran={Hud.Ekran}");
             yield return Foto("01_menu");
+            // Menü müziği: ana menüde çalar; Ayarlar → Müzik ve uğultu 0'da susar
+            bool menudeMuzik = Ses.MuzikCaliyor;
+            int eskiMuzik = Tercihler.muzik;
+            Tercihler.muzik = 0; Tercihler.Uygula();
+            yield return Bekle(2f);
+            bool muzikKapali = !Ses.MuzikCaliyor;
+            Tercihler.muzik = eskiMuzik; Tercihler.Uygula();
+            yield return Bekle(1f);
+            Not($"menu muzigi: menude caliyor={menudeMuzik} ayar 0'da sustu={muzikKapali} geri geldi={Ses.MuzikCaliyor}");
+            if (!menudeMuzik || !muzikKapali || !Ses.MuzikCaliyor) testHata++;
             // Yeni arayüz: holding şeması, ayarlar, ikinci şirketin dosyası
             Hud.Goster("sema");
             yield return Bekle(0.45f);
             yield return Foto("01a_sema_gecis");
             yield return Bekle(1.4f);
             yield return Foto("01a_sema");
-            Hud.AyarAc("ana"); Hud.AyarSatiri(4);
+            Hud.AyarAc("ana"); Hud.AyarSatiri(5);
             yield return Bekle(1.3f);
             yield return Foto("01c_ayarlar");
             Hud.Goster("ana");
@@ -131,6 +194,17 @@ namespace BorsaciPanigi
             yield return Bekle(2f);
             Not($"baslangic fiyat={Ekranlar.F2(oyun.fiyat)} hiz={Ekranlar.F2(oyun.Hiz(A))} bolge={oyun.Bolge(A, oyun.Hiz(A))}");
             yield return Foto("02_baslangic");
+            Not($"oyunda menu muzigi sustu={!Ses.MuzikCaliyor}");
+            if (Ses.MuzikCaliyor) testHata++;
+            // Ofis sesleri: oyunda hafif mırıltı; Ayarlar → Ofis sesleri 0'da susar
+            float miriltiAcik = Ses.MiriltiSes;
+            int eskiOfis = Tercihler.ofis;
+            Tercihler.ofis = 0; Tercihler.Uygula();
+            yield return Bekle(4.5f);   // yavaşça söner
+            float miriltiKapali = Ses.MiriltiSes;
+            Tercihler.ofis = eskiOfis; Tercihler.Uygula();
+            Not($"ofis sesleri: mirilti={Ekranlar.F2(miriltiAcik)} ayar 0'da={miriltiKapali:F4}");
+            if (miriltiAcik < 0.05f || miriltiKapali > 0.005f) testHata++;   // kaynak sesi (dosya zaten kısık)
             EkranDokusu("borsa", "ekran_borsa_ana");
             TestKonum(-4.2f, -0.1f, 0, -0.25f); yield return Bekle(0.4f); yield return Foto("02c_yakin_pc");
             TestKonum(-4.0f, 3.7f, Mathf.PI, 0.0f); yield return Bekle(0.4f); yield return Foto("02d_yakin_kapi");
@@ -142,6 +216,10 @@ namespace BorsaciPanigi
             Al(Bul("damacana")); yield return Bekle(0.4f); yield return Foto("02h_damacana_elde");
             Not($"elde damacana: ust={Ekranlar.F2(oyun.elde != null ? oyun.elde.transform.up.y : 0)}");
             Birak(); OyunuBaslat();
+            // Uzun altyazı: sol alttaki pager'ın altına girmemeli (alt satıra iner)
+            Hud.Altyazi("Bu kadar uzun bir cümleyi tek satıra sığdırmaya çalışırsan altyazı pager'ın altına girer, o yüzden alt satıra iner ve okunur kalır.", "MÜFETTİŞ", 3);
+            yield return Bekle(0.2f);
+            yield return Foto("02i_uzun_altyazi");
             TestKonum(0.5f, 2.6f, 0, 0.05f);
 
             // Devre kesici: ilk kırmızıda fiyat donar, alarm çalmaz
@@ -356,6 +434,8 @@ namespace BorsaciPanigi
 
         IEnumerator TestiBitir()
         {
+            Not($"oyun boyunca calinan ofis sesi={Ses.ortamSayac}");
+            if (Ses.ortamSayac == 0) testHata++;
             Not($"TOPLAM HATA: {testHata}");
             File.WriteAllLines(Path.Combine(testKlasor, "rapor.txt"), testRapor);
             yield return Bekle(0.5f);

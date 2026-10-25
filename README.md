@@ -79,7 +79,8 @@ Her şey koddan kurulur; sahnede tek bir `BorsaciPanigi` nesnesi var.
 | `Scripts/Oyun.Cizim.cs` | Kameralar, düşük çözünürlüklü render, ışıklar, dinamik nesneler |
 | `Scripts/Ekranlar.cs` | Borsa ekranı, monitörler, TV, kapı camı, poster |
 | `Scripts/Hud.cs` | HUD, holding şeması, faks, oyun sonu gazetesi |
-| `Scripts/Ses.cs` | Dosyasız, koddan sentezlenen sesler |
+| `Scripts/Ses.cs` | Dosyasız, koddan sentezlenen sesler; oyun içi ofis ortamı (uzaktan klavye, telefon, fotokopi, zımba, mırıltı; Ayarlar → Ofis sesleri) |
+| `Scripts/MuzikSentez.cs` | Menü müziği: Re minör bürokrasi marşı (notalar dosyada, ses koddan; `Sesler/menuMuzigi.wav` silinirse yeniden üretilir) |
 | `Scripts/Konusma.cs` | macOS `say` (Yelda) ile Türkçe replikler |
 | `Resources/BorsaciPSX.shader` | PSX titremesi, dither, özel ışık hesabı |
 | `Scripts/Oyun.Test.cs` | `-otomatikTest <klasör>` argümanıyla senaryo testi + ekran görüntüsü |
@@ -95,7 +96,9 @@ haritadaki eşyaların yerine ve biçimine dokunmadan `Editor/SahneInsaci.Duzelt
 terminal ekranları CRT camının önüne, çerçevenin içine; karanlıkta parlayan hazır modeller; öğütücünün ledi;
 ağzı aşağı bakan damacana; büyütmede üst üste binen uyarı şeritleri; müfettiş rotasının
 yazıcıdan ve kapı pervazlarından geçen noktaları; başka masaya kopyalanıp hâlâ eski klavyenin altında duran eşyalar;
-masanın içinden geçen meslektaş kolları (`KlavyeKollari` dirseği kolun masaya girmediği yere koyar); müfettişin yürüyüşü.
+masanın içinden geçen meslektaş kolları (`KlavyeKollari` dirseği kolun masaya girmediği yere koyar); müfettişin yürüyüşü;
+bej gelen kırmızı telefon (dokusu aynı, malzeme rengi kırmızı); ne olduğu anlaşılmayan düz küp dekorlar (çöp torbası, bavul,
+küplerden bekleme koltuğu, kablo yığını) kaldırılır.
 
 ## Ortak eşyalar
 

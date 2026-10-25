@@ -288,6 +288,7 @@ namespace BorsaciPanigi
                 if (oyun.durum == "oyun") Hud.Guncelle(oyun, A, HedefIpucu(), oyun.hedef != null, dt, t);
             }
             else OyuncuGuncelle(0, t);
+            Ses.Ortam(oyun.durum == "oyun" && Hud.Ekran == "oyun" && Time.timeScale > 0, oyun.elektrik, Bolum.mekan);
             Ses.Guncelle(dt);
             Hud.Cerceve(dt, t);
             Ekranlar.Guncelle(oyun, A, dt, t);

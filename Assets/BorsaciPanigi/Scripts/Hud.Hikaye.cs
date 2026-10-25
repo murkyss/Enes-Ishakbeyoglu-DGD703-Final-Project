@@ -97,6 +97,7 @@ namespace BorsaciPanigi
             Yerles(r, hedef, hedefO);
             Karart(r, true);
             yigin.Add(r);
+            if (Oyun.O != null && !Oyun.O.testModu && tur != Belge.Pager && tur != Belge.Teletekst) Ses.Kagit(0.5f);
             ArayuzAnimasyon.HikayeYigin(r, new Vector2(odak.x - hedef.x, odak.y - hedef.y), odak.z - hedef.z, odakO / hedefO);
         }
 
@@ -126,6 +127,12 @@ namespace BorsaciPanigi
             }
             hikMetinAd = null;
             float gecikme = 0.6f;
+            // Belge masaya gelirken: kâğıt kayar, televizyon açılır (faksın ve çağrı cihazının kendi sesi var)
+            if (Oyun.O != null && !Oyun.O.testModu)
+            {
+                if (k.tur == Belge.Teletekst) Ses.TvAc();
+                else if (k.tur != Belge.Faks && k.tur != Belge.Pager) Ses.Kagit();
+            }
             switch (k.tur)
             {
                 case Belge.Teletekst:

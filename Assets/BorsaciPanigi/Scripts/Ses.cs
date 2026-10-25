@@ -99,6 +99,115 @@ namespace BorsaciPanigi
             d[ad] = b;
         }
 
+        /// <summary>Uzaktan gelmiş gibi: tizleri kısılır, kısa bir oda yankısı eklenir.</summary>
+        static void Uzak(float[] b, float kesim = 2500)
+        {
+            var lp = new Biquad(); lp.Ayarla("lowpass", kesim, 0);
+            for (int i = 0; i < b.Length; i++) b[i] = (float)lp.Isle(b[i]);
+            int[] gec = { (int)(0.031f * SR), (int)(0.047f * SR), (int)(0.083f * SR) };
+            float[] g = { 0.35f, 0.25f, 0.15f };
+            for (int i = b.Length - 1; i >= 0; i--)
+                for (int k = 0; k < gec.Length; k++) if (i - gec[k] >= 0) b[i] += b[i - gec[k]] * g[k];
+        }
+
+        /// <summary>
+        /// Oyun içi ofis ortamı: başka masalarda klavye, uzakta çalan telefonlar, kâğıt, zımba, fotokopi, sandalye, kupa,
+        /// havalimanında anons çanı ve sürekli hafif mırıltı. Hepsi kısık ve "uzak"; Ses.Ortam bunları rastgele aralıklarla çalar.
+        /// </summary>
+        static void OrtamUret(Dictionary<string, float[]> d)
+        {
+            // Klavye: düzensiz aralıklı tuş vuruşları, arada boşluk tuşu; üç ayrı daktilocu
+            for (int v = 1; v <= 3; v++)
+            {
+                int vv = v;
+                Kaydet(d, "ortamKlavye" + v, 1.4f + v * 0.5f, b =>
+                {
+                    float t = 0.02f;
+                    while (t < b.Length / (float)SR - 0.15f)
+                    {
+                        bool bosluk = rnd.NextDouble() < 0.12;
+                        float g = 0.10f + (float)rnd.NextDouble() * 0.06f;
+                        Gurultu(b, 0.012f, "bandpass", bosluk ? 1600 : 2600 + (float)rnd.NextDouble() * 1400, g, -1, 1.5f, t);
+                        Ton(b, bosluk ? 150 : 210 + (float)rnd.NextDouble() * 60, 0.025f, "sine", g * 0.8f, -1, t);
+                        t += 0.07f + (float)rnd.NextDouble() * (vv == 2 ? 0.16f : 0.11f) + (rnd.NextDouble() < 0.08 ? 0.35f : 0);
+                    }
+                    Uzak(b, 3200);
+                });
+            }
+            // Masa telefonu (kırmızı telefondan farklı): 90'lar elektronik zil, iki çalış
+            Kaydet(d, "ortamTelefon", 4.2f, b =>
+            {
+                for (int c = 0; c < 2; c++)
+                    for (int i = 0; i < 20; i++)
+                        Ton(b, i % 2 == 0 ? 1320 : 1660, 0.05f, "square", 0.07f, -1, c * 2.2f + i * 0.05f);
+                Uzak(b, 1800);
+            });
+            Kaydet(d, "ortamKagit", 1.3f, b =>
+            {
+                for (int i = 0; i < 6; i++)
+                    Gurultu(b, 0.06f + (float)rnd.NextDouble() * 0.1f, "bandpass", 2200 + (float)rnd.NextDouble() * 2500, 0.08f + (float)rnd.NextDouble() * 0.06f, -1, 1.2f, i * 0.17f + (float)rnd.NextDouble() * 0.05f);
+                Uzak(b, 4000);
+            });
+            Kaydet(d, "ortamZimba", 0.4f, b =>
+            {
+                Gurultu(b, 0.015f, "bandpass", 2000, 0.25f, -1, 2); Ton(b, 3200, 0.06f, "sine", 0.05f);
+                Gurultu(b, 0.02f, "bandpass", 1400, 0.3f, -1, 2, 0.09f); Ton(b, 180, 0.05f, "sine", 0.2f, 120, 0.09f);
+                Uzak(b, 3000);
+            });
+            // Fotokopi: motor, her sayfada bir sürtünme, sonunda bip
+            Kaydet(d, "ortamFotokopi", 4.2f, b =>
+            {
+                for (int i = 0; i < b.Length - (int)(0.4f * SR); i++)
+                {
+                    double t = (double)i / SR;
+                    double ac = Math.Max(0, Math.Min(1, Math.Min(t / 0.3, (3.8 - t) / 0.3)));
+                    b[i] += (float)((Math.Sin(2 * Math.PI * 95 * t) * 0.5 + Math.Sin(2 * Math.PI * 190 * t) * 0.2) * 0.05 * ac);
+                }
+                for (int p = 0; p < 4; p++) Gurultu(b, 0.35f, "bandpass", 900, 0.12f, 2600, 1.5f, 0.4f + p * 0.82f);
+                Ton(b, 1250, 0.12f, "square", 0.03f, -1, 3.9f);
+                Uzak(b, 2200);
+            });
+            Kaydet(d, "ortamSandalye", 0.6f, b =>
+            {
+                Ton(b, 820, 0.45f, "triangle", 0.07f, 1250, 0.02f);
+                Gurultu(b, 0.3f, "bandpass", 700, 0.05f, 500, 3);
+                Uzak(b, 2500);
+            });
+            Kaydet(d, "ortamKupa", 0.5f, b =>
+            {
+                Ton(b, 1850, 0.25f, "sine", 0.06f); Ton(b, 2930, 0.18f, "sine", 0.035f); Ton(b, 4100, 0.12f, "sine", 0.02f);
+                Ton(b, 140, 0.08f, "sine", 0.12f, 90); Gurultu(b, 0.03f, "lowpass", 800, 0.08f);
+                Uzak(b, 4500);
+            });
+            // Havalimanı anons çanı (ding-dong)
+            Kaydet(d, "ortamAnons", 2.6f, b =>
+            {
+                foreach (var (f, t) in new[] { (659f, 0f), (523f, 0.55f) })
+                {
+                    Ton(b, f, 1.6f, "sine", 0.12f, -1, t); Ton(b, f * 2, 0.9f, "sine", 0.04f, -1, t); Ton(b, f * 3.01f, 0.5f, "sine", 0.015f, -1, t);
+                }
+                Uzak(b, 3000);
+            });
+            // Sürekli mırıltı: havalandırma ve uzaktan konuşma uğultusu; sonu başına bağlanır
+            int n = 8 * SR, bindir = SR;
+            var m = new float[n + bindir];
+            var lp = new Biquad(); lp.Ayarla("lowpass", 260, 0);
+            var bp = new Biquad(); bp.Ayarla("bandpass", 450, 0.9);
+            double kahve = 0;
+            for (int i = 0; i < m.Length; i++)
+            {
+                double t = (double)i / SR;
+                double w = rnd.NextDouble() * 2 - 1;
+                kahve = kahve * 0.995 + w * 0.05;
+                double konusma = bp.Isle(w) * (0.5 + 0.5 * Math.Sin(2 * Math.PI * 0.7 * t + Math.Sin(2 * Math.PI * 0.23 * t) * 2)) * (0.6 + 0.4 * Math.Sin(2 * Math.PI * 3.1 * t));
+                m[i] = (float)(lp.Isle(kahve) * 0.9 + konusma * 0.18) * 0.15f;   // oyun seslerinin çok altında
+            }
+            var dongu = new float[n];
+            for (int i = 0; i < n; i++) dongu[i] = m[i];
+            for (int i = 0; i < bindir; i++) { float a = (float)i / bindir; dongu[i] = m[i] * a + m[n + i] * (1 - a); }
+            d["ortamMirilti"] = dongu;
+        }
+
         /// <summary>Oyundaki tüm sesler, adlarıyla.</summary>
         public static Dictionary<string, float[]> HepsiniUret()
         {
@@ -180,6 +289,11 @@ namespace BorsaciPanigi
             });
             // Öğütücüden dökülen kâğıt şeritlerinin hışırtısı
             Kaydet(d, "serit", 0.7f, b => { for (int i = 0; i < 10; i++) Gurultu(b, 0.035f, "highpass", 3500, 0.1f, -1, 1, i * 0.055f + (float)rnd.NextDouble() * 0.02f); });
+            // Masaya kayan kâğıt: yükselen hışırtı ve yumuşak bir tok
+            Kaydet(d, "kagit", 0.45f, b => { Gurultu(b, 0.32f, "bandpass", 1400, 0.22f, 3800, 1.2f); Gurultu(b, 0.1f, "lowpass", 500, 0.15f, -1, 1, 0.28f); });
+            OrtamUret(d);
+            // Tüplü televizyon açılışı: tok, cızırtı ve tiz ıslık
+            Kaydet(d, "tvAc", 0.8f, b => { Ton(b, 70, 0.2f, "sine", 0.3f, 40); Gurultu(b, 0.5f, "bandpass", 3000, 0.12f, 1500, 0.8f, 0.05f); Ton(b, 7800, 0.7f, "sine", 0.02f, -1, 0.05f); });
             return d;
         }
     }
@@ -190,13 +304,19 @@ namespace BorsaciPanigi
     /// </summary>
     public static class Ses
     {
-        static AudioSource tek, ugultuK, sirenK, zilK;
-        static float ugHedef, sirHedef, zilHedef;
+        static AudioSource tek, ugultuK, sirenK, zilK, muzikK, miriltiK;
+        static AudioSource[] ortamK;
+        static float ugHedef, sirHedef, zilHedef, muzikHedef, miriltiHedef;
+        const float MUZIK = 0.35f;   // menü müziğinin tam sesi (Ayarlar → Müzik ile çarpılır)
+        // Ofis seslerinin tam sesi (Ayarlar → Ofis sesleri ile çarpılır): oyun efektlerinin aşağı yukarı onda biri, rahatsız etmesin
+        const float ORTAM = 1f, MIRILTI = 0.5f;
         static readonly Dictionary<string, AudioClip> klipler = new Dictionary<string, AudioClip>();
         public static bool acik = true;
         public static float anaSes = 0.7f;
-        /// <summary>Döngü seslerinin (uğultu, siren, zil) çarpanı: Ayarlar → Müzik ve uğultu.</summary>
-        public static float dongu = 1;
+        /// <summary>Menü müziğinin çarpanı: Ayarlar → Müzik (0: kapalı).</summary>
+        public static float muzikSes = 1;
+        /// <summary>Oyun içi ofis seslerinin (floresan uğultusu, mırıltı, uzaktan klavye, telefon...) çarpanı: Ayarlar → Ofis sesleri.</summary>
+        public static float ortamSes = 0.6f;
 
         public static void Kur(Transform ebeveyn, AudioClip[] hazir)
         {
@@ -219,6 +339,19 @@ namespace BorsaciPanigi
             ugultuK = Dongu(kok, klipler["ugultu"]);
             sirenK = Dongu(kok, klipler["siren"]);
             zilK = Dongu(kok, klipler["zil"]);
+            if (!klipler.TryGetValue("menuMuzigi", out var mz))
+            {
+                var b = MuzikSentez.Uret();
+                mz = AudioClip.Create("menuMuzigi", b.Length, 1, MuzikSentez.SR, false);
+                mz.SetData(b, 0);
+                klipler["menuMuzigi"] = mz;
+            }
+            muzikK = Dongu(kok, mz);
+            muzikK.Stop();
+            miriltiK = Dongu(kok, klipler["ortamMirilti"]);
+            ortamK = new AudioSource[4];
+            for (int i = 0; i < ortamK.Length; i++) { ortamK[i] = kok.AddComponent<AudioSource>(); ortamK[i].playOnAwake = false; ortamK[i].spatialBlend = 0; }
+            for (int i = 0; i < ortamSonraki.Length; i++) ortamSonraki[i] = -1;
             AudioListener.volume = acik ? anaSes : 0;
         }
 
@@ -226,7 +359,9 @@ namespace BorsaciPanigi
         {
             "ugultu", "siren", "zil", "yumruk", "ogut", "sikisma", "dan", "vin", "tok", "klink", "hisirti", "tekme", "sicrama",
             "sartelAc", "sartelKapa", "adimlar", "duduk", "jingle", "ahize", "kazandi", "kaybetti", "bip330", "bip440", "bip660", "bip990", "bip1400",
-            "faks", "serit",
+            "faks", "serit", "kagit", "tvAc",
+            "ortamKlavye1", "ortamKlavye2", "ortamKlavye3", "ortamTelefon", "ortamKagit", "ortamZimba", "ortamFotokopi",
+            "ortamSandalye", "ortamKupa", "ortamAnons", "ortamMirilti",
         };
 
         static IEnumerable<string> EksikAdlar()
@@ -246,10 +381,64 @@ namespace BorsaciPanigi
         public static void Guncelle(float dt)
         {
             if (tek == null) return;
-            ugultuK.volume += (ugHedef * dongu - ugultuK.volume) * (1 - Mathf.Exp(-dt / 0.05f));
-            sirenK.volume += (sirHedef * dongu - sirenK.volume) * (1 - Mathf.Exp(-dt / 0.08f));
-            zilK.volume += (zilHedef * dongu - zilK.volume) * (1 - Mathf.Exp(-dt / 0.01f));
+            // Floresan uğultusu ofis sesleriyle birlikte ayarlanır; siren ve telefon zili oyun uyarısıdır, yalnızca genel sesle kısılır
+            ugultuK.volume += (ugHedef * ortamSes - ugultuK.volume) * (1 - Mathf.Exp(-dt / 0.05f));
+            sirenK.volume += (sirHedef - sirenK.volume) * (1 - Mathf.Exp(-dt / 0.08f));
+            zilK.volume += (zilHedef - zilK.volume) * (1 - Mathf.Exp(-dt / 0.01f));
+            miriltiK.volume += (miriltiHedef * MIRILTI * ortamSes - miriltiK.volume) * (1 - Mathf.Exp(-dt / 0.8f));
+            OrtamCal();
+            // Müzik yavaşça girer ve söner; tamamen sönünce durur, sonraki girişte baştan başlar
+            muzikK.volume += (muzikHedef * MUZIK * muzikSes - muzikK.volume) * (1 - Mathf.Exp(-dt / (muzikHedef > 0 ? 0.5f : 0.8f)));
+            bool duyulur = muzikHedef * muzikSes > 0;
+            if (duyulur && !muzikK.isPlaying) { muzikK.volume = 0; muzikK.Play(); }
+            else if (!duyulur && muzikK.isPlaying && muzikK.volume < 0.002f) muzikK.Stop();
         }
+
+        // ---- Ofis ortamı ----
+        // (ad, en kısa ve en uzun aralık sn, güç, elektrik gerekir mi): elektrik kesilince klavye ve fotokopi susar
+        static readonly (string ad, float min, float max, float guc, bool elektrik)[] ORTAM_SESLERI =
+        {
+            ("ortamKlavye1", 4, 10, 0.55f, true), ("ortamKlavye2", 5, 13, 0.5f, true), ("ortamKlavye3", 6, 15, 0.5f, true),
+            ("ortamTelefon", 28, 60, 0.45f, false), ("ortamKagit", 10, 24, 0.5f, false), ("ortamZimba", 20, 45, 0.45f, false),
+            ("ortamFotokopi", 50, 100, 0.45f, true), ("ortamSandalye", 16, 38, 0.4f, false), ("ortamKupa", 18, 40, 0.45f, false),
+            ("ortamAnons", 35, 70, 0.6f, false),
+        };
+        static readonly float[] ortamSonraki = new float[ORTAM_SESLERI.Length];
+        static bool ortamAcik, ortamElektrik, ortamHavalimani;
+        static int ortamSira;
+        /// <summary>Test için: çalınan ofis sesi sayısı ve sürekli mırıltının şimdiki sesi.</summary>
+        public static int ortamSayac;
+        public static float MiriltiSes => miriltiK != null ? miriltiK.volume : 0;
+
+        /// <summary>Ofis ortamının durumu (her kare): oyun sürüyor mu, elektrik var mı, mekan havalimanı mı.</summary>
+        public static void Ortam(bool oyunda, bool elektrik, MekanTur mekan)
+        {
+            ortamAcik = oyunda; ortamElektrik = elektrik; ortamHavalimani = mekan == MekanTur.Havalimani;
+            miriltiHedef = oyunda ? (elektrik ? 1 : 0.35f) : 0;   // karanlıkta havalandırma durur, konuşma uğultusu kalır
+        }
+
+        static void OrtamCal()
+        {
+            float simdi = Time.unscaledTime;
+            for (int i = 0; i < ORTAM_SESLERI.Length; i++)
+            {
+                var s = ORTAM_SESLERI[i];
+                bool uygun = ortamAcik && (!s.elektrik || ortamElektrik) && (s.ad != "ortamAnons" || ortamHavalimani);
+                // Uygun değilken saat ileri kurulur: oyuna girince sesler hemen değil, kendi aralıklarıyla gelir
+                if (!uygun || ortamSonraki[i] < 0) { ortamSonraki[i] = simdi + UnityEngine.Random.Range(s.min * 0.3f, s.max); continue; }
+                if (simdi < ortamSonraki[i]) continue;
+                ortamSonraki[i] = simdi + UnityEngine.Random.Range(s.min, s.max);
+                if (ortamSes <= 0 || !klipler.TryGetValue(s.ad, out var c)) continue;
+                var k = ortamK[ortamSira++ % ortamK.Length];
+                k.panStereo = UnityEngine.Random.Range(-0.7f, 0.7f);   // ofisin farklı köşelerinden
+                k.PlayOneShot(c, s.guc * UnityEngine.Random.Range(0.55f, 1f) * ORTAM * ortamSes);
+                ortamSayac++;
+            }
+        }
+
+        /// <summary>Menü müziğinin seviyesi: 1 menülerde, kısık (0.5) faksta, 0 oyunda.</summary>
+        public static void Muzik(float seviye) => muzikHedef = seviye;
+        public static bool MuzikCaliyor => muzikK != null && muzikK.isPlaying && muzikK.volume > 0.01f;
 
         static void Cal(string ad, float hacim = 1)
         {
@@ -281,6 +470,8 @@ namespace BorsaciPanigi
         public static void Kaybetti() => Cal("kaybetti");
         public static void Faks() => Cal("faks");
         public static void Serit() => Cal("serit", 0.8f);
+        public static void Kagit(float h = 1) => Cal("kagit", h);
+        public static void TvAc() => Cal("tvAc");
 
         public static bool AcKapa()
         {

@@ -90,6 +90,34 @@ namespace BorsaciPanigi.EditorAraclari
             }
         }
 
+        /// <summary>
+        /// Kırmızı telefonun modeli bej geliyor: dokusu aynı kalır, kendi malzemesinin rengi kırmızı çarpandır
+        /// (shader dokuyu renkle çarpar; Selin'in masasındaki aynı model bej kalır).
+        /// </summary>
+        static void TelefonuKirmiziYap(Oyun oyun)
+        {
+            if (oyun.ahize == null) return;
+            string yol = $"{KOK}/Materyaller/PsxOfis_deskphone_Kirmizi.mat";
+            foreach (var r in oyun.ahize.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith("PsxOfis_deskphone") || !mats[i].HasProperty("_Color")) continue;
+                    var kirmizi = AssetDatabase.LoadAssetAtPath<Material>(yol);
+                    if (kirmizi == null)
+                    {
+                        kirmizi = new Material(mats[i]);
+                        AssetDatabase.CreateAsset(kirmizi, yol);
+                    }
+                    kirmizi.SetColor("_Color", new Color(1f, 0.16f, 0.13f, 1));
+                    EditorUtility.SetDirty(kirmizi);
+                    mats[i] = kirmizi;
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
         /// <summary>Masadaki telefonun kablosu masaya yapışık duruyor: ekranlar gibi derinlikte bir tık öne alınır (yeri değişmez).</summary>
         static void TelefonOfseti(Oyun oyun)
         {
@@ -300,6 +328,37 @@ namespace BorsaciPanigi.EditorAraclari
             if (eksik > 0) Debug.LogWarning($"[SahneInsaci] Müfettişin {eksik} kemiği bulunamadı");
         }
 
+        /// <summary>
+        /// İşlevsiz düz kutular kalkar: Kesintron'un arşivdeki iki "çöp torbası", Firar'ın iki "bavulu" ve küplerden bekleme
+        /// koltuğu, sunucu odasındaki "kablo yığını" yalnızca renkli küptü, ne oldukları anlaşılmıyordu.
+        /// Yerine model konmuşsa (içinde küp olmayan bir mesh varsa) dokunulmaz.
+        /// </summary>
+        static void KutuDekorlariSil(Transform K)
+        {
+            foreach (var (grup, ad) in new[] { ("Mekan_KontrolOdasi", "Torba"), ("Mekan_Havalimani", "Bavul"), ("Mekan_Havalimani", "KoltukSirasi"), ("SunucuOdasi", "KabloYigini") })
+            {
+                var g = K.Find(grup);
+                if (g == null) continue;
+                foreach (var t in g.Cast<Transform>().Where(t => t.name == ad).ToList())
+                {
+                    var meshler = t.GetComponentsInChildren<MeshFilter>(true);
+                    if (meshler.Length > 0 && meshler.All(m => m.sharedMesh != null && m.sharedMesh.name == "Kup")) Object.DestroyImmediate(t.gameObject);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Oyunun bütün sesleri WAV olarak (Sesler/), menü müziği dahil. Var olan WAV'a dokunulmaz (kendi kaydınla değiştirebilirsin);
+        /// müzik yalnızca dosyası yoksa üretilir (birkaç saniye sürer).
+        /// </summary>
+        static AudioClip[] SesKlipleri()
+        {
+            var sesler = SesSentez.HepsiniUret().Select(kv => Varlik.Wav(kv.Key, kv.Value, SesSentez.SR)).ToList();
+            var muzik = AssetDatabase.LoadAssetAtPath<AudioClip>($"{KOK}/Sesler/menuMuzigi.wav") ?? Varlik.Wav("menuMuzigi", MuzikSentez.Uret(), MuzikSentez.SR);
+            sesler.Add(muzik);
+            return sesler.ToArray();
+        }
+
         /// <summary>Cuma 17:57 planının bütün düzeltmeleri (kurulumun sonunda ya da elle düzenlenen sahnenin üstünde).</summary>
         public static void AtlasDuzelt(Transform K, Oyun oyun)
         {
@@ -307,6 +366,7 @@ namespace BorsaciPanigi.EditorAraclari
             var kapali = K.GetComponentsInChildren<Transform>(true).Where(t => !t.gameObject.activeSelf).Select(t => t.gameObject).ToList();
             foreach (var g in kapali) g.SetActive(true);
             EkranlariYerlestir(oyun);
+            TelefonuKirmiziYap(oyun);
             TelefonOfseti(oyun);
             KopyalariBagla(K, oyun);
             SeritleriAyir(K);
@@ -314,7 +374,9 @@ namespace BorsaciPanigi.EditorAraclari
             OgutucuLediniOturt(oyun);
             DamacanaAgziAsagi(oyun.damacanaPrefab);
             KoseIsimasiniKapat();
+            oyun.sesKlipleri = SesKlipleri();   // yeni sesler ve menü müziği bu sahnede de hazır olsun
             CalisanKollari();
+            KutuDekorlariSil(K);
             MufettisYuruyusu(oyun);
             foreach (var g in kapali) g.SetActive(false);
         }

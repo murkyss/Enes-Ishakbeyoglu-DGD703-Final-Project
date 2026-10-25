@@ -144,6 +144,7 @@ namespace BorsaciPanigi.EditorAraclari
             }
 
             EkranlariYerlestir(oyun);
+            TelefonuKirmiziYap(oyun);
             TelefonOfseti(oyun);
             OgutucuLediniOturt(oyun);
             DamacanaAgziAsagi(oyun.damacanaPrefab);

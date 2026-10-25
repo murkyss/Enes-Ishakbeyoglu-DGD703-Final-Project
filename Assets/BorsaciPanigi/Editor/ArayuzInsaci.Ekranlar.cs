@@ -227,8 +227,8 @@ namespace BorsaciPanigi.EditorAraclari
         }
 
         // ===================== Ayarlar (sarı talep formu) =====================
-        static readonly int[] AYAR_CETVEL = { 1, 2, 5, 8 };
-        static readonly int[] AYAR_KUTU_SAYISI = { 0, 0, 2, 3, 0, 2, 3, 0, 2 };
+        static readonly int[] AYAR_CETVEL = { 1, 2, 3, 6, 9 };
+        static readonly int[] AYAR_KUTU_SAYISI = { 0, 0, 0, 2, 3, 0, 2, 3, 0, 2 };
 
         static void AyarKur(RectTransform kok)
         {
@@ -236,7 +236,7 @@ namespace BorsaciPanigi.EditorAraclari
             ArkaPlan("ayar.arka", e);
             var form = Parca("ayar.form");
             var top = Doku("AyarDugmesi", () => DaireUret(64, Hx("#1d47c9"), Hx("#111111"), 7));
-            for (int r = 1; r <= 9; r++)
+            for (int r = 1; r <= AYAR_KUTU_SAYISI.Length; r++)
             {
                 var s = O($"ayar.r{r}");
                 var v = Panel($"ayar.r{r}.vurgu", form, s.x - 14, s.y, s.w + 28, s.h, Hx("#ff3c9e", 0.28f));

@@ -52,7 +52,9 @@ namespace BorsaciPanigi
         public static void Bagla(ArayuzBaglanti b)
         {
             B = b;
-            onceki.Clear(); taban.Clear(); tabanBoy.Clear(); bantGen.Clear();
+            onceki.Clear(); taban.Clear(); tabanBoy.Clear(); bantGen.Clear(); asilBoy.Clear(); sigacak.Clear();
+            Canvas.preWillRenderCanvases -= SigdirBekleyenler;
+            Canvas.preWillRenderCanvases += SigdirBekleyenler;
             fisler.Clear(); altyaziZaman = 0; flasT = 0; mektupT = 99;
             oyunMat = new Material(b.doyumMateryali);
             griMat = new Material(b.doyumMateryali);
@@ -84,7 +86,92 @@ namespace BorsaciPanigi
             if (t.GetComponent<BuyukHarf>() != null) metin = metin.ToUpper(TR);
             if (onceki.TryGetValue(t, out var e) && e == metin) return;
             onceki[t] = metin;
+            if (asilBoy.TryGetValue(t, out int boy)) t.fontSize = boy;   // yerleşimi hesaplayan kod asıl boyla ölçsün
             t.text = metin;
+            sigacak.Add(t);
+        }
+
+        static readonly Dictionary<Text, int> asilBoy = new Dictionary<Text, int>();
+        static readonly HashSet<Text> sigacak = new HashSet<Text>();
+
+        /// <summary>Bu karede değişen yazılar, kod kutularını yerleştirdikten sonra (çizimden hemen önce) sığdırılır.</summary>
+        static void SigdirBekleyenler()
+        {
+            if (sigacak.Count == 0) return;
+            foreach (var t in sigacak) if (t != null) Sigdir(t);
+            sigacak.Clear();
+        }
+
+        /// <summary>
+        /// Yazının üstünde durduğu zemin: kendinden önce çizilen kardeşler ya da üst nesneler arasında, yazının tasarımdaki
+        /// kutusunu içine alan ilk görsel (kart, levha, kutu). Kayan bantlar gibi kırpılan yazıların zemini yoktur.
+        /// Görsel gölgesiyle birlikte kartın kutusundan büyükse (görselsiz bir parçanın "Resim"i) alan o parçanın kutusudur.
+        /// </summary>
+        public static RectTransform Zemin(Text t)
+        {
+            if (t.GetComponentInParent<RectMask2D>(true) != null || t.GetComponentInParent<Mask>(true) != null) return null;
+            var tr = t.rectTransform;
+            var k = new Vector3[4]; tr.GetWorldCorners(k);
+            bool Uygun(Transform x, out Graphic g)
+            {
+                g = x.GetComponent<Graphic>();
+                if (g == null || g is Text || !g.enabled || !x.gameObject.activeSelf || g.color.a < 0.05f) return false;
+                var zr = (RectTransform)x;
+                var r = zr.rect; r.min -= Vector2.one * 2; r.max += Vector2.one * 2;
+                foreach (var p in k) if (!r.Contains(zr.InverseTransformPoint(p))) return false;
+                return true;
+            }
+            RectTransform Alan(Graphic g)
+            {
+                var z = g.rectTransform;
+                if (z.parent is RectTransform p && p.GetComponent<Graphic>() == null)
+                {
+                    var pk = new Vector3[4]; p.GetWorldCorners(pk);
+                    if (pk.All(q => z.rect.Contains(z.InverseTransformPoint(q))) && k.All(q => p.rect.Contains(p.InverseTransformPoint(q)))) return p;
+                }
+                return z;
+            }
+            for (Transform c = t.transform; c.parent != null; c = c.parent)
+            {
+                var p = c.parent;
+                for (int i = c.GetSiblingIndex() - 1; i >= 0; i--)
+                    if (Uygun(p.GetChild(i), out var g)) return Alan(g);
+                if (Uygun(p, out var u)) return Alan(u);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Yazı zemininden taşıyorsa harfleri küçültür (en çok %60'a): tek satırlıklar yana, çok satırlıklar aşağı taşmasın.
+        /// Kenar payı yazının tasarımdaki payıdır (en az 4). Metin kısalınca asıl boyuna döner.
+        /// </summary>
+        public static void Sigdir(Text t)
+        {
+            if (!asilBoy.TryGetValue(t, out int boy)) asilBoy[t] = boy = t.fontSize;
+            t.fontSize = boy;
+            if (string.IsNullOrEmpty(t.text) || t.resizeTextForBestFit) return;
+            var zt = Zemin(t);
+            if (zt == null) return;
+            var tr = t.rectTransform; var zr = zt.rect;
+            Vector2 a = zt.InverseTransformPoint(tr.TransformPoint(tr.rect.min)), b = zt.InverseTransformPoint(tr.TransformPoint(tr.rect.max));
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y1 = Mathf.Max(a.y, b.y);
+            float olcek = zt.InverseTransformVector(tr.TransformVector(Vector3.right)).magnitude;   // yazı biriminden zemin birimine
+            float pay = Mathf.Clamp(Mathf.Min(x0 - zr.xMin, zr.xMax - x1), 4, 40);
+            int enAz = Mathf.Max(8, Mathf.RoundToInt(boy * 0.6f));
+            if (t.horizontalOverflow == HorizontalWrapMode.Overflow)
+            {
+                float gen = t.preferredWidth * olcek;
+                int h = (int)t.alignment % 3;   // 0 sol, 1 orta, 2 sağ
+                float sol = h == 0 ? x0 : h == 1 ? (x0 + x1 - gen) / 2 : x1 - gen;
+                float tas = Mathf.Max(0, zr.xMin + pay - sol) + Mathf.Max(0, sol + gen - (zr.xMax - pay));
+                if (tas > 0.5f && gen > 1) t.fontSize = Mathf.Max(enAz, Mathf.FloorToInt(boy * (gen - tas) / gen));
+            }
+            else
+            {
+                // Çok satırlı: üstten başlayıp zeminin altına (payıyla) taşmasın
+                float alan = (y1 - (zr.yMin + pay)) / olcek;
+                while (t.fontSize > enAz && t.preferredHeight > alan) t.fontSize--;
+            }
         }
 
         static void Renk(string ad, Color c) { var g = B.C<Graphic>(ad); if (g != null) g.color = c; }
@@ -128,6 +215,9 @@ namespace BorsaciPanigi
             if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son");
             oyunMat.SetFloat("_Doyum", 1);
             oyunMat.SetFloat("_Parlaklik", 1);
+            // Menü müziği: ana menü, şema, hikaye ve menüden açılan ayarlarda; faksta kısık; oyunda, duraklatmada ve gazetede susar
+            if (ekran != "gecis")
+                Ses.Muzik(ekran == "ana" || ekran == "sema" || ekran == "hikaye" || (ekran == "ayar" && ayarDonus != "duraklat") ? 1 : ekran == "faks" ? 0.5f : 0);
             switch (ekran)
             {
                 case "ana": AnaYenile(); break;
@@ -729,14 +819,16 @@ namespace BorsaciPanigi
         // ===================== Ayarlar =====================
 
         static string ayarDonus = "ana";
-        static (int, int, bool, int, int, bool, int, float, bool) ayarYedek;
-        static readonly int[] CETVEL = { 1, 2, 5, 8 };
-        static readonly int[] KUTU = { 0, 0, 2, 3, 0, 2, 3, 0, 2 };
+        static (int, int, int, bool, int, int, bool, int, float, bool) ayarYedek;
+        // Satırlar: 1 genel ses, 2 müzik, 3 ofis sesleri, 4 konuşma, 5 PSX, 6 CRT, 7 sarsıntı, 8 çakar, 9 fare, 10 ters
+        static readonly int[] CETVEL = { 1, 2, 3, 6, 9 };
+        static readonly int[] KUTU = { 0, 0, 0, 2, 3, 0, 2, 3, 0, 2 };
+        static int AyarSatirSayisi => KUTU.Length;
 
         public static void AyarAc(string donus)
         {
             ayarDonus = donus;
-            ayarYedek = (Tercihler.genelSes, Tercihler.muzik, Tercihler.konusma, Tercihler.psx, Tercihler.crt, Tercihler.sarsinti, Tercihler.cakar, Tercihler.fare, Tercihler.ters);
+            ayarYedek = (Tercihler.genelSes, Tercihler.muzik, Tercihler.ofis, Tercihler.konusma, Tercihler.psx, Tercihler.crt, Tercihler.sarsinti, Tercihler.cakar, Tercihler.fare, Tercihler.ters);
             ayarSec = 0; ayarOnceki = -1;
             Goster("ayar");
         }
@@ -745,18 +837,20 @@ namespace BorsaciPanigi
         {
             1 => Tercihler.genelSes / 100f,
             2 => Tercihler.muzik / 100f,
-            5 => Tercihler.crt / 100f,
+            3 => Tercihler.ofis / 100f,
+            6 => Tercihler.crt / 100f,
             _ => (Tercihler.fare - 1) / 9f,
         };
 
-        static string CetvelYazi(int r) => r == 8 ? Tercihler.fare.ToString("0.0", CultureInfo.InvariantCulture) : Mathf.RoundToInt(CetvelOran(r) * 100).ToString();
+        static string CetvelYazi(int r) => r == 9 ? Tercihler.fare.ToString("0.0", CultureInfo.InvariantCulture)
+            : (r == 2 || r == 3) && CetvelOran(r) == 0 ? "kapalı" : Mathf.RoundToInt(CetvelOran(r) * 100).ToString();
 
         static int KutuSecili(int r) => r switch
         {
-            3 => Tercihler.konusma ? 0 : 1,
-            4 => Tercihler.psx,
-            6 => Tercihler.sarsinti ? 0 : 1,
-            7 => Tercihler.cakar,
+            4 => Tercihler.konusma ? 0 : 1,
+            5 => Tercihler.psx,
+            7 => Tercihler.sarsinti ? 0 : 1,
+            8 => Tercihler.cakar,
             _ => Tercihler.ters ? 0 : 1,
         };
 
@@ -766,7 +860,7 @@ namespace BorsaciPanigi
         {
             if (ayarOnceki >= 0 && ayarOnceki != ayarSec) ArayuzAnimasyon.AyarSatir(ayarSec, ayarOnceki);
             ayarOnceki = ayarSec;
-            for (int r = 1; r <= 9; r++)
+            for (int r = 1; r <= AyarSatirSayisi; r++)
             {
                 Ac($"ayar.r{r}.vurgu", r - 1 == ayarSec);
                 if (Array.IndexOf(CETVEL, r) >= 0)
@@ -787,8 +881,9 @@ namespace BorsaciPanigi
             {
                 case 1: Tercihler.genelSes = Mathf.RoundToInt(oran * 20) * 5; break;
                 case 2: Tercihler.muzik = Mathf.RoundToInt(oran * 20) * 5; break;
-                case 5: Tercihler.crt = Mathf.RoundToInt(oran * 20) * 5; break;
-                case 8: Tercihler.fare = Mathf.Round((1 + oran * 9) * 2) / 2; break;
+                case 3: Tercihler.ofis = Mathf.RoundToInt(oran * 20) * 5; break;
+                case 6: Tercihler.crt = Mathf.RoundToInt(oran * 20) * 5; break;
+                case 9: Tercihler.fare = Mathf.Round((1 + oran * 9) * 2) / 2; break;
             }
             Tercihler.Uygula(); AyarYenile();
             if (CetvelOran(r) != eski) ArayuzAnimasyon.AyarTopuz(r, eski, CetvelOran(r), B.R($"ayar.r{r}.cetvel").sizeDelta.x);
@@ -799,11 +894,11 @@ namespace BorsaciPanigi
             int r = satir + 1;
             switch (r)
             {
-                case 3: Tercihler.konusma = k == 0; break;
-                case 4: Tercihler.psx = Mathf.Clamp(k, 0, 2); break;
-                case 6: Tercihler.sarsinti = k == 0; break;
-                case 7: Tercihler.cakar = Mathf.Clamp(k, 0, 2); break;
-                case 9: Tercihler.ters = k == 0; break;
+                case 4: Tercihler.konusma = k == 0; break;
+                case 5: Tercihler.psx = Mathf.Clamp(k, 0, 2); break;
+                case 7: Tercihler.sarsinti = k == 0; break;
+                case 8: Tercihler.cakar = Mathf.Clamp(k, 0, 2); break;
+                case 10: Tercihler.ters = k == 0; break;
                 default: return;
             }
             Ses_(660);
@@ -822,7 +917,7 @@ namespace BorsaciPanigi
         static void AyarDegistir(int yon)
         {
             int r = ayarSec + 1;
-            if (Array.IndexOf(CETVEL, r) >= 0) CetvelAyarla(r, CetvelOran(r) + yon * (r == 8 ? 0.5f / 9f : 0.05f));
+            if (Array.IndexOf(CETVEL, r) >= 0) CetvelAyarla(r, CetvelOran(r) + yon * (r == 9 ? 0.5f / 9f : 0.05f));
             else KutuSec(ayarSec, (KutuSecili(r) + yon + KUTU[r - 1]) % KUTU[r - 1]);
             Ses_(440);
         }
@@ -832,15 +927,15 @@ namespace BorsaciPanigi
         static void AyarVazgec()
         {
             Ses_(440);
-            (Tercihler.genelSes, Tercihler.muzik, Tercihler.konusma, Tercihler.psx, Tercihler.crt, Tercihler.sarsinti, Tercihler.cakar, Tercihler.fare, Tercihler.ters) = ayarYedek;
+            (Tercihler.genelSes, Tercihler.muzik, Tercihler.ofis, Tercihler.konusma, Tercihler.psx, Tercihler.crt, Tercihler.sarsinti, Tercihler.cakar, Tercihler.fare, Tercihler.ters) = ayarYedek;
             Tercihler.Uygula();
             Goster(ayarDonus);
         }
 
         static void AyarGirdi()
         {
-            if (Yukari) { ayarSec = (ayarSec + 8) % 9; AyarYenile(); Ses_(440); }
-            if (Asagi) { ayarSec = (ayarSec + 1) % 9; AyarYenile(); Ses_(440); }
+            if (Yukari) { ayarSec = (ayarSec + AyarSatirSayisi - 1) % AyarSatirSayisi; AyarYenile(); Ses_(440); }
+            if (Asagi) { ayarSec = (ayarSec + 1) % AyarSatirSayisi; AyarYenile(); Ses_(440); }
             if (Sola) AyarDegistir(-1);
             if (Saga) AyarDegistir(1);
             if (Tamam) AyarKaydet();

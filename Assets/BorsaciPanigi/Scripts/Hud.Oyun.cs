@@ -15,7 +15,7 @@ namespace BorsaciPanigi
         const int AZAMI_SUPHE = 5;
         static readonly float[] supheAnim = new float[AZAMI_SUPHE];
         static int oncekiSuphe;
-        static float telsizSag;
+        static float telsizSag, kesintiGen;
 
         static readonly Dictionary<string, string> KONUSAN_RENK = new Dictionary<string, string>
         {
@@ -33,9 +33,24 @@ namespace BorsaciPanigi
             ty.anchoredPosition = new Vector2(-16, 0);
             CerceveyiYay("hud.telsiz.cerceve");
             CerceveyiYay("faks.t.cerceve");
+            // "ELEKTRİK YOK" levhası alt yazısı sığmazsa yana genişler; yazılar ve çerçeve levhayla birlikte uzar
+            foreach (var ad in new[] { "olay.kesinti.b", "olay.kesinti.s", "olay.kesinti.cerceve" }) YatayYay(ad);
+            CerceveyiYay("olay.kesinti.cerceve");
+            kesintiGen = B.R("olay.kesinti").sizeDelta.x;
             var h = B.R("hud.hedef"); h.pivot = Vector2.zero;
             var i = B.R("hud.istem"); i.pivot = new Vector2(0, 1);
             oncekiSuphe = 0;
+        }
+
+        /// <summary>Parçayı ebeveyninin genişliğine bağlar (kenar boşlukları aynı kalır), ebeveyn genişleyince o da genişler.</summary>
+        static void YatayYay(string ad)
+        {
+            var r = B.R(ad);
+            if (r == null || !(r.parent is RectTransform p)) return;
+            float w = p.rect.width;
+            float sol = r.offsetMin.x + r.anchorMin.x * w, sag = r.offsetMax.x + r.anchorMax.x * w - w;
+            r.anchorMin = new Vector2(0, r.anchorMin.y); r.anchorMax = new Vector2(1, r.anchorMax.y);
+            r.offsetMin = new Vector2(sol, r.offsetMin.y); r.offsetMax = new Vector2(sag, r.offsetMax.y);
         }
 
         /// <summary>Dört çizgiden oluşan çerçeveyi kutunun boyuna bağlar (kutu büyüyünce çizgiler de gelsin).</summary>
@@ -81,12 +96,20 @@ namespace BorsaciPanigi
             KONUSAN_RENK.TryGetValue(kim.ToUpper(TR), out var renk);
             Renk("hud.altyazi.kimArka", H(renk ?? "#d0141f"));
             var soz = B.T("hud.altyazi.soz");
+            float kw = kim != "" ? Gen("hud.altyazi.kim") + 28 : 0;
+            // Uzun söz sol alttaki pager'ın altına girmesin: ortalı kutu pager'ın sağ kenarına kadar genişler, gerisi alt satıra iner
+            float pay = 0;
+            var pg = B.R("hud.pager"); var ak = B.R("hud.altyazi");
+            if (pg != null && ak != null && pg.gameObject.activeInHierarchy)
+            {
+                var k = new Vector3[4]; pg.GetWorldCorners(k);
+                pay = Mathf.Max(0, ak.InverseTransformPoint(k[2]).x - ak.rect.xMin + 16);
+            }
             soz.horizontalOverflow = HorizontalWrapMode.Overflow;
-            float sw = Mathf.Min(1060, soz.preferredWidth);
+            float sw = Mathf.Min(1060, soz.preferredWidth, 1200 - 2 * pay - kw - 36);
             soz.horizontalOverflow = HorizontalWrapMode.Wrap;
             soz.rectTransform.sizeDelta = new Vector2(sw, soz.rectTransform.sizeDelta.y);
             float sh = Mathf.Max(48, soz.preferredHeight + 20);
-            float kw = kim != "" ? Gen("hud.altyazi.kim") + 28 : 0;
             float top = kw + sw + 36;
             float x0 = (1200 - top) / 2;
             Yerlestir("hud.altyazi.kimArka", x0, 0, kw, sh);
@@ -408,6 +431,8 @@ namespace BorsaciPanigi
                 Yaz("olay.kesinti.s", o.kesintiKalan > 0
                     ? $"planlı kesinti — {Mathf.CeilToInt(o.kesintiKalan)} sn" + (mf.faz == "iceride" && mf.fener ? " — müfettiş fenerle içeride" : "")
                     : "şartel attı — sunucu odasındaki sigorta kutusu");
+                var ks = B.T("olay.kesinti.s");
+                B.R("olay.kesinti").sizeDelta = new Vector2(Mathf.Max(kesintiGen, ks.preferredWidth + 48), B.R("olay.kesinti").sizeDelta.y);
             }
             // Floresan titremesi çizgileri (olay.titre0/1) kapalı: karanlıkta ekranın ortasında çizgi gibi duruyorlardı
 

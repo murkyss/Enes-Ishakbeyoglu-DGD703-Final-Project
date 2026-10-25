@@ -425,7 +425,6 @@ namespace BorsaciPanigi.EditorAraclari
                 AE(SabitTur.Sunucu, i, raf, rx - 0.52f, 0, zc - 0.36f, rx + 0.5f, 2.05f, zc + 0.36f);
             }
             AK("KabloKanali", sunucu, rx, 2.05f, 6.6f, 0.4f, 0.08f, 3.6f, Metal);
-            AK("KabloYigini", sunucu, 11.2f, 0, 5.0f, 0.8f, 0.2f, 0.5f, Koyu);
             AK("UPS", sunucu, 10.2f, 0, 8.4f, 0.8f, 0.5f, 0.6f, M("UPS", 0.2f, 0.2f, 0.22f), true);
             // Şartel: sunucu odasının kuzey duvarında (HTML koordinatıyla, eski kodun aynısı)
             var st = new Vector3(11.4f, 1.45f, -8.9f);
@@ -592,9 +591,6 @@ namespace BorsaciPanigi.EditorAraclari
             }
             AK("YuksekGerilim", g, 9.43f, 2.25f, 6.5f, 0.02f, 0.3f, 0.4f, sari);
             AK("YuksekGerilimIsareti", g, 9.405f, 2.32f, 6.5f, 0.02f, 0.14f, 0.08f, Koyu);
-            var torba = M("CopTorbasi", 0.2f, 0.22f, 0.24f);
-            AK("Torba", g, 10.8f, 0, 3.0f, 0.5f, 0.6f, 0.45f, torba, true);
-            AK("Torba", g, 11.4f, 0, 2.5f, 0.45f, 0.5f, 0.45f, torba, true);
 
             return new MekanKaydi
             {
@@ -623,22 +619,6 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Govde", cam, 4.9f, 1.55f, 0.05f, 1.3f, 0.16f, 0.01f, ucak);
             AK("Kanat", cam, 4.9f, 1.5f, 0.06f, 0.35f, 0.06f, 0.01f, ucak);
             AK("Kuyruk", cam, 4.3f, 1.68f, 0.06f, 0.15f, 0.25f, 0.01f, ucak);
-
-            // Panonun altında üç kişilik bekleme koltuğu, kapı yanında bavullar
-            var koltuk = M("Koltuk", 0.2f, 0.3f, 0.55f);
-            var sira = AG("KoltukSirasi", g, 8.3f, 0, 0.55f);
-            AK("Kiris", sira, 8.3f, 0.36f, 0.55f, 1.9f, 0.05f, 0.45f, Metal);
-            AK("Ayak_1", sira, 7.45f, 0, 0.55f, 0.06f, 0.36f, 0.4f, Metal);
-            AK("Ayak_2", sira, 9.15f, 0, 0.55f, 0.06f, 0.36f, 0.4f, Metal);
-            for (int i = 0; i < 3; i++)
-            {
-                float x = 7.7f + i * 0.6f;
-                AK("Oturak", sira, x, 0.41f, 0.55f, 0.52f, 0.07f, 0.45f, koltuk);
-                AK("Sirtlik", sira, x, 0.45f, 0.33f, 0.52f, 0.45f, 0.06f, koltuk);
-            }
-            AC("KoltukCarpisma", sira, 7.35f, 0, 0.3f, 9.25f, 0.9f, 0.8f);
-            AK("Bavul", g, 5.55f, 0, 0.45f, 0.42f, 0.6f, 0.25f, M("Bavul", 0.7f, 0.15f, 0.12f), true);
-            AK("Bavul", g, 9.15f, 0, 1.15f, 0.3f, 0.45f, 0.2f, M("Bavul2", 0.12f, 0.15f, 0.3f), true);
 
             // Tavandan sarkan "KAPI 7" tabelası (müfettiş kapısının önünde)
             var tabela = AG("KapiTabelasi", g, 6.5f, 2.2f, 1.3f);

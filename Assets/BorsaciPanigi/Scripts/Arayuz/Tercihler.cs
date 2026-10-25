@@ -6,7 +6,8 @@ namespace BorsaciPanigi
     public static class Tercihler
     {
         public static int genelSes = 70;      // 0-100
-        public static int muzik = 100;        // döngü sesleri: uğultu, siren, zil
+        public static int muzik = 100;        // menü müziği; 0: kapalı
+        public static int ofis = 60;          // oyun içi ofis sesleri (uğultu, uzaktan klavye, telefon, fotokopi...); 0: kapalı
         public static bool konusma = true;    // macOS Yelda sesi
         public static int psx = 1;            // 0: 240p, 1: 300p (bölümün kendi ayarı), 2: 480p
         public static int crt = 40;           // tarama çizgisi yoğunluğu
@@ -27,6 +28,7 @@ namespace BorsaciPanigi
         {
             genelSes = PlayerPrefs.GetInt(K + "ses", genelSes);
             muzik = PlayerPrefs.GetInt(K + "muzik", muzik);
+            ofis = PlayerPrefs.GetInt(K + "ofis", ofis);
             konusma = PlayerPrefs.GetInt(K + "konusma", konusma ? 1 : 0) == 1;
             psx = PlayerPrefs.GetInt(K + "psx", psx);
             crt = PlayerPrefs.GetInt(K + "crt", crt);
@@ -40,6 +42,7 @@ namespace BorsaciPanigi
         {
             PlayerPrefs.SetInt(K + "ses", genelSes);
             PlayerPrefs.SetInt(K + "muzik", muzik);
+            PlayerPrefs.SetInt(K + "ofis", ofis);
             PlayerPrefs.SetInt(K + "konusma", konusma ? 1 : 0);
             PlayerPrefs.SetInt(K + "psx", psx);
             PlayerPrefs.SetInt(K + "crt", crt);
@@ -54,7 +57,8 @@ namespace BorsaciPanigi
         public static void Uygula()
         {
             Ses.anaSes = genelSes / 100f;
-            Ses.dongu = muzik / 100f;
+            Ses.muzikSes = muzik / 100f;
+            Ses.ortamSes = ofis / 100f;
             AudioListener.volume = Ses.acik ? Ses.anaSes : 0;
             if (Oyun.O != null && !Oyun.O.testModu) Konusma.etkin = konusma;
             if (!konusma) Konusma.Sustur();
