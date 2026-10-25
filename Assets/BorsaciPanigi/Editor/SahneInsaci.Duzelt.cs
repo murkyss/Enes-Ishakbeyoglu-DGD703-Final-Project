@@ -178,6 +178,7 @@ namespace BorsaciPanigi.EditorAraclari
         /// <summary>
         /// Hazır modellerin (ikinci UV kanalı olmayan meshler) malzemelerinde köşe ışıması kapatılır. Shader bu kanalı ışıma diye
         /// okuyor; kanal yokken sürücünün verdiği değerle masalar, çalışanlar, faks... karanlıkta kendi kendine parlıyordu.
+        /// Kanalı olan hazır modeller de (ışık haritası UV'si, ör. kahve makinesi) kapatılır; yalnızca koddan üretilen meshler ışır.
         /// Açık sahnedeki ve Prefablar/ altındaki bütün çiziciler taranır.
         /// </summary>
         static void KoseIsimasiniKapat()
@@ -191,8 +192,10 @@ namespace BorsaciPanigi.EditorAraclari
             {
                 var mesh = r is SkinnedMeshRenderer sm ? sm.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
                 if (mesh == null) continue;
+                // Hazır modelin (ya da Model_ kopyasının) ikinci UV kanalı ışık haritası içindir, ışıma değil (kahve makinesi parlıyordu)
+                bool hazir = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(mesh)) is ModelImporter || mesh.name.StartsWith("Model_");
                 foreach (var m in r.sharedMaterials)
-                    if (m != null && m.HasProperty("_KoseIsima")) (mesh.uv2.Length == 0 ? kapat : isikli).Add(m);
+                    if (m != null && m.HasProperty("_KoseIsima")) (hazir || mesh.uv2.Length == 0 ? kapat : isikli).Add(m);
             }
             foreach (var m in kapat)
             {

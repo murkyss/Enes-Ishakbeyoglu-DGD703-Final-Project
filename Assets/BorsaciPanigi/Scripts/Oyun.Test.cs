@@ -386,6 +386,12 @@ namespace BorsaciPanigi
             TestKonumP(6.5f, 1.2f, 0f, 0.0f);
             yield return Bekle(0.5f);
             yield return Foto("29_atlas_karanlik_fenersiz");
+            // Karanlıkta floresan titremesi çizgileri görünmemeli
+            yield return Bekle(0.3f);
+            if (GameObject.Find("olay.titre0") != null || GameObject.Find("olay.titre1") != null) { Not("HATA: karanlıkta titreme çizgisi açık"); testHata++; }
+            TestKonumP(2.9f, 1.0f, 0.9f, -0.05f);   // mutfak (çay ocağı) karanlıkta: dolaplar, evye, kahve makinesi parlamamalı
+            yield return Bekle(0.4f);
+            yield return Foto("25b_atlas_cay_karanlik");
             ElektrikVer();
             var sb = sebilUstu.position;   // sebil ve damacana (ağzı aşağı)
             TestKonum(sb.x - 1.2f, -sb.z, -Mathf.PI / 2, -0.15f);

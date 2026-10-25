@@ -409,11 +409,7 @@ namespace BorsaciPanigi
                     ? $"planlı kesinti — {Mathf.CeilToInt(o.kesintiKalan)} sn" + (mf.faz == "iceride" && mf.fener ? " — müfettiş fenerle içeride" : "")
                     : "şartel attı — sunucu odasındaki sigorta kutusu");
             }
-            for (int i = 0; i < 2; i++)
-            {
-                bool titre = karanlik && Random.value < 0.5f;
-                Ac("olay.titre" + i, titre);
-            }
+            // Floresan titremesi çizgileri (olay.titre0/1) kapalı: karanlıkta ekranın ortasında çizgi gibi duruyorlardı
 
             // Modem kopması
             bool modem = o.modemKopuk > 0;
