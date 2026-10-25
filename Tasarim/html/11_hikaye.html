@@ -1,0 +1,102 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<!-- Bölümler arası hikaye: masaya sırayla belgeler düşer (teletekst, gazete, faks, polaroid, Mali Polis yazısı, pager).
+     Her belge ayrı parça (data-p); oyunda tek tek ortaya gelir, okunur, sonra kenardaki yığına itilir.
+     Bu sayfa bir anı gösterir: yığında eskiler, ortada okunan belge. -->
+<style>
+.arka { background-image: url(../kaynak/psx/masa_ustu.png); filter: brightness(.55) saturate(.85); }
+.p { position: absolute; }
+
+/* ---------- Televizyon + teletekst ---------- */
+.tv { left: 60px; top: 160px; width: 820px; height: 640px; background: linear-gradient(160deg, #cfc6ad, #a99f84); border-radius: 26px; padding: 44px 44px 96px; transform: rotate(-3deg);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -6px 0 rgba(0,0,0,.25), 0 30px 50px rgba(0,0,0,.7); }
+.tv .ekran { width: 100%; height: 100%; background: #000; border-radius: 18px / 26px; box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 0 0 6px #2a2720; position: relative; overflow: hidden; padding: 22px 26px; }
+.tv .ekran::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.55)), repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 4px); pointer-events: none; }
+.tv .dugmeler { position: absolute; left: 60px; right: 60px; bottom: 30px; display: flex; gap: 18px; align-items: center; }
+.tv .dugmeler i { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #6d665a, #2c2924); }
+.tv .dugmeler b { margin-left: auto; font: italic 900 22px/1 'Sofia Sans Extra Condensed'; color: #5b5444; }
+.tt { font-family: 'Bitcount Single'; color: #fff; }
+.tt .bas { display: flex; justify-content: space-between; font-size: 22px; color: #ffff55; }
+.tt .serit { margin-top: 12px; background: #0a1aa6; color: #ffff55; font: 600 34px/1.15 'Bitcount Single'; padding: 8px 12px; }
+.tt .alt { margin-top: 14px; font-size: 23px; line-height: 1.45; color: #55ffff; }
+.tt .kayan { position: absolute; left: 26px; right: 26px; bottom: 18px; background: #ff5555; color: #000; font: 600 22px/34px 'Bitcount Single'; padding: 0 10px; white-space: nowrap; overflow: hidden; }
+
+/* ---------- Gazete (yarım sayfa) ---------- */
+.gazete { left: 880px; top: 520px; width: 760px; height: 520px; background: #e4e1d6; padding: 18px 22px; transform: rotate(5deg); box-shadow: 0 24px 44px rgba(0,0,0,.7); }
+.gazete .kunye { display: flex; gap: 14px; align-items: center; border-bottom: 3px solid #111; padding-bottom: 8px; }
+.gazete .kunye b { background: #d4141c; color: #fff; font: italic 900 46px/1 'Sofia Sans Extra Condensed'; padding: 5px 12px 2px; text-transform: uppercase; }
+.gazete .kunye span { font: 400 16px/1.25 'Tinos'; }
+.gazete h2 { font: 900 64px/1.0 'Sofia Sans Extra Condensed'; text-transform: uppercase; margin: 10px 0 10px; height: 128px; }
+.gazete .govde { display: flex; gap: 18px; }
+.gazete .foto { width: 360px; height: 232px; background: url(../kaynak/hikaye/h1_jet_ht.png) center/cover; flex: none; }
+.gazete p { font: 400 18px/1.4 'Tinos'; }
+
+/* ---------- Faks ---------- */
+.faks { left: 1290px; top: 60px; width: 540px; height: 600px; background: #e9ece6; padding: 30px 32px; transform: rotate(-4deg); box-shadow: 0 18px 34px rgba(0,0,0,.65);
+  -webkit-mask: linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat, radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) bottom/14px 12px repeat-x; }
+.faks::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 70px; background: linear-gradient(rgba(0,0,0,.22), transparent); }
+.faks .ust { font: 600 22px/1.2 'Handjet'; color: #333; border-bottom: 2px dotted #555; padding-bottom: 8px; }
+.faks p { font: 400 26px/1.45 'Tinos'; color: #23252a; margin-top: 18px; }
+.faks .imza { font: 400 40px/1 'Mansalva'; color: #222; margin-top: 18px; transform: rotate(-3deg); }
+
+/* ---------- Polaroid ---------- */
+.polaroid { left: 1480px; top: 600px; width: 380px; height: 452px; background: #f4f4f0; padding: 18px 18px 0; transform: rotate(9deg); box-shadow: 0 18px 30px rgba(0,0,0,.65); }
+.polaroid .foto { width: 344px; height: 344px; background: url(../kaynak/hikaye/h3_corap.png) center/cover; filter: sepia(.25) saturate(.8) contrast(.95); }
+.polaroid p { font: 400 32px/1.1 'Mansalva'; color: #1b2f8f; margin-top: 18px; }
+
+/* ---------- Mali Polis iç yazışması ---------- */
+.rapor { left: 640px; top: 40px; width: 600px; height: 760px; background: #f3f4f1; padding: 34px 40px; transform: rotate(1.5deg); box-shadow: 0 24px 44px rgba(0,0,0,.7); }
+.rapor .antet { text-align: center; font: 900 26px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; border-bottom: 3px double #111; padding-bottom: 10px; }
+.rapor .antet small { display: block; font: 400 16px/1.3 'Tinos'; text-transform: none; }
+.rapor .sat { display: flex; gap: 10px; font: 400 20px/1.5 'Tinos'; margin-top: 14px; }
+.rapor .sat b { width: 90px; flex: none; }
+.rapor .foto { width: 300px; height: 200px; margin: 18px 0 0; background: url(../kaynak/hikaye/h3_dedektif_fk.png) center/cover; box-shadow: 0 3px 6px rgba(0,0,0,.35); transform: rotate(-3deg); }
+.rapor p { font: 400 21px/1.5 'Tinos'; margin-top: 16px; }
+.rapor .imza { position: absolute; right: 50px; bottom: 40px; font: 400 16px/1.3 'Tinos'; text-align: center; border-top: 1px solid #111; padding-top: 6px; width: 200px; }
+.atac2 { position: absolute; left: 60px; top: 222px; width: 30px; height: 84px; border: 5px solid #9aa0a6; border-radius: 16px; z-index: 3; }
+.gizli { left: 980px; top: 560px; font-size: 64px; transform: rotate(-14deg); border-width: 7px; }
+
+/* ---------- Bölüm etiketi, ilerleme, geç ---------- */
+.kart { left: 60px; top: 30px; width: 520px; height: 118px; background: #d8b878; transform: rotate(-2deg); box-shadow: 0 14px 26px rgba(0,0,0,.6); padding: 16px 24px; }
+.kart small { display: block; font: 900 22px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; color: #5a4520; }
+.kart b { display: block; font: 400 48px/1.25 'Alfa Slab One'; color: #1d1b17; margin-top: 4px; }
+.ilerle { right: 60px; top: 40px; display: flex; gap: 8px; }
+.ilerle i { width: 28px; height: 10px; background: #333; } .ilerle i.d { background: #ffb22e; }
+.gec { right: 60px; bottom: 30px; font: 500 20px/1 'Bitcount Single'; color: #e8e6dd; display: flex; gap: 22px; align-items: center; text-shadow: 0 2px 3px #000; }
+.gec .tus { font-size: 17px; text-shadow: none; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="sahne crt">
+  <div class="arka" data-p="hik.arka"></div>
+
+  <div class="p tv" data-p="hik.tv"><div class="ekran tt" data-olc="hik.tv.ekran">
+      <div class="bas"><span data-y="hik.tv.bas;w=420">P101 BORSA TV TELETEKST</span><span data-y="hik.tv.saat;sag;w=220">25.10.99 17:57</span></div>
+      <div class="serit" data-y="hik.tv.baslik">SON DAKİKA: İFLAS HOLDİNG CEO'SU KAYIP</div>
+      <div class="alt" data-y="hik.tv.metin;ust">CEO gece yarısı özel jetle ülkeden ayrıldı.<br>Şirket kasasının boş olduğu bildirildi.<br>İFLS açılışta 100,00'dan işlem görecek.</div>
+      <div class="kayan" data-y="hik.tv.kayan">İFLS 100,00 ■ PTKY 41,20 ▲ KSNT 77,05 ■ FRAR 63,40 ▼ DOLAR 438.120 TL</div>
+    </div><div class="dugmeler"><i></i><i></i><i></i><b>TV-81</b></div></div>
+
+  <div class="p rapor" data-p="hik.rapor"><div class="atac2"></div>
+    <div class="antet">T.C. Mali Polis — İç yazışma<small>Gizlidir · Sayı: MP-2001/0219</small></div>
+    <div class="sat"><b>Konu:</b><span data-y="hik.rapor.konu;w=430">İFLS ve PTKY çöküşleri</span></div>
+    <div class="foto" data-y="hik.rapor.foto"></div>
+    <p data-y="hik.rapor.metin;ust">İki grafik de "fazla düzgün" düşmüş. İkisinde de mesai bitimine üç dakika kala sıfır. Ortak nokta: aynı stajyer olabilir. Takibe alındı.</p>
+    <div class="imza">Komiser Y. Kaya<br>Ekonomik Suçlar</div></div>
+  <div class="p muhur kirmizi gizli" data-p="hik.gizli">GİZLİ</div>
+
+  <div class="p faks" data-p="hik.faks"><div class="ust" data-y="hik.faks.ust;w=470">25-10-99 17:52 · +1 242 ••• •• NASSAU · S.01/01</div>
+    <p data-y="hik.faks.metin;ust">Stajyer,<br>Kasada para yok, hissede değer var. Şirketleri sırayla batır. Ama yavaş. Kimse anlamasın.</p>
+    <div class="imza" data-y="hik.faks.imza;w=470">C.E.O.</div></div>
+
+  <div class="p gazete" data-p="hik.gazete">
+    <div class="kunye"><b>Borsa Gündem</b><span data-y="hik.gazete.tarih;w=420">24 Ekim 1999 Pazar<br>Fiyatı: 150.000 TL</span></div>
+    <h2 data-y="hik.gazete.manset;ust">CEO kaçtı, kasa boş</h2>
+    <div class="govde"><div class="foto" data-y="hik.gazete.foto"></div><p data-y="hik.gazete.spot;ust">İflas Holding'in CEO'su cumartesi gecesi özel jetle ülkeyi terk etti. Şirket bir stajyere emanet.</p></div></div>
+
+  <div class="p polaroid" data-p="hik.polaroid"><div class="foto" data-y="hik.polaroid.foto"></div><p data-y="hik.polaroid.yazi;w=344">Çorap Köpek, sahipsiz.</p></div>
+
+  <div class="p kart" data-p="hik.kart"><small data-y="hik.kart.ust;w=470">Ara sahne · Şirket 3</small><b data-y="hik.kart.ad;w=470">Kesintron Enerji</b></div>
+  <div class="p ilerle" data-y="hik.ilerle"><i class="d"></i><i class="d"></i><i></i><i></i></div>
+  <div class="p gec" data-p="hik.gec"><span><span class="tus">Boşluk</span> devam</span><span><span class="tus">Esc</span> sahneyi geç</span></div>
+  <div class="karart"></div>
+</div>
+</body></html>

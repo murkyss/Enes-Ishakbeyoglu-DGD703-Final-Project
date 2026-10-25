@@ -26,8 +26,35 @@ namespace BorsaciPanigi
         Vector3 ahizeTaban, kolTaban, tvIsikKonum;
         Color tvIsikRenk;
 
+        /// <summary>
+        /// Oyun içi ekranların dokuları mipmap'li kopyalarla değişir: uzaktan bakınca (PSX iç çözünürlüğünde)
+        /// ince çizgiler (hisse grafiği, çöküş hızı göstergesi) kaybolmasın, yumuşayarak görünsün.
+        /// Varlıklara dokunmaz; kopya yalnızca oyun sırasında yaşar.
+        /// </summary>
+        void EkranlariNetlestir()
+        {
+            var kameralar = FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var yeni = new System.Collections.Generic.Dictionary<RenderTexture, RenderTexture>();
+            foreach (var ek in ekranlar)
+            {
+                if (ek.renderer == null) continue;
+                var eski = ek.renderer.sharedMaterial != null ? ek.renderer.sharedMaterial.mainTexture as RenderTexture : null;
+                if (eski == null || eski.useMipMap) continue;
+                if (!yeni.TryGetValue(eski, out var rt))
+                {
+                    rt = new RenderTexture(eski.width, eski.height, 16, RenderTextureFormat.ARGB32)
+                    { name = eski.name + "_mip", useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp };
+                    rt.Create();
+                    foreach (var c in kameralar) if (c.targetTexture == eski) c.targetTexture = rt;
+                    yeni[eski] = rt;
+                }
+                ek.renderer.material.mainTexture = rt;
+            }
+        }
+
         void SahneyiBagla()
         {
+            EkranlariNetlestir();
             // Sahnede yerleştirilmiş eşyalar şablon olur; her oyunda kopyaları yerlerine konur
             foreach (var e in esyaKoku.GetComponentsInChildren<Esya>(true))
             {

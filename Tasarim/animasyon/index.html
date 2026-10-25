@@ -1,0 +1,191 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Menü Animasyonları</title>
+<style>
+html, body { margin: 0; height: 100%; background: #0b0b0b; overflow: hidden; font: 14px/1.4 -apple-system, sans-serif; color: #ddd; }
+#sahne { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #000; }
+#sahne iframe { position: absolute; inset: 0; width: 1920px; height: 1080px; border: 0; display: none; }
+#panel { position: fixed; right: 12px; bottom: 12px; background: rgba(0,0,0,.78); padding: 10px 12px; border-radius: 6px; max-width: 360px; z-index: 9; }
+#panel b { color: #a6ff2b; } #panel button { margin: 6px 6px 0 0; }
+body.kayit #panel { display: none; }
+</style></head><body>
+<div id="sahne"></div>
+<div id="panel">
+  <div><b id="ekranAdi">ana</b> · klavye: ↑ ↓ ← → Enter Esc · oyunda <b>K</b> kazan, <b>P</b> polis</div>
+  <button id="gosteri">Gösteriyi oynat</button><button id="bastan">Baştan</button>
+</div>
+<script src="anim.js"></script>
+<script>
+'use strict';
+const { YAY, EGRI } = A;
+const EKRANLAR = { hud: '05_hud', ana: '01_ana_menu', sema: '02_holding_semasi', faks: '03_faks_brifing', duraklat: '04_duraklat',
+  ayar: '10_ayarlar', son: '08_oyun_sonu_kazandi', sonK: '09_oyun_sonu_kaybetti' };
+const KAYIT = location.search.includes('kayit=1');
+// Masaüstü kopyasında tasarımlar ./tasarim/html, repoda ../html (Tasarim/animasyon → Tasarim/html)
+const TASARIM = location.pathname.includes('/Tasarim/animasyon/') ? '../html/' : 'tasarim/html/';
+if (KAYIT) { document.body.classList.add('kayit'); window.__sahteZaman = 0; }
+const sahne = document.getElementById('sahne');
+const fr = {};
+let ekran = '', sec = { ana: 0, sema: 2, dur: 0, ayar: 0 };
+
+function olcekle() { const s = KAYIT ? 1 : Math.min(innerWidth / 1920, innerHeight / 1080); sahne.style.transform = `scale(${s})`; }
+addEventListener('resize', olcekle); olcekle();
+
+function yukle(ad, dosya, z) {
+  return new Promise(res => {
+    const f = document.createElement('iframe');
+    f.src = `${TASARIM}${dosya}.html`; f.style.zIndex = z; f.dataset.ad = ad;
+    f.onload = async () => {
+      const w = f.contentWindow, d = f.contentDocument;
+      if (KAYIT) w.__sahteZaman = 0;
+      for (const js of [new URL('anim.js', location.href).href, new URL('koreografi.js', location.href).href]) await new Promise(r => { const s = d.createElement('script'); s.src = js; s.onload = r; d.body.appendChild(s); });
+      // Yazı tipleri ancak görünen öğeler için yüklenir: katmanı bir an görünmez açıp hepsini yüklet
+      f.style.display = 'block'; f.style.opacity = '0';
+      d.querySelectorAll('[data-p],[data-y]').forEach(e => e.getBoundingClientRect());
+      await new Promise(r => setTimeout(r, 300));
+      await d.fonts.ready;
+      f.style.display = 'none'; f.style.opacity = '';
+      fr[ad] = f; res();
+    };
+    sahne.appendChild(f);
+  });
+}
+
+const W = ad => fr[ad].contentWindow;
+function ac(ad) { const f = fr[ad]; f.style.display = 'block'; W(ad).A.sifirla(); A.sifirla(f); }
+function kapat(ad, sn) { A.sonra(sn, () => { if (ad !== ekran && !(ad === 'hud' && ['oyun', 'duraklat'].includes(ekran))) fr[ad].style.display = 'none'; }); }
+
+// ---------- Ekranlar arası geçişler (Unity: ArayuzAnimasyon.EkranDegisti) ----------
+function goster(yeni) {
+  const eski = ekran; ekran = yeni;
+  if (KAYIT) console.log('ekran', eski, '→', yeni, A.saat().toFixed(2));
+  document.getElementById('ekranAdi').textContent = yeni;
+  const kok = yeni === 'oyun' ? 'hud' : yeni;
+  ac(kok);
+  if (yeni === 'oyun' || yeni === 'duraklat') fr.hud.style.display = 'block';
+  const ek = eski === 'oyun' ? 'hud' : eski;
+  if (eski === 'ana' && yeni === 'sema') {
+    A.cik(fr.ana, { konum: [0, -1080], yay: YAY.YUMUSAK }); A.gir(fr.sema, { konum: [0, 1080], yay: YAY.YUMUSAK });
+    W('sema').K.semaGiris(false); W('sema').K.semaSecim(sec.sema); kapat('ana', 1);
+  } else if (eski === 'sema' && yeni === 'ana') {
+    A.cik(fr.sema, { konum: [0, 1080], yay: YAY.YUMUSAK }); A.gir(fr.ana, { konum: [0, -1080], yay: YAY.YUMUSAK });
+    W('ana').K.anaGiris(true); kapat('sema', 1);
+  } else if (yeni === 'faks') {
+    A.gir(fr.faks, { saydam: 0, sure: 0.25 }); W('faks').K.faksGiris();
+    if (ek) { A.cik(fr[ek], { saydam: 0, sure: 0.3 }); kapat(ek, 0.35); }
+  } else if (eski === 'faks' && yeni === 'sema') {
+    W('faks').K.faksCikis(); A.cik(fr.faks, { saydam: 0, sure: 0.3, gecikme: 0.25 }); kapat('faks', 0.6);
+    A.gir(fr.sema, { saydam: 0, sure: 0.3 }); W('sema').K.semaGiris(true);
+  } else if (eski === 'faks' && yeni === 'oyun') {
+    W('faks').K.faksCikis(); A.cik(fr.faks, { saydam: 0, sure: 0.3, gecikme: 0.2 }); kapat('faks', 0.55);
+    W('hud').K.hudGiris();
+  } else if (eski === 'ayar') {
+    W('ayar').K.ayarCikis(); A.cik(fr.ayar, { saydam: 0, sure: 0.25, gecikme: 0.12 }); kapat('ayar', 0.4);
+    if (yeni === 'ana') W('ana').K.anaGiris(true); else if (yeni === 'duraklat') { W('duraklat').K.durGiris(); W('duraklat').K.durSecim(sec.dur, -1); }
+  } else if (yeni === 'duraklat') {
+    A.gir(fr.duraklat, { saydam: 0, sure: 0.2 }); W('duraklat').K.durGiris(); W('duraklat').K.durSecim(sec.dur = 0, -1);
+  } else if (eski === 'duraklat' && yeni === 'oyun') {
+    W('duraklat').K.durCikis(); A.cik(fr.duraklat, { saydam: 0, sure: 0.2, gecikme: 0.12 }); kapat('duraklat', 0.35);
+  } else if (yeni === 'ayar') {
+    A.gir(fr.ayar, { saydam: 0, sure: 0.15 }); W('ayar').K.ayarGiris(); ayarCubuk(sec.ayar = 0, -1); if (ek) kapat(ek, 0.35);
+  } else if (yeni === 'son' || yeni === 'sonK') {
+    W(yeni).K.gazeteGiris(yeni === 'sonK'); if (ek) kapat(ek, 0.4); kapat('hud', 0.4);
+  } else {
+    A.gir(fr[kok], { saydam: 0, sure: 0.3 });
+    if (yeni === 'sema') W('sema').K.semaGiris(true); if (yeni === 'ana') W('ana').K.anaGiris(true); if (yeni === 'oyun') W('hud').K.hudGiris();
+    if (ek) { A.cik(fr[ek], { saydam: 0, sure: 0.3 }); kapat(ek, 0.35); }
+    if (eski === 'duraklat') kapat('hud', 0.35);
+  }
+}
+
+// Ayarlar: seçili satırın pembe vurgusu yaylanarak kayar (önizlemede tek çubuk)
+function ayarCubuk(i, onceki) {
+  const d = fr.ayar.contentDocument, w = W('ayar');
+  const satir = r => d.querySelector(`[data-olc="ayar.r${r + 1}"]`);
+  let c = d.getElementById('ayarCubuk');
+  const form = d.querySelector('[data-p="ayar.form"]');
+  if (!c) { c = d.createElement('div'); c.id = 'ayarCubuk'; c.style.cssText = 'position:absolute;background:rgba(255,60,158,.28);z-index:0;pointer-events:none'; form.appendChild(c); }
+  const s = satir(i), fr0 = form.getBoundingClientRect(), r = s.getBoundingClientRect();
+  Object.assign(c.style, { left: (r.left - fr0.left - 14) + 'px', top: (r.top - fr0.top) + 'px', width: (r.width + 28) + 'px', height: r.height + 'px' });
+  if (onceki >= 0) { const o = satir(onceki).getBoundingClientRect(); w.A.gir(c, { konum: [0, o.top - r.top], yay: YAY.SERT }); }
+}
+
+function ayarDegistir(yon) {
+  const w = W('ayar'), d = fr.ayar.contentDocument, r = sec.ayar + 1;
+  const top = d.querySelector(`[data-y="ayar.r${r}.top"]`);
+  if (top) { const eski = parseFloat(top.style.left); const yeni = Math.max(0, Math.min(100, eski + yon * 10)); w.K.ayarTopuz(r, eski, yeni);
+    const deg = d.querySelector(`[data-y^="ayar.r${r}.deger"]`); if (deg) deg.textContent = r === 8 ? (1 + yeni / 100 * 9).toFixed(1) : Math.round(yeni); return; }
+  const kutular = [...d.querySelectorAll(`[data-olc^="ayar.r${r}.k"]`)];
+  if (!kutular.length) return;
+  let k = kutular.findIndex(x => x.textContent.trim() === '✓'); k = (k + yon + kutular.length) % kutular.length;
+  kutular.forEach((x, j) => { const b = x.querySelector('b'); b.textContent = j === k ? '✓' : ''; });
+  w.K.ayarIsaret(kutular[k].querySelector('b'));
+}
+
+// ---------- Klavye (oyundaki tuşlar) ----------
+function tus(k) {
+  const w = ekran === 'oyun' ? null : W(ekran === 'sonK' ? 'sonK' : ekran);
+  switch (ekran) {
+    case 'ana':
+      if (k === 'ArrowDown' || k === 'ArrowUp') { sec.ana = (sec.ana + (k === 'ArrowDown' ? 1 : 3)) % 4; w.K.anaSecim(sec.ana); }
+      if (k === 'Enter') { w.K.anaBasma(sec.ana); A.sonra(0.12, () => goster(['faks', 'sema', 'ayar', 'ana'][sec.ana])); }
+      break;
+    case 'sema':
+      if (k === 'ArrowRight' || k === 'ArrowLeft') {
+        const n = sec.sema + (k === 'ArrowRight' ? 1 : -1);
+        if (n === 3) w.K.semaKilit(3); else if (n >= 0 && n <= 2) { sec.sema = n; w.K.semaSecim(n); }
+      }
+      if (k === 'Enter') goster('faks'); if (k === 'Escape') goster('ana');
+      break;
+    case 'faks': if (k === 'Enter') goster('oyun'); if (k === 'Escape') goster('sema'); break;
+    case 'oyun': if (k === 'Escape') goster('duraklat'); if (k === 'k' || k === 'K') goster('son'); if (k === 'p' || k === 'P') goster('sonK'); break;
+    case 'duraklat':
+      if (k === 'ArrowDown' || k === 'ArrowUp') { const o = sec.dur; sec.dur = (sec.dur + (k === 'ArrowDown' ? 1 : 4)) % 5; w.K.durSecim(sec.dur, o); }
+      if (k === 'Escape') goster('oyun');
+      if (k === 'Enter') goster(['oyun', 'oyun', 'ayar', 'sema', 'ana'][sec.dur]);
+      break;
+    case 'ayar':
+      if (k === 'ArrowDown' || k === 'ArrowUp') { const o = sec.ayar; sec.ayar = (sec.ayar + (k === 'ArrowDown' ? 1 : 8)) % 9; ayarCubuk(sec.ayar, o); }
+      if (k === 'ArrowRight' || k === 'ArrowLeft') ayarDegistir(k === 'ArrowRight' ? 1 : -1);
+      if (k === 'Enter' || k === 'Escape') goster(ayarDonus);
+      break;
+    case 'son': case 'sonK': if (k === 'Escape') goster('sema'); if (k === 'Enter') goster('faks'); break;
+  }
+}
+let ayarDonus = 'ana';
+const eskiGoster = goster;
+goster = (y) => { if (y === 'ayar') ayarDonus = ekran; eskiGoster(y); };
+addEventListener('keydown', e => { tus(e.key); e.preventDefault(); });
+
+// ---------- Gösteri: oyunun akışı, kendi kendine ----------
+const GOSTERI = [
+  [0.0, () => goster('ana')], [2.2, 'ArrowDown'], [2.9, 'Enter'],
+  [4.9, 'ArrowLeft'], [5.6, 'ArrowLeft'], [6.3, 'ArrowRight'], [7.0, 'ArrowRight'], [7.6, 'ArrowRight'], [8.4, 'Enter'],
+  [11.6, 'Enter'], [13.0, 'Escape'], [14.3, 'ArrowDown'], [14.8, 'ArrowDown'], [15.5, 'Enter'],
+  [16.7, 'ArrowRight'], [17.2, 'ArrowRight'], [17.8, 'ArrowDown'], [18.2, 'ArrowDown'], [18.7, 'ArrowRight'], [19.5, 'Escape'],
+  [20.6, 'ArrowUp'], [21.0, 'ArrowUp'], [21.6, 'Enter'], [22.6, 'k'],
+];
+const GOSTERI_SURE = 26.5;
+function gosteriBaslat() {
+  Object.values(fr).forEach(f => { f.style.display = 'none'; A.sifirla(f); });
+  ekran = ''; sec = { ana: 0, sema: 2, dur: 0, ayar: 0 };
+  for (const [t, a] of GOSTERI) A.sonra(t, typeof a === 'function' ? a : () => tus(a));
+}
+document.getElementById('gosteri').onclick = gosteriBaslat;
+document.getElementById('bastan').onclick = () => { Object.values(fr).forEach(f => { f.style.display = 'none'; A.sifirla(f); }); ekran = ''; goster('ana'); };
+
+// Kayıt: tüm pencerelerin saatini birlikte ilerletir (Remotion gibi kare kare, kareden bağımsız sonuç)
+window.kareyeGit = (t) => {
+  window.__sahteZaman = t;
+  for (const f of Object.values(fr)) { f.contentWindow.__sahteZaman = t; }
+  A.kare();
+  for (const f of Object.values(fr)) f.contentWindow.A.kare();
+};
+
+window.hazir = (async () => {
+  let z = 1;
+  for (const [ad, dosya] of Object.entries(EKRANLAR)) await yukle(ad, dosya, z++);
+  await Promise.all(Object.values(fr).map(f => f.contentDocument.fonts.ready));
+  if (KAYIT) gosteriBaslat(); else goster('ana');
+  return true;
+})();
+</script>
+</body></html>

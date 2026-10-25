@@ -8,13 +8,25 @@ namespace BorsaciPanigi
     /// Canvas'a dörtgen, çizgi, yay ve elips çizen basit grafik (HTML canvas 2D çizimlerinin karşılığı).
     /// Koordinatlar sol-üst köşeden piksel.
     /// </summary>
+    // Not: bu uGUI sürümünde Graphic CanvasRenderer'ı zorunlu tutmuyor; editörde kendiliğinden eklenmediği için şekil çizilmiyordu.
+    [RequireComponent(typeof(CanvasRenderer))]
     public class UISekil : MaskableGraphic
     {
         public float H;
         readonly List<UIVertex> vs = new List<UIVertex>();
         readonly List<int> ts = new List<int>();
 
+        // Sahneye CanvasRenderer'sız kaydedilmiş eski şekiller için: bileşen eksikse burada eklenir
+        // (editörde Graphic'in kendi eklemesi çalışmıyor, şekil görünmez kalıyordu).
+        protected override void Awake()
+        {
+            if (!TryGetComponent<CanvasRenderer>(out _)) gameObject.AddComponent<CanvasRenderer>();
+            base.Awake();
+        }
+
         public void Temizle() { vs.Clear(); ts.Clear(); SetVerticesDirty(); }
+        public int KoseSayisi => vs.Count;
+        [System.NonSerialized] public int sonUretim = -1;
 
         int N(float x, float y, Color c)
         {
@@ -94,7 +106,11 @@ namespace BorsaciPanigi
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
-            for (int i = 0; i < vs.Count; i++) vh.AddVert(vs[i]);
+            sonUretim = vs.Count;
+            // koordinatlar kutunun sol altından: pivot ortada olsa da çizim kutunun içine düşer
+            var r = rectTransform.rect;
+            var kay = new Vector3(r.xMin, r.yMin, 0);
+            for (int i = 0; i < vs.Count; i++) { var v = vs[i]; v.position += kay; vh.AddVert(v); }
             for (int i = 0; i + 2 < ts.Count; i += 3) vh.AddTriangle(ts[i], ts[i + 1], ts[i + 2]);
         }
     }

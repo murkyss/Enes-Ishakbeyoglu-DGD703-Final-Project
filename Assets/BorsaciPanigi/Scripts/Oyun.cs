@@ -248,7 +248,11 @@ namespace BorsaciPanigi
             Hud.devamTik = Devam;
             Hud.anaMenuTik = AnaMenuyeDon;
             Hud.tekrarTik = OyunuBaslat;
-            Hud.sonrakiTik = () => FaksGoster(bolumSira + 1);
+            Hud.sonrakiTik = () =>
+            {
+                if (bolumSira + 1 < bolumler.Length) FaksGoster(bolumSira + 1);
+                else Hud.Hikaye(Hikaye.Final, () => { SemayaDon(); Hud.Goster("ana"); });   // son şirket: final
+            };
             // Başka sahneden bir bölüm seçilip gelindiyse doğrudan o bölümün faksı açılır
             bool gelindi = bekleyenBolum >= 0;
             int ilk = gelindi ? bekleyenBolum : testModu ? Math.Max(0, Array.FindIndex(bolumler, b => b.sahne == SahneAdi)) : Kayit.Siradaki(bolumler);
@@ -312,6 +316,7 @@ namespace BorsaciPanigi
             if (Input.GetKeyDown(KeyCode.Q)) Birak();
             if (Input.GetKeyDown(KeyCode.F)) { oyun.fener = !oyun.fener; Ses.Bip(1400); }
             if (Input.GetKeyDown(KeyCode.M)) Ses.AcKapa();
+            if (Input.GetKeyDown(KeyCode.Tab)) EgitimBitir(true);
         }
 
         void Kilitle()
@@ -389,6 +394,13 @@ namespace BorsaciPanigi
         void FaksGoster(int sira)
         {
             if (sira < 0 || sira >= bolumler.Length || !Kayit.Acik(bolumler, sira)) return;
+            // Bölümün hikayesi henüz görülmediyse önce o oynar (Esc ile geçilir)
+            var hik = Hikaye.Once(bolumler[sira]);
+            if (hik != null && !Hikaye.Goruldu(hik) && !testModu && !Hud.HikayeOynuyor)
+            {
+                Hud.Hikaye(hik, () => FaksGoster(sira));
+                return;
+            }
             string sahne = bolumler[sira].sahne;
             if (!string.IsNullOrEmpty(sahne) && sahne != SahneAdi)
             {
@@ -416,6 +428,7 @@ namespace BorsaciPanigi
             Ses.Ugultu(true); Ses.Siren(false);
             Hud.Goster("oyun");
             Hud.Altyazi($"Hedef: {Bolum.kod} $0. Ama yavaş yavaş... Sarı bölgede kal.", "", 4);
+            EgitimBaslat();
             kilitliydi = false;
             if (!testModu) Kilitle();
         }
@@ -452,7 +465,8 @@ namespace BorsaciPanigi
 
         void Guncelle(float dt, float t)
         {
-            oyun.gecen += dt;
+            if (!EgitimSaatDurdu) oyun.gecen += dt;
+            EgitimGuncelle(dt);
             // Sarsıntı: anlık sarsıntılar hızla (kare hızından bağımsız) söner; kırmızı bölgede kaldıkça
             // kırmızının derinliğine göre şiddetli bir taban seviyesi korunur, sarıya inince hemen kaybolur
             float hiz = oyun.Hiz(A);
@@ -513,7 +527,7 @@ namespace BorsaciPanigi
             else
             {
                 oyun.fiyat = Mathf.Clamp(oyun.fiyat - s * dt, 0, 250);
-                if (b == "sari") oyun.ist.sari += dt;
+                if (b == "sari" && !EgitimSaatDurdu) oyun.ist.sari += dt;
             }
 
             // Ekranlarda görünen değerler: tek fiyat tedbirinde yalnızca aralıklarla güncellenir
@@ -715,6 +729,7 @@ namespace BorsaciPanigi
         {
             if (oyun.durum != "oyun") return;
             oyun.durum = "son";
+            egitimAdim = -1; Hud.EgitimGizle();
             oturum++;
             Time.timeScale = 0;
             Ses.Siren(false); Ses.Zil(false);
@@ -774,7 +789,7 @@ namespace BorsaciPanigi
             bool sonrakiVar = kazandi && bolumSira + 1 < bolumler.Length;
             Hud.SonEkrani(new SonBilgi
             {
-                kazandi = kazandi, neden = neden, bolum = b, sonrakiVar = sonrakiVar,
+                kazandi = kazandi, neden = neden, bolum = b, sonrakiVar = sonrakiVar, final = kazandi && bolumSira + 1 >= bolumler.Length,
                 manset = manset,
                 spot = kazandi ? $"{b.kod} mesai bitmeden $0,00'da işlem gördü. Mali Polis grafikte \"hiçbir anormallik\" bulamadı."
                     : neden == "polis" ? $"Hisse fazla hızlı eridi; borsa \"manipülasyon\" alarmı verdi, polis {Mathf.RoundToInt(A.alarmSure)} saniyede kapıdaydı."

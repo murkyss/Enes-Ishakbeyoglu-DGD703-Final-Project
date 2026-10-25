@@ -1,0 +1,33 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<!-- İlk bölüm eğitimi: HUD'un üstünde yapışkan not ("Stajyer El Kitabı"). Görev notunun altına iğnelenir. -->
+<style>
+.arka { background-image: url(../kaynak/temiz/28c_takip.png); }
+.not { position: absolute; left: 30px; top: 168px; width: 520px; min-height: 300px; background: var(--form-sari); padding: 18px 22px 20px; transform: rotate(-1.5deg); box-shadow: 0 14px 26px rgba(0,0,0,.6); }
+.not .ust { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #111; padding-bottom: 6px; }
+.not .ust b { font: 900 22px/1 'Sofia Sans Extra Condensed'; text-transform: uppercase; }
+.not .ust span { font: 400 30px/1 'Jersey 15'; }
+.not h3 { font: 900 40px/1.05 'Sofia Sans Extra Condensed'; text-transform: uppercase; margin: 12px 0 8px; }
+.not p { font: 400 21px/1.45 'Bitcount Single'; color: #1a1a1a; }
+.not p .tus { font-size: 17px; }
+.kutular { display: flex; gap: 6px; margin-top: 14px; }
+.kutular i { width: 22px; height: 22px; border: 3px solid #111; display: grid; place-items: center; font: normal 400 22px/1 'Mansalva'; color: #1b2f8f; }
+.kutular i.d { background: rgba(0,0,0,.08); }
+.not .alt { margin-top: 12px; font: 500 17px/1 'Bitcount Single'; color: #5a4a10; }
+.raptiye { left: 220px; top: -12px; }
+.tamam { position: absolute; right: 18px; top: 92px; font-size: 34px; transform: rotate(-12deg); }
+.ok { position: absolute; left: 300px; top: 560px; width: 240px; height: 210px; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="murekkep" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="y"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="d"/><feDisplacementMap in="y" in2="d" scale="3"/></filter></svg>
+<div class="sahne crt">
+  <div class="arka"></div>
+  <div class="not" data-p="egt.not"><div class="raptiye k"></div>
+    <div class="ust"><b data-y="egt.baslik;w=320">Stajyer el kitabı</b><span data-y="egt.adim;sag;w=90">3/8</span></div>
+    <h3 data-y="egt.h;w=420">Gizli dosyayı al</h3>
+    <p data-y="egt.p;ust">Kahverengi dosya kutularından birine bak ve <span class="tus">E</span> ile al. Elindeyken müfettişe görünme.</p>
+    <div class="kutular" data-y="egt.kutular"><i class="d">✓</i><i class="d">✓</i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="alt" data-y="egt.alt;w=420">Tab: el kitabını kapat · mesai saati durdu</div>
+    <div class="muhur tamam" data-p="egt.tamam">TAMAM</div>
+  </div>
+  <svg class="ok" data-p="egt.ok" viewBox="0 0 240 210"><path d="M200,12 C150,40 110,90 70,150 M44,128 L66,160 L100,146" fill="none" stroke="#ff3c9e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+</body></html>

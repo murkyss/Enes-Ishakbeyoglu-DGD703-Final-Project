@@ -38,6 +38,25 @@ namespace BorsaciPanigi
             yield return null; yield return null; yield return null;
         }
 
+        /// <summary>Oyun içi ekranın dokusunu (RenderTexture) PNG olarak kaydeder.</summary>
+        void EkranDokusu(string ekranAdi, string dosya)
+        {
+            foreach (var ek in ekranlar)
+            {
+                if (ek.ad != ekranAdi || ek.renderer == null) continue;
+                var rt = ek.renderer.material.mainTexture as RenderTexture;
+                if (rt == null) { Not($"{ekranAdi}: doku yok"); return; }
+                var once = RenderTexture.active; RenderTexture.active = rt;
+                var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
+                RenderTexture.active = once;
+                File.WriteAllBytes(Path.Combine(testKlasor, dosya + ".png"), t.EncodeToPNG());
+                Destroy(t);
+                return;
+            }
+            Not($"{ekranAdi}: ekran kaydı yok");
+        }
+
         Esya Bul(string tip) => esyalar.Find(e => e.tip == tip && !e.sil);
 
         IEnumerator OtomatikTest()
@@ -61,24 +80,58 @@ namespace BorsaciPanigi
             yield return Foto("01_menu");
             // Yeni arayüz: holding şeması, ayarlar, ikinci şirketin dosyası
             Hud.Goster("sema");
-            yield return Bekle(0.3f);
+            yield return Bekle(0.45f);
+            yield return Foto("01a_sema_gecis");
+            yield return Bekle(1.4f);
             yield return Foto("01a_sema");
             Hud.AyarAc("ana"); Hud.AyarSatiri(4);
-            yield return Bekle(0.3f);
+            yield return Bekle(1.3f);
             yield return Foto("01c_ayarlar");
+            Hud.Goster("ana");
+
+            // Hikaye: belgeler masaya düşer (polaroid, Mali Polis yazısı, teletekst, gazete, faks, pager)
+            Hud.Hikaye(Hikaye.KesintronOncesi, () => { });
+            yield return Bekle(1.7f); yield return Foto("01d_hikaye_polaroid");
+            Hud.HikayeKareye(1); yield return Bekle(1.8f); yield return Foto("01e_hikaye_rapor");
+            Hud.HikayeKareye(2); yield return Bekle(1.9f); yield return Foto("01f_hikaye_teletekst");
+            Hud.Hikaye(Hikaye.Giris, () => { });
+            Hud.HikayeKareye(1); yield return Bekle(1.4f); yield return Foto("01g_hikaye_gazete");
+            Hud.HikayeKareye(3); yield return Bekle(2.2f); yield return Foto("01h_hikaye_faks");
+            bool bitti = false;
+            Hud.Hikaye(Hikaye.Final, () => bitti = true);
+            Hud.HikayeKareye(2); yield return Bekle(2.0f); yield return Foto("01i_hikaye_pager");
+            Hud.HikayeKareye(3);
+            Not($"hikaye: bitti={bitti} ekran={Hud.Ekran}");
+            if (!bitti) testHata++;
             Hud.Goster("ana");
 
             // Faks: bölüm başı brifingi ve kural kartı
             FaksGoster(0);
-            yield return Bekle(1.4f);
+            yield return Bekle(0.8f);
+            yield return Foto("01b_faks_iniyor");
+            yield return Bekle(1.8f);
             Not($"faks: ekran={Hud.Ekran}");
             yield return Foto("01b_faks");
 
             // Başlangıç: borsa ekranına bakış
             OyunuBaslat(); TestKonum(0.5f, 2.6f, 0, 0.05f);
+            // İlk bölüm eğitimi: not, adım geçişi, ok; saat durur
+            EgitimBaslat(true);
+            yield return Bekle(0.9f);
+            yield return Foto("02a_egitim");
+            float saat = oyun.gecen;
+            TestKonum(-3.2f, 2.6f, 0, 0.05f);
+            yield return Bekle(1.6f);
+            Not($"egitim: adim={egitimAdim} saat durdu={oyun.gecen == saat}");
+            if (egitimAdim != 1 || oyun.gecen != saat) testHata++;
+            yield return Foto("02a_egitim_ok");
+            EgitimBitir(true);
+            yield return Bekle(0.6f);
+            TestKonum(0.5f, 2.6f, 0, 0.05f);
             yield return Bekle(2f);
             Not($"baslangic fiyat={Ekranlar.F2(oyun.fiyat)} hiz={Ekranlar.F2(oyun.Hiz(A))} bolge={oyun.Bolge(A, oyun.Hiz(A))}");
             yield return Foto("02_baslangic");
+            EkranDokusu("borsa", "ekran_borsa_ana");
             TestKonum(-4.2f, -0.1f, 0, -0.25f); yield return Bekle(0.4f); yield return Foto("02c_yakin_pc");
             TestKonum(-4.0f, 3.7f, Mathf.PI, 0.0f); yield return Bekle(0.4f); yield return Foto("02d_yakin_kapi");
             // Masa ve koltuk yönü (yandan), öğütücü ledi, sebil ve eldeki damacana
@@ -221,6 +274,8 @@ namespace BorsaciPanigi
             yield return Bekle(0.7f);
             Not($"kazanma durum={oyun.durum} ekran={Hud.Ekran}");
             yield return Foto("10_kazandi_gecis");
+            yield return Bekle(1.85f);
+            yield return Foto("10_kazandi_donen");
             yield return Bekle(1.6f);
             Not($"kazanma gazete ekran={Hud.Ekran}");
             yield return Foto("10_kazandi");
@@ -233,7 +288,7 @@ namespace BorsaciPanigi
             Not($"polis durum={oyun.durum}");
             yield return Foto("11_polis_gecis");
             Hud.GecisiBitir();
-            yield return Bekle(0.3f);
+            yield return Bekle(2.4f);
             yield return Foto("11_polis");
 
             // Yeniden başlatma
@@ -242,13 +297,61 @@ namespace BorsaciPanigi
             Not($"yeniden: durum={oyun.durum} fiyat={Ekranlar.F2(oyun.fiyat)} esya={esyalar.Count}");
 
             // Kesintron ve Firar ekibin planında: o sahneye geç, test orada sürer
+            yield return BolumEkranlari();
             if (Application.CanStreamedLevelBeLoaded(Kampanya.AtlasSahnesi))
             {
                 Not("--- Atlas sahnesine geçiliyor ---");
                 UnityEngine.SceneManagement.SceneManager.LoadScene(Kampanya.AtlasSahnesi);
                 yield break;
             }
+            yield return BolumEkranlari();
             yield return TestiBitir();
+        }
+
+        /// <summary>
+        /// Bu sahnedeki her bölüm için: büyük borsa ekranına başlangıç noktasından ve yakından bakar, ekran listesini
+        /// ve dokusunu kaydeder (hisse grafiği ve çöküş hızı göstergesi her bölümde görünmeli).
+        /// </summary>
+        IEnumerator BolumEkranlari()
+        {
+            foreach (var ek in ekranlar)
+                Not($"ekran {ek.ad}: {(ek.renderer == null ? "YOK" : $"{ek.renderer.name} aktif={ek.renderer.gameObject.activeInHierarchy} konum={ek.renderer.bounds.center} boy={ek.renderer.bounds.size}")}");
+            var sk = ekranBaglanti.borsaSekil;
+            if (sk != null)
+            {
+                var cr = sk.canvasRenderer; var cv = sk.canvas;
+                Not($"UISekil tanı: etkin={sk.isActiveAndEnabled} köşe={sk.KoseSayisi} üretilen={sk.sonUretim} cull={cr.cull} mat={cr.materialCount} " +
+                    $"malzeme={(sk.materialForRendering != null ? sk.materialForRendering.shader.name : "yok")} rect={sk.rectTransform.rect} renk={sk.color} " +
+                    $"kanvas={(cv != null ? cv.renderMode + " kam=" + (cv.worldCamera != null ? cv.worldCamera.name : "yok") : "yok")} derinlik={cr.absoluteDepth}");
+            }
+            var borsa = System.Array.Find(ekranlar, e => e.ad == "borsa");
+            for (int i = 0; i < bolumler.Length; i++)
+            {
+                if (bolumler[i].sahne != SahneAdi) continue;
+                BolumSec(i); OyunuBaslat();
+                oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;
+                oyun.gecmis.Clear();
+                for (int g = 0; g < 70; g++) oyun.gecmis.Add(100 - g * 0.5f - Mathf.Sin(g * 0.35f) * 2.5f);
+                oyun.fiyat = oyun.gFiyat = oyun.gecmis[oyun.gecmis.Count - 1]; oyun.m = 0.9f;
+                string kod = bolumler[i].kod;
+                if (borsa.renderer == null) { Not($"{kod}: borsa ekranı YOK"); testHata++; continue; }
+                var hedef = borsa.renderer.bounds.center;
+                foreach (var (ad, uzak) in new[] { ("uzak", -1f), ("yakin", 3.2f) })
+                {
+                    Vector3 bas = uzak < 0 ? baslangicNoktasi.position : hedef + borsa.renderer.transform.forward * uzak;
+                    // ekranın hangi yüzü görünür: oyuncuya bakan
+                    if (uzak > 0 && Vector3.Dot(baslangicNoktasi.position - hedef, borsa.renderer.transform.forward) < 0) bas = hedef - borsa.renderer.transform.forward * uzak;
+                    bas.y = 0;
+                    OyuncuyuYerlestir(bas);
+                    var yon = hedef - new Vector3(bas.x, 1.6f, bas.z);
+                    yaw = Mathf.Atan2(yon.x, yon.z) * Mathf.Rad2Deg;
+                    pitch = Mathf.Atan2(yon.y, new Vector2(yon.x, yon.z).magnitude) * Mathf.Rad2Deg;
+                    oyuncuHiz = Vector3.zero; OyuncuGuncelle(0, Time.unscaledTime);
+                    yield return Bekle(0.6f);
+                    yield return Foto($"40_{kod}_ekran_{ad}");
+                }
+                EkranDokusu("borsa", $"40_{kod}_doku");
+            }
         }
 
         IEnumerator TestiBitir()
@@ -256,6 +359,9 @@ namespace BorsaciPanigi
             Not($"TOPLAM HATA: {testHata}");
             File.WriteAllLines(Path.Combine(testKlasor, "rapor.txt"), testRapor);
             yield return Bekle(0.5f);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(testHata == 0 ? 0 : 1);
+#endif
             Application.Quit();
         }
 
@@ -286,6 +392,14 @@ namespace BorsaciPanigi
                 TestKonumP(x, z, yw, eg);
                 yield return Bekle(0.6f);
                 yield return Foto(ad);
+                if (ad == "20_atlas_ofis")
+                {
+                    EkranDokusu("borsa", "ekran_borsa_atlas");
+                    oyun.gecmis.Clear(); for (int g = 0; g < 60; g++) oyun.gecmis.Add(100 - g * 0.6f - Mathf.Sin(g * 0.4f) * 2);
+                    oyun.fiyat = oyun.gFiyat = oyun.gecmis[59]; oyun.m = 0.8f;
+                    yield return Bekle(0.3f);
+                    yield return Foto("20f_atlas_ekran_uzak");
+                }
             }
             // Masadaki meslektaşlar: kolları masanın içinden geçmemeli (yazma klibi + IK oynarken)
             int giren = 0;
@@ -400,7 +514,9 @@ namespace BorsaciPanigi
 
             // Duraklat → ana menü
             Duraklat();
-            yield return Bekle(0.3f);
+            yield return Bekle(0.25f);
+            yield return Foto("30_duraklat_acilis");
+            yield return Bekle(0.9f);
             yield return Foto("30_duraklat");
             Not($"duraklat: ekran={Hud.Ekran}");
             Hud.DuraklatSec(4);
@@ -408,6 +524,7 @@ namespace BorsaciPanigi
             Not($"ana menu: durum={oyun.durum} zaman={Time.timeScale}");
             yield return Foto("31_ana_menu");
             BolumSec(0);
+            yield return BolumEkranlari();
             yield return TestiBitir();
         }
     }

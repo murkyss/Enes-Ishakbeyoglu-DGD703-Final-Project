@@ -11,7 +11,7 @@ namespace BorsaciPanigi
     /// <summary>Oyun sonu gazetesi için bilgiler (Oyun.OyunBitti doldurur).</summary>
     public class SonBilgi
     {
-        public bool kazandi, sonrakiVar;
+        public bool kazandi, sonrakiVar, final;
         public string neden = "", manset = "", spot = "", metin = "", analistBaslik = "", analistSoz = "", not = "";
         public bool[] yildizlar = new bool[3];
         public string[] yildizEtiket = { "", "", "" };
@@ -33,7 +33,7 @@ namespace BorsaciPanigi
         public static string Ekran { get; private set; } = "";
         static int gosterKare = -1;
         static readonly CultureInfo TR = new CultureInfo("tr-TR");
-        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son" };
+        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye" };
         static readonly Dictionary<Text, string> onceki = new Dictionary<Text, string>();
         static readonly Dictionary<string, Vector2> taban = new Dictionary<string, Vector2>();
         static readonly Dictionary<string, Vector2> tabanBoy = new Dictionary<string, Vector2>();
@@ -61,6 +61,7 @@ namespace BorsaciPanigi
             foreach (var p in b.parcalar)
                 if (p.nesne != null && p.nesne.transform is RectTransform r) { taban[p.ad] = r.anchoredPosition; tabanBoy[p.ad] = r.sizeDelta; }
             HudBagla();
+            ArayuzAnimasyon.Bagla(b);
             Tercihler.Yukle();
             Tercihler.Uygula();
             Goster("ana");
@@ -119,9 +120,12 @@ namespace BorsaciPanigi
         {
             if (B == null) return;
             if (ekran == "menu") ekran = "ana";
+            string eski = Ekran;
             Ekran = ekran;
             gosterKare = Time.frameCount;
             foreach (var e in EKRANLAR) Ac(e, e == ekran);
+            // Tam ekran menülerin altında siyah zemin (oyun, duraklatma, faks ve geçişte oyun görünür)
+            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son");
             oyunMat.SetFloat("_Doyum", 1);
             oyunMat.SetFloat("_Parlaklik", 1);
             switch (ekran)
@@ -132,6 +136,7 @@ namespace BorsaciPanigi
                 case "ayar": AyarYenile(); break;
                 case "oyun": OlaylariSifirla(); break;
             }
+            ArayuzAnimasyon.EkranDegisti(eski, ekran);
         }
 
         /// <summary>Kampanya değişince (açılış, şemaya dönüş) çağrılır: şema ve ana menü bu bilgiden çizilir.</summary>
@@ -162,6 +167,7 @@ namespace BorsaciPanigi
                 case "ayar": if (girdi) AyarGirdi(); break;
                 case "gecis": GecisAnimasyon(dt, t); break;
                 case "son": if (girdi) SonGirdi(); break;
+                case "hikaye": HikayeGuncelle(dt, girdi); break;
             }
         }
 
@@ -200,7 +206,8 @@ namespace BorsaciPanigi
                 case "ayar.vazgec": AyarVazgec(); break;
                 case "son.tekrar": Ses_(990); tekrarTik?.Invoke(); break;
                 case "son.sema": Ses_(440); semaTik?.Invoke(); break;
-                case "son.sonraki": Ses_(990); sonrakiTik?.Invoke(); break;
+                case "son.sonraki": case "son.final": Ses_(990); sonrakiTik?.Invoke(); break;
+                case "hik.tik": HikayeIleri(); break;
             }
         }
 
@@ -253,8 +260,12 @@ namespace BorsaciPanigi
             AnaSecim();
         }
 
+        static int anaOnceki = -1;
+
         static void AnaSecim()
         {
+            if (anaOnceki != anaSec && anaOnceki >= 0) ArayuzAnimasyon.AnaSecim(anaSec);
+            anaOnceki = anaSec;
             for (int i = 0; i < 4; i++)
             {
                 bool s = i == anaSec;
@@ -399,22 +410,40 @@ namespace BorsaciPanigi
             B.R($"sema.k{semaSec}").SetSiblingIndex(B.R($"sema.k{n - 1}").GetSiblingIndex());
 
             // Kırmızı ip: raptiyeleri sırayla birleştirir (düşen grafik gibi)
-            var ip = B.C<UISekil>("sema.ip");
             var ipR = B.R("sema.ip");
-            ip.Temizle();
-            ip.H = ipR.rect.height;
-            for (int i = 1; i < pinler.Count; i++)
-            {
-                Vector2 a = ipR.InverseTransformPoint(pinler[i - 1]), c = ipR.InverseTransformPoint(pinler[i]);
-                a -= ipR.rect.min; c -= ipR.rect.min;
-                ip.Cizgi(a.x, ip.H - a.y, c.x, ip.H - c.y, 4, H("#b81c22"));
-            }
+            ipNoktalar.Clear();
+            foreach (var p in pinler) { Vector2 a = (Vector2)ipR.InverseTransformPoint(p) - ipR.rect.min; ipNoktalar.Add(new Vector2(a.x, ipR.rect.height - a.y)); }
+            IpCiz(ipOran);
 
             int battiSay = bolumler.Count(Kayit.Batti), kalan = bolumler.Length - battiSay;
             Yaz("sema.ozet.el", $"{battiSay} şirket battı,\n{kalan} kaldı. ★ {ToplamYildiz()}/{bolumler.Length * 3}");
             Yaz("sema.ozet.alt", kalan > 0 ? $"bahamalara {kalan} iştirak" : "bahamalar seni bekliyor");
             DosyaYaz(bolumler[semaSec], semaSec);
             BantYaz("sema.bant");
+        }
+
+        static readonly List<Vector2> ipNoktalar = new List<Vector2>();
+        static float ipOran = 1;
+
+        /// <summary>Kırmızı ipi raptiyeler boyunca oran kadar çizer (0: hiç, 1: tamamı). Animasyon gerer.</summary>
+        public static void IpCiz(float oran)
+        {
+            ipOran = oran;
+            if (B == null) return;
+            var ip = B.C<UISekil>("sema.ip");
+            ip.Temizle();
+            ip.H = B.R("sema.ip").rect.height;
+            float toplam = 0;
+            for (int i = 1; i < ipNoktalar.Count; i++) toplam += Vector2.Distance(ipNoktalar[i - 1], ipNoktalar[i]);
+            float kalan = toplam * Mathf.Clamp01(oran);
+            for (int i = 1; i < ipNoktalar.Count && kalan > 0; i++)
+            {
+                Vector2 a = ipNoktalar[i - 1], c = ipNoktalar[i];
+                float l = Vector2.Distance(a, c);
+                if (l > kalan) c = Vector2.Lerp(a, c, kalan / l);
+                kalan -= l;
+                ip.Cizgi(a.x, a.y, c.x, c.y, 4, H("#b81c22"));
+            }
         }
 
         static (string ikon, string baslik, string metin) KuralBilgi(BolumVerisi b)
@@ -469,9 +498,19 @@ namespace BorsaciPanigi
 
         static void KartTik(int k)
         {
-            if (k >= bolumler.Length || !Kayit.Acik(bolumler, k)) { Ses_(330); return; }
+            if (k >= bolumler.Length || !Kayit.Acik(bolumler, k)) { Ses_(330); ArayuzAnimasyon.SemaKilit(k); return; }
             if (k == semaSec) { SemaAc(); return; }
-            semaSec = k; Ses_(440); SemaYenile();
+            semaSec = k; Ses_(440); SemaYenile(); ArayuzAnimasyon.SemaSecim(k);
+        }
+
+        /// <summary>Oklarla bir sonraki açık şirkete geçer; ilerisi kilitliyse o kart sallanır.</summary>
+        static void KartGez(int yon, int n)
+        {
+            for (int k = semaSec + yon; k >= 0 && k < n; k += yon)
+            {
+                if (Kayit.Acik(bolumler, k)) { semaSec = k; Ses_(440); SemaYenile(); ArayuzAnimasyon.SemaSecim(k); return; }
+                Ses_(330); ArayuzAnimasyon.SemaKilit(k); return;
+            }
         }
 
         static void SemaAc()
@@ -484,8 +523,8 @@ namespace BorsaciPanigi
         static void SemaGirdi()
         {
             int n = Mathf.Min(bolumler.Length, AZAMI_KART);
-            if (Sola || Yukari) { for (int k = semaSec - 1; k >= 0; k--) if (Kayit.Acik(bolumler, k)) { semaSec = k; Ses_(440); SemaYenile(); break; } }
-            if (Saga || Asagi) { for (int k = semaSec + 1; k < n; k++) if (Kayit.Acik(bolumler, k)) { semaSec = k; Ses_(440); SemaYenile(); break; } }
+            if (Sola || Yukari) KartGez(-1, n);
+            if (Saga || Asagi) KartGez(1, n);
             if (Tamam) SemaAc();
             if (Geri) { Ses_(440); Goster("ana"); }
         }
@@ -608,6 +647,7 @@ namespace BorsaciPanigi
 
         static void DurYenile()
         {
+            durOnceki = -1;
             var o = sonDurum; var A = sonAyar;
             var b = Oyun.O != null ? Oyun.O.Bolum : null;
             DurSecim();
@@ -639,8 +679,12 @@ namespace BorsaciPanigi
             for (int i = 0; i < 9; i++) { Yaz($"dur.s{i + 1}.ad", ad[i]); Yaz($"dur.s{i + 1}.d", d[i]); }
         }
 
+        static int durOnceki = -1;
+
         static void DurSecim()
         {
+            if (durOnceki >= 0 && durOnceki != durSec) ArayuzAnimasyon.DurSecim(durSec, durOnceki);
+            durOnceki = durSec;
             for (int i = 0; i < 5; i++)
             {
                 bool s = i == durSec;
@@ -693,7 +737,7 @@ namespace BorsaciPanigi
         {
             ayarDonus = donus;
             ayarYedek = (Tercihler.genelSes, Tercihler.muzik, Tercihler.konusma, Tercihler.psx, Tercihler.crt, Tercihler.sarsinti, Tercihler.cakar, Tercihler.fare, Tercihler.ters);
-            ayarSec = 0;
+            ayarSec = 0; ayarOnceki = -1;
             Goster("ayar");
         }
 
@@ -716,8 +760,12 @@ namespace BorsaciPanigi
             _ => Tercihler.ters ? 0 : 1,
         };
 
+        static int ayarOnceki = -1;
+
         static void AyarYenile()
         {
+            if (ayarOnceki >= 0 && ayarOnceki != ayarSec) ArayuzAnimasyon.AyarSatir(ayarSec, ayarOnceki);
+            ayarOnceki = ayarSec;
             for (int r = 1; r <= 9; r++)
             {
                 Ac($"ayar.r{r}.vurgu", r - 1 == ayarSec);
@@ -734,6 +782,7 @@ namespace BorsaciPanigi
         static void CetvelAyarla(int r, float oran)
         {
             oran = Mathf.Clamp01(oran);
+            float eski = CetvelOran(r);
             switch (r)
             {
                 case 1: Tercihler.genelSes = Mathf.RoundToInt(oran * 20) * 5; break;
@@ -742,6 +791,7 @@ namespace BorsaciPanigi
                 case 8: Tercihler.fare = Mathf.Round((1 + oran * 9) * 2) / 2; break;
             }
             Tercihler.Uygula(); AyarYenile();
+            if (CetvelOran(r) != eski) ArayuzAnimasyon.AyarTopuz(r, eski, CetvelOran(r), B.R($"ayar.r{r}.cetvel").sizeDelta.x);
         }
 
         static void KutuSec(int satir, int k)
@@ -758,6 +808,7 @@ namespace BorsaciPanigi
             }
             Ses_(660);
             Tercihler.Uygula(); AyarYenile();
+            ArayuzAnimasyon.AyarIsaret($"ayar.r{r}.k{k + 1}.v");
         }
 
         static void CetvelTik(int satir, PointerEventData e)
@@ -897,7 +948,7 @@ namespace BorsaciPanigi
             }
             Ac("son.polis", !s.kazandi && s.neden == "polis");
             Yaz("son.not", s.not);
-            Ac("son.tekrar", s.kazandi); Ac("son.sema", s.kazandi); Ac("son.sonraki", s.kazandi && s.sonrakiVar);
+            Ac("son.tekrar", s.kazandi); Ac("son.sema", s.kazandi); Ac("son.sonraki", s.kazandi && s.sonrakiVar); Ac("son.final", s.final);
             Ac("son.k.sema", !s.kazandi); Ac("son.k.tekrar", !s.kazandi);
         }
 
@@ -923,7 +974,7 @@ namespace BorsaciPanigi
         {
             var s = son;
             if (s == null) return;
-            if (Tamam) { Ses_(990); if (s.kazandi && s.sonrakiVar) sonrakiTik?.Invoke(); else tekrarTik?.Invoke(); }
+            if (Tamam) { Ses_(990); if (s.kazandi && (s.sonrakiVar || s.final)) sonrakiTik?.Invoke(); else tekrarTik?.Invoke(); }
             else if (Bas(KeyCode.R)) { Ses_(990); tekrarTik?.Invoke(); }
             else if (Geri) { Ses_(440); semaTik?.Invoke(); }
         }

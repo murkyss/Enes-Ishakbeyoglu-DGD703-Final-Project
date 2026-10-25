@@ -1,0 +1,99 @@
+using System;
+using UnityEngine;
+
+namespace BorsaciPanigi
+{
+    /// <summary>
+    /// İlk bölümün eğitimi ("Stajyer El Kitabı"): adım adım ne yapılacağını söyler, yapılınca mühürler.
+    /// Eğitim sürerken mesai saati durur (müfettiş ve TV olayları da bekler). Tab ile kapanır.
+    /// Bir kez bitince (ya da geçilince) bir daha gösterilmez (PlayerPrefs).
+    /// </summary>
+    public partial class Oyun
+    {
+        class EgitimAdimi { public string baslik, metin, ok; public Func<bool> tamam; }
+
+        const string EGITIM_KAYIT = "BorsaciPanigi.egitim";
+        EgitimAdimi[] egitimAdimlari;
+        int egitimAdim = -1;
+        float egitimT, egitimTamamT = -1, egitimSari;
+        Vector3 egitimBasKonum;
+
+        /// <summary>Eğitim sürüyor: mesai saati durur.</summary>
+        bool EgitimSaatDurdu => egitimAdim >= 0;
+
+        static string Tu(string t) => $"<color=#1b2f8f><b>[{t}]</b></color>";
+
+        EgitimAdimi[] EgitimAdimlariKur() => new[]
+        {
+            new EgitimAdimi { baslik = "Etrafına bak", ok = null, metin = $"Fareyle bak, {Tu("W")}{Tu("A")}{Tu("S")}{Tu("D")} ile yürü. {Tu("Shift")} koşturur.",
+                tamam = () => Vector3.Distance(oyuncu.transform.position, egitimBasKonum) > 2.5f },
+            new EgitimAdimi { baslik = "Hisseyi izle", ok = "pager", metin = "Fiyat sol alttaki pager'da ve duvardaki büyük ekranda. Grafik yükseliyor: botlar hisseyi alıyor.",
+                tamam = () => egitimT > 7 },
+            new EgitimAdimi { baslik = "Gizli dosyayı al", ok = null, metin = $"Kahverengi dosya kutularından birine bak ve {Tu("E")} ile al.",
+                tamam = () => (oyun.elde != null && oyun.elde.tip == "kutu") || oyun.ist.dosya > 0 },
+            new EgitimAdimi { baslik = "Öğütücüye at", ok = null, metin = $"Kâğıt öğütücüye götür, {Tu("E")} ile at. Her dosya hisseyi biraz düşürür.",
+                tamam = () => oyun.ist.dosya > 0 },
+            new EgitimAdimi { baslik = "Sahte haber bas", ok = null, metin = $"Bir bilgisayara bak, {Tu("Sol tık")} ile klavyeyi yumrukla. {A.yumrukGereken}. vuruşta haber yayılır.",
+                tamam = () => oyun.ist.haber > 0 },
+            new EgitimAdimi { baslik = "Sarı bölgede kal", ok = "pager", metin = "İbre SARI bölgedeyken hisse kontrollü düşer. Yeşil fazla yavaş, kırmızı fazla hızlı.",
+                tamam = () => egitimSari > 2 || egitimT > 14 },
+            new EgitimAdimi { baslik = "Frene bas", ok = null, metin = $"Kırmızıda alarm çalar. Çalan kırmızı telefonu {Tu("E")} ile aç ya da terminalden geri alım yap.",
+                tamam = () => egitimT > 9 || oyun.ist.telefon > 0 || oyun.terminalBekle > 0 },
+            new EgitimAdimi { baslik = "Müfettişe dikkat", ok = "suphe", metin = $"Müfettiş camdan bakar. Elinde dosya ya da damacana görürse şüphe yazar; {A.supheMax}. şüphede oyun biter.",
+                tamam = () => egitimT > 9 },
+            new EgitimAdimi { baslik = "Yıldızları topla", ok = "gorev", metin = "Sol üstteki not üç yıldızı gösterir: batır, sarıda kal, şirketin görevi. Mesai başlıyor!",
+                tamam = () => egitimT > 7 },
+        };
+
+        /// <summary>İlk bölümde ve eğitim daha önce bitmediyse başlar (zorla: test için).</summary>
+        void EgitimBaslat(bool zorla = false)
+        {
+            egitimAdim = -1;
+            bool goster = zorla || (!testModu && Bolum.no == 1 && PlayerPrefs.GetInt(EGITIM_KAYIT, 0) == 0);
+            if (!goster) { Hud.EgitimGizle(); return; }
+            egitimAdimlari = EgitimAdimlariKur();
+            egitimBasKonum = oyuncu.transform.position;
+            EgitimAdimaGec(0);
+        }
+
+        void EgitimAdimaGec(int i)
+        {
+            egitimAdim = i; egitimT = 0; egitimTamamT = -1; egitimSari = 0;
+            var a = egitimAdimlari[i];
+            Hud.Egitim(i, egitimAdimlari.Length, a.baslik, a.metin, a.ok, true);
+        }
+
+        void EgitimGuncelle(float dt)
+        {
+            if (egitimAdim < 0) return;
+            egitimT += dt;
+            if (oyun.Bolge(A, oyun.Hiz(A)) == "sari") egitimSari += dt;
+            if (egitimTamamT >= 0)
+            {
+                egitimTamamT += dt;
+                if (egitimTamamT > 1.0f)
+                {
+                    if (egitimAdim + 1 < egitimAdimlari.Length) EgitimAdimaGec(egitimAdim + 1);
+                    else EgitimBitir(false);
+                }
+                return;
+            }
+            if (egitimAdimlari[egitimAdim].tamam())
+            {
+                egitimTamamT = 0;
+                Hud.EgitimTamam(egitimAdim);
+                if (!testModu) { Ses.Tok(9); Ses.Bip(990); }
+            }
+        }
+
+        /// <summary>Eğitim biter (atla: Tab ile geçildi). Mesai saati kaldığı yerden işler.</summary>
+        void EgitimBitir(bool atla)
+        {
+            if (egitimAdim < 0) return;
+            egitimAdim = -1;
+            if (!testModu) { PlayerPrefs.SetInt(EGITIM_KAYIT, 1); PlayerPrefs.Save(); }
+            Hud.EgitimKapat();
+            if (!atla) Hud.Altyazi("El kitabı bitti. Mesai işliyor: sarı bölgede kal!", "", 3);
+        }
+    }
+}

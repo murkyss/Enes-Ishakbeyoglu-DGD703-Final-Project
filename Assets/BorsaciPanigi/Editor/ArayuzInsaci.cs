@@ -60,6 +60,16 @@ namespace BorsaciPanigi.EditorAraclari
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
+        /// <summary>
+        /// Otomatik testi Unity Editor'ün Play modunda çalıştırır (derlenmiş uygulamada çıkmayan editör farklarını yakalamak için).
+        /// Komut satırı: Unity -projectPath . -executeMethod BorsaciPanigi.EditorAraclari.ArayuzInsaci.EditordeTest -otomatikTest &lt;klasör&gt;
+        /// </summary>
+        public static void EditordeTest()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/BorsaciPanigi/Sahne/BorsaciPanigi.unity");
+            EditorApplication.isPlaying = true;
+        }
+
         public static void Kur()
         {
             Varlik.Klasor(DOKU);
@@ -92,14 +102,19 @@ namespace BorsaciPanigi.EditorAraclari
             B.gazeteFotolari = new Texture[] { Foto("gazete_ceo_jet"), Foto("gazete_polis") };
             B.damgalar = new[] { Sp("ortak.dBaskin"), Sp("ortak.dMesai"), Sp("ortak.dYasak") };
 
+            // Menülerin altındaki siyah zemin: geçişlerde ve 16:9 dışı ekranlarda oyun sahnesi görünmesin
+            var zemin = UI.Panel(kok, Color.black, "MenuZemini"); UI.Gerdir(zemin.rectTransform); B.Kaydet("menuZemini", zemin.gameObject);
             var ekranlar = UI.Kutu(kok, "Ekranlar"); UI.Gerdir(ekranlar); B.ekranKoku = ekranlar;
             HudKur(ekranlar);
+            EgitimKur(B.R("oyun"));
             AnaKur(ekranlar);
             SemaKur(ekranlar);
             FaksKur(ekranlar);
             DuraklatKur(ekranlar);
             AyarKur(ekranlar);
             SonKur(ekranlar);
+            FinalDugmesiKur(B.R("son"));
+            HikayeKur(ekranlar);
             GecisKur(ekranlar);
 
             B.tarama = UI.Resim(kok, Varlik.Png(UI.TaramaDokusu(0.16f), "Tarama_16"), Color.white); B.tarama.name = "CRT_Tarama"; UI.Gerdir(B.tarama.rectTransform);
@@ -340,8 +355,7 @@ namespace BorsaciPanigi.EditorAraclari
             r.SetAsFirstSibling();
             var im = r.gameObject.AddComponent<Image>();
             im.sprite = Sp(ad); im.raycastTarget = false; im.preserveAspect = false;
-            var f = r.gameObject.AddComponent<AspectRatioFitter>();
-            f.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; f.aspectRatio = W / H;
+            r.gameObject.AddComponent<KaplaArka>();
         }
 
         /// <summary>Tam ekran yarı saydam perde (faks ve duraklatmada oyun görüntüsünü karartır).</summary>

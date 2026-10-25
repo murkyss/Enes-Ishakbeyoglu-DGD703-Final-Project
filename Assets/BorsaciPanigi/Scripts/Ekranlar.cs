@@ -294,31 +294,48 @@ namespace BorsaciPanigi
             string isaret = fark >= 0 ? "+" : "";
             B.bDegisim.text = $"{isaret}{F2(fark)}  ({isaret}{F1(fark)}%)" + (o.Tedbirli(1) ? "  · TEK FİYAT" : "");
 
-            // grafik
-            float gx = 12, gy = 118, gw = 318, gh = 126;
+            // Hisse grafiği: son fiyatlar yakınlaştırılmış ölçekte, kalın çizgi ve altı dolgulu (PSX çözünürlüğünde uzaktan da okunsun)
+            float gx = 12, gy = 112, gw = 318, gh = 132;
             for (int i = 0; i <= 4; i++) g.Cizgi(gx, gy + gh * i / 4, gx + gw, gy + gh * i / 4, 1, H("#0f3a1e"));
-            float ustDeger = Mathf.Max(120, o.gFiyat);
-            foreach (var v in o.gecmis) ustDeger = Mathf.Max(ustDeger, v);
+            for (int i = 1; i < 6; i++) g.Cizgi(gx + gw * i / 6, gy, gx + gw * i / 6, gy + gh, 1, H("#0b2c17"));
             int n = o.gecmis.Count + 1;
+            float alt = o.gFiyat, ust = o.gFiyat;
+            foreach (var v in o.gecmis) { alt = Mathf.Min(alt, v); ust = Mathf.Max(ust, v); }
+            float pay = Mathf.Max(2.5f, (ust - alt) * 0.18f);
+            alt = Mathf.Max(0, alt - pay); ust += pay;
+            float Y(float v) => gy + gh - (v - alt) / (ust - alt) * gh;
             var noktalar = new List<Vector2>(n);
             for (int i = 0; i < n; i++)
             {
                 float v = i < o.gecmis.Count ? o.gecmis[i] : o.gFiyat;
-                noktalar.Add(new Vector2(gx + gw - (n - 1 - i) * (gw / 130f), gy + gh - v / ustDeger * gh));
+                noktalar.Add(new Vector2(gx + gw * (n == 1 ? 1 : i / (float)(n - 1)), Y(v)));
             }
-            g.CokluCizgi(noktalar, 2, renk);
-            B.bUstEt.text = "$" + Mathf.RoundToInt(ustDeger);
+            // açılış fiyatı çizgisi (kesik)
+            float acilis = A.baslangicFiyat;
+            if (acilis > alt && acilis < ust) for (float x = gx; x < gx + gw; x += 10) g.Cizgi(x, Y(acilis), x + 5, Y(acilis), 1.5f, H("#3d8a55"));
+            var dolgu = new Color(renk.r, renk.g, renk.b, 0.32f);
+            for (int i = 1; i < noktalar.Count; i++)
+            {
+                Vector2 p0 = noktalar[i - 1], p1 = noktalar[i];
+                g.Cokgen(new[] { p0, p1, new Vector2(p1.x, gy + gh), new Vector2(p0.x, gy + gh) }, dolgu);
+            }
+            if (noktalar.Count >= 2) g.CokluCizgi(noktalar, 7, renk);
+            var son = noktalar[noktalar.Count - 1];
+            g.Elips(son.x, son.y, 12, 12, new Color(renk.r, renk.g, renk.b, 0.35f));
+            g.Elips(son.x, son.y, 7, 7, renk);
+            B.bUstEt.text = "$" + Mathf.RoundToInt(ust);
+            if (B.bSifirEt != null) B.bSifirEt.text = "$" + Mathf.RoundToInt(alt);
 
             // çöküş hızı ibresi
             float cx = 425, cy = 190, r = 72;
             float Aci(float v) => Mathf.PI + (Mathf.Clamp(v, -1, 3) + 1) / 4 * Mathf.PI;
             // Uzaktan da okunsun: kalın dilimler, içinde bulunulan dilim parlak, diğerleri sönük
             Color Dilim(string z) { var c = H(BOLGE_RENK[z]); return z == bolge && !durdu ? c : new Color(c.r * 0.4f, c.g * 0.4f, c.b * 0.4f, 1); }
-            g.Yay(cx, cy, r, Aci(-1), Aci(A.sariAlt), 22, Dilim("yesil"));
-            g.Yay(cx, cy, r, Aci(A.sariAlt), Aci(A.kirmiziAlt), 22, Dilim("sari"));
-            g.Yay(cx, cy, r, Aci(A.kirmiziAlt), Aci(3), 22, Dilim("kirmizi"));
+            g.Yay(cx, cy, r, Aci(-1), Aci(A.sariAlt), 28, Dilim("yesil"));
+            g.Yay(cx, cy, r, Aci(A.sariAlt), Aci(A.kirmiziAlt), 28, Dilim("sari"));
+            g.Yay(cx, cy, r, Aci(A.kirmiziAlt), Aci(3), 28, Dilim("kirmizi"));
             float ib = Aci(s);
-            g.Cizgi(cx, cy, cx + Mathf.Cos(ib) * (r + 8), cy + Mathf.Sin(ib) * (r + 8), 4, H("#ffffff"));
+            g.Cizgi(cx, cy, cx + Mathf.Cos(ib) * (r + 8), cy + Mathf.Sin(ib) * (r + 8), 8, H("#ffffff"));
             g.Elips(cx, cy, 7, 7, H("#ffffff"));
             // Bölge adı kendi renginde bandın üstünde
             g.Dortgen(345, 211, 160, 22, renk);

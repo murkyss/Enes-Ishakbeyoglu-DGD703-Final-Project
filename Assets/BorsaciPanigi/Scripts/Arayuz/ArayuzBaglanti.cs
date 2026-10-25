@@ -31,6 +31,7 @@ namespace BorsaciPanigi
         [Tooltip("MekanTur sırasıyla: Ofis, Garaj, KontrolOdasi, Havalimani")] public Texture[] mekanFotolari;
         [Tooltip("0: CEO jette, 1: polis baskını")] public Texture[] gazeteFotolari;
         [Tooltip("0: baskın, 1: mesai bitti, 2: işlem yasağı")] public Sprite[] damgalar;
+        [Tooltip("Hikaye sahnelerinin fotoğrafları, Hikaye.GORSELLER sırasıyla")] public Texture[] hikayeGorselleri;
         [Tooltip("Görüntüyü soldurmak için (devre kesici, iflas anı, batmış şirket fotoğrafı)")] public Material doyumMateryali;
 
         [Header("Adlı parçalar")]
@@ -59,7 +60,11 @@ namespace BorsaciPanigi
             return null;
         }
 
-        public bool Var(string ad) { G("__"); return sozluk.ContainsKey(ad); }
+        public bool Var(string ad)
+        {
+            if (sozluk == null) { sozluk = new Dictionary<string, GameObject>(); foreach (var p in parcalar) if (p.nesne != null) sozluk[p.ad] = p.nesne; }
+            return sozluk.ContainsKey(ad);
+        }
 
         public T C<T>(string ad) where T : Component
         {

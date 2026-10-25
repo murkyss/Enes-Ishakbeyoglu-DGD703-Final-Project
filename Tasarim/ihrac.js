@@ -17,7 +17,7 @@ const CIKTI = path.join(KOK, 'Assets/BorsaciPanigi/Arayuz/Gorseller');
 const JSON_YOL = path.join(KOK, 'Assets/BorsaciPanigi/Arayuz/yerlesim.json');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SAYFALAR = ['01_ana_menu', '02_holding_semasi', '03_faks_brifing', '04_duraklat', '05_hud',
-  '08_oyun_sonu_kazandi', '09_oyun_sonu_kaybetti', '10_ayarlar', 'parcalar'];
+  '08_oyun_sonu_kazandi', '09_oyun_sonu_kaybetti', '10_ayarlar', '11_hikaye', '12_egitim', 'parcalar'];
 const PAD = 64;
 
 async function hazirla(sayfa, ad) {
