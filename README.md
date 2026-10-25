@@ -39,7 +39,8 @@
 - **İçeri giren müfettiş:** elektrik kesilince (her bölümde) elinde fenerle, devriye bölümünde aralıklarla içeri girer.
   Odaları bağlayan bir yol ağında ya rastgele bir rota çizer ya da oyuncuyu takip eder. Elde kaçak eşya görürse 1,
   sabotaj (yumruk, öğütme, kaçak fırlatma) görürse 2 şüphe yazar ve rapor için çıkışa koşar. Cam bölmelerin ardını göremez;
-  fenerle görüşü dar ve kısadır.
+  fenerle görüşü dar ve kısadır. Pakette yürüme klibi olmadığından adımları koddan atılır (`Scripts/MufettisYuruyus.cs`).
+  Fener açıkken sağ eliyle göğüs hizasında önünde tutar ve ışık bu fenerden çıkar.
 
 ## Kampanya
 
@@ -93,7 +94,8 @@ Harita artık elle düzenlenir (`SahneKurulum.cs`). **Borsacı Paniği → Cuma 
 haritadaki eşyaların yerine ve biçimine dokunmadan `Editor/SahneInsaci.Duzelt.cs` düzeltmelerini uygular: bilgisayar ve
 terminal ekranları CRT camının önüne, çerçevenin içine; karanlıkta parlayan hazır modeller; öğütücünün ledi;
 ağzı aşağı bakan damacana; büyütmede üst üste binen uyarı şeritleri; müfettiş rotasının
-yazıcıdan ve kapı pervazlarından geçen noktaları; başka masaya kopyalanıp hâlâ eski klavyenin altında duran eşyalar.
+yazıcıdan ve kapı pervazlarından geçen noktaları; başka masaya kopyalanıp hâlâ eski klavyenin altında duran eşyalar;
+masanın içinden geçen meslektaş kolları (`KlavyeKollari` dirseği kolun masaya girmediği yere koyar); müfettişin yürüyüşü.
 
 ## Ortak eşyalar
 

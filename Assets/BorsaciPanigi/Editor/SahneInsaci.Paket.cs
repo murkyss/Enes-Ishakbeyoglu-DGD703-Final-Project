@@ -226,15 +226,37 @@ namespace BorsaciPanigi.EditorAraclari
         static void KlavyeyeOturt(GameObject k, Transform masa)
         {
             if (k == null || masa == null) return;
-            var klavye = masa.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Klavye");
-            if (klavye == null || klavye.GetComponent<Renderer>() == null) return;
-            var b = klavye.GetComponent<Renderer>().bounds;
-            var tr = k.transform;
+            KlavyeKollariniAyarla(k.AddComponent<KlavyeKollari>(), masa);
+        }
+
+        /// <summary>
+        /// Ellerin hedefini masadaki klavyenin üstüne, kolların girmeyeceği hacmi masanın tablasına göre kurar.
+        /// Tabla: masanın altındaki, üstü 0,6-0,9 m'de olan en geniş çizici (lamba, monitör, sandalye bu aralığın dışında).
+        /// </summary>
+        static void KlavyeKollariniAyarla(KlavyeKollari kk, Transform masa)
+        {
+            var tr = kk.transform;
+            var cizici = masa.GetComponentsInChildren<Renderer>(true).Where(r => !r.transform.IsChildOf(tr) && !(r is SkinnedMeshRenderer)).ToList();
+            var klavye = cizici.FirstOrDefault(r => r.name.ToLower().Contains("keyboard")) ?? cizici.FirstOrDefault(r => r.name == "Klavye");
+            if (klavye == null) return;
+            var b = klavye.bounds;
             var yan = tr.right;
             var orta = new Vector3(b.center.x, b.max.y + 0.035f, b.center.z) - tr.forward * 0.03f;
-            var kk = k.AddComponent<KlavyeKollari>();
             kk.solYerel = tr.InverseTransformPoint(orta - yan * 0.11f);
             kk.sagYerel = tr.InverseTransformPoint(orta + yan * 0.11f);
+
+            var tabla = cizici.Where(r => r.bounds.max.y > 0.6f && r.bounds.max.y < 0.9f).OrderByDescending(r => r.bounds.size.x * r.bounds.size.z).FirstOrDefault();
+            if (tabla != null)
+            {
+                // Payı: yanlarda 4 cm, üstte 3 cm (el klavyenin 3,5 cm üstünde, dışarıda kalır)
+                var t = tabla.bounds;
+                var dunya = new Bounds();
+                dunya.SetMinMax(new Vector3(t.min.x - 0.04f, 0, t.min.z - 0.04f), new Vector3(t.max.x + 0.04f, t.max.y + 0.03f, t.max.z + 0.04f));
+                var yerel = new Bounds(tr.InverseTransformPoint(dunya.center), Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    yerel.Encapsulate(tr.InverseTransformPoint(new Vector3((i & 1) == 0 ? dunya.min.x : dunya.max.x, (i & 2) == 0 ? dunya.min.y : dunya.max.y, (i & 4) == 0 ? dunya.min.z : dunya.max.z)));
+                kk.masaYerel = yerel;
+            }
             if (kk.Bul()) kk.Uygula(0);
         }
 

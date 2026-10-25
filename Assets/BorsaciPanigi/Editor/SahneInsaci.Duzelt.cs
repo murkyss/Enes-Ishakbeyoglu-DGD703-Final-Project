@@ -9,7 +9,8 @@ namespace BorsaciPanigi.EditorAraclari
     /// Yeni modellerle geri gelen görüntü sorunlarının düzeltmeleri: ekran yüzeyi CRT camıyla aynı düzlemde,
     /// büyütmeden sonra üst üste binen uyarı şeritleri, müfettişin mobilyanın içinden geçen rotası,
     /// başka masaya kopyalanmış ama hâlâ klavyenin altında duran eşyalar, karanlıkta parlayan hazır modeller,
-    /// öğütücü modelinin dışında havada kalan led, ağzı yukarı bakan damacana.
+    /// öğütücü modelinin dışında havada kalan led, ağzı yukarı bakan damacana, masanın içinden geçen meslektaş kolları;
+    /// ayrıca müfettişin yürüyüşü ve elindeki fener.
     /// Eşyaların yerine ve biçimine dokunmaz; tekrar çalıştırmak bir şey değiştirmez.
     /// Cuma 17:57 haritası elle düzenlendiği için orada SahneKurulum.AtlasDuzelt ile sahnenin üstünde çalışır.
     /// </summary>
@@ -265,6 +266,37 @@ namespace BorsaciPanigi.EditorAraclari
             PrefabUtility.UnloadPrefabContents(kok);
         }
 
+        /// <summary>
+        /// Masadaki meslektaşların kolları: el hedefleri klavyenin şimdiki yerine, kolların girmeyeceği hacim masanın tablasına
+        /// göre yeniden kurulur (omuzlar masa hizasında; dirsek aşağı sarkınca ön kol masanın içinden geçiyordu).
+        /// </summary>
+        static void CalisanKollari()
+        {
+            foreach (var kk in Object.FindObjectsByType<KlavyeKollari>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (kk.transform.parent != null) KlavyeKollariniAyarla(kk, kk.transform.parent);
+        }
+
+        /// <summary>
+        /// Müfettişe yürüyüş: paket karakterine MufettisYuruyus eklenir, kemikleri modelin avatarından bağlanır,
+        /// fener sağ elin tuttuğu fener olur. Kutu müfettişte (paket yoksa) bir şey yapmaz.
+        /// </summary>
+        static void MufettisYuruyusu(Oyun oyun)
+        {
+            var muf = oyun.devriyeMufettis;
+            if (muf == null) return;
+            var k = muf.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("Karakter_") && t.GetComponentInChildren<SkinnedMeshRenderer>(true) != null);
+            if (k == null) return;
+            var avatar = AssetDatabase.LoadAllAssetsAtPath($"{PAKET}/Characters/{k.name.Replace("Karakter_", "mesh_office_")}.fbx").OfType<Avatar>().FirstOrDefault();
+            if (avatar == null || !avatar.isHuman) { Debug.LogWarning($"[SahneInsaci] Müfettişin avatarı yok: {k.name}"); return; }
+            var adlar = avatar.humanDescription.human.ToDictionary(h => h.humanName, h => h.boneName);
+            var kemikler = k.GetComponentsInChildren<Transform>(true);
+            var y = k.GetComponent<MufettisYuruyus>() ?? k.gameObject.AddComponent<MufettisYuruyus>();
+            y.kemik = MufettisYuruyus.Sira.Select(b => adlar.TryGetValue(HumanTrait.BoneName[(int)b], out var ad) ? kemikler.FirstOrDefault(t => t.name == ad) : null).ToArray();
+            y.fener = muf.Find("Fener");
+            int eksik = y.kemik.Count(t => t == null);
+            if (eksik > 0) Debug.LogWarning($"[SahneInsaci] Müfettişin {eksik} kemiği bulunamadı");
+        }
+
         /// <summary>Cuma 17:57 planının bütün düzeltmeleri (kurulumun sonunda ya da elle düzenlenen sahnenin üstünde).</summary>
         public static void AtlasDuzelt(Transform K, Oyun oyun)
         {
@@ -279,6 +311,8 @@ namespace BorsaciPanigi.EditorAraclari
             OgutucuLediniOturt(oyun);
             DamacanaAgziAsagi(oyun.damacanaPrefab);
             KoseIsimasiniKapat();
+            CalisanKollari();
+            MufettisYuruyusu(oyun);
             foreach (var g in kapali) g.SetActive(false);
         }
     }

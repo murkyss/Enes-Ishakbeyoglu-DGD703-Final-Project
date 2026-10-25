@@ -148,6 +148,7 @@ namespace BorsaciPanigi.EditorAraclari
             OgutucuLediniOturt(oyun);
             DamacanaAgziAsagi(oyun.damacanaPrefab);
             KoseIsimasiniKapat();
+            MufettisYuruyusu(oyun);
         }
     }
 }

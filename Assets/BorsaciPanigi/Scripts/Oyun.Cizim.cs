@@ -129,7 +129,9 @@ namespace BorsaciPanigi
             var mf = oyun.mufettis;
             if (mf.faz == "iceride" && mf.fener && devriyeMufettis != null)
             {
-                tvIsigi.transform.position = devriyeMufettis.position + devriyeMufettis.forward * 1.6f + Vector3.up * 1.0f;
+                // Işık elindeki fenerden çıkar (yürürken onunla sallanır)
+                var fn = mufettisFeneri != null ? mufettisFeneri.transform : null;
+                tvIsigi.transform.position = fn != null ? fn.position + fn.forward * 1.6f : devriyeMufettis.position + devriyeMufettis.forward * 1.6f + Vector3.up * 1.0f;
                 tvIsigi.renk = new Color(1f, 0.92f, 0.7f);
                 tvIsigi.carpan = 1.4f;
             }

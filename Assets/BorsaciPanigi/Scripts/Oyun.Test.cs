@@ -287,6 +287,29 @@ namespace BorsaciPanigi
                 yield return Bekle(0.6f);
                 yield return Foto(ad);
             }
+            // Masadaki meslektaşlar: kolları masanın içinden geçmemeli (yazma klibi + IK oynarken)
+            int giren = 0;
+            foreach (var kk in FindObjectsByType<KlavyeKollari>(FindObjectsSortMode.None))
+            {
+                var an = kk.GetComponent<Animator>();
+                foreach (var (a, b) in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm), (HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm), (HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand) })
+                    for (int j = 1; j <= 6; j++)
+                        if (kk.masaYerel.Contains(kk.transform.InverseTransformPoint(Vector3.Lerp(an.GetBoneTransform(a).position, an.GetBoneTransform(b).position, j / 6f)))) giren++;
+            }
+            Not($"calisan kollari: masaya giren nokta={giren}");
+            if (giren > 0) testHata++;
+            var kaan = GameObject.Find("Karakter_m_intern01");
+            if (kaan != null)
+            {
+                var k = kaan.transform.position;
+                TestKonum(k.x + 1.5f, -(k.z - 0.35f), Mathf.PI / 2, -0.3f);   // doğudan, yandan
+                yield return Bekle(0.4f);
+                yield return Foto("20d_atlas_calisan_yan");
+                TestKonum(k.x + 0.5f, -(k.z + 1.2f), Mathf.PI, -0.45f);       // arkasından
+                yield return Bekle(0.4f);
+                yield return Foto("20e_atlas_calisan_arka");
+            }
+
             var og = ogutucu.position;   // öğütücünün 1.1 m güneyinden ona bak
             TestKonum(og.x, -(og.z - 1.1f), 0f, -0.5f);
             yield return Bekle(0.3f);
@@ -303,6 +326,20 @@ namespace BorsaciPanigi
             yield return Bekle(2.8f);
             Not($"kesintide fener: faz={oyun.mufettis.faz} fener={oyun.mufettis.fener} mod={oyun.mufettis.mod}");
             yield return Foto("26_fenerli_mufettis");
+            var yur = devriyeMufettis.GetComponentInChildren<MufettisYuruyus>();
+            if (yur != null && mufettisFeneri != null)
+            {
+                var el = yur.kemik[System.Array.IndexOf(MufettisYuruyus.Sira, HumanBodyBones.RightHand)];
+                float elFener = Vector3.Distance(el.position, mufettisFeneri.transform.position);
+                Not($"fener elde: el-fener={Ekranlar.F2(elFener)} m");
+                if (elFener > 0.2f) testHata++;
+            }
+            else { Not("HATA: müfettişin yürüyüşü yok"); testHata++; }
+            // Yandan: yürürken adım ve elindeki fener
+            var mk = oyun.mufettis.konum;
+            TestKonum(mk.x + devriyeMufettis.right.x * 2.6f, -(mk.z + devriyeMufettis.right.z * 2.6f), -Mathf.Atan2(-devriyeMufettis.right.x, -devriyeMufettis.right.z), -0.1f);
+            yield return Bekle(0.15f);
+            yield return Foto("26b_mufettis_yuruyor");
             yield return Bekle(A.kesintiSure);
             Not($"kesinti sonrasi: elektrik={oyun.elektrik}");
 
