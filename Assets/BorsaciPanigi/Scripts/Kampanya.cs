@@ -66,7 +66,7 @@ namespace BorsaciPanigi
                 b.kapi = "KESİNTRON ENERJİ"; b.kapiAlt = "KONTROL ODASI"; b.ag = "KESİNTRON-NET";
                 b.belgeRengi = new Color(0.8f, 0.88f, 0.96f);
                 b.ayar.etkiDamacana = 3f; b.ayar.kesintiOlasilik = 0.9f; b.ayar.damacanaGelis = 14f;
-                b.ayar.kirmiziAlt = 1.3f; b.ayar.alarmSure = 8f;
+                b.ayar.kirmiziAlt = 1.3f;
                 b.sahne = Kampanya.AtlasSahnesi; b.mekan = MekanTur.KontrolOdasi; b.kural = BolumKurali.PlanliKesinti;
                 b.gorev = GorevTur.SunucuIslat; b.gorevHedef = 3;
                 b.faksGonderen = "+41 44 ••• · ZÜRİH, BİR KASA DAİRESİ";

@@ -161,8 +161,14 @@ namespace BorsaciPanigi
 
         void TelefonAc()
         {
-            if (!oyun.telefonCaliyor) { Hud.Altyazi("Telefon çalmıyor. Yatırımcılar alarm anında arar.", "", 2); return; }
+            if (!oyun.telefonCaliyor)
+            {
+                Hud.Altyazi(oyun.telefonBekle > 0 ? $"Hat sessiz. Yatırımcılar {Mathf.CeilToInt(oyun.telefonBekle)} sn sonra yine arayabilir." : "Telefon çalmıyor. Yatırımcılar alarm anında arar.", "", 2);
+                return;
+            }
             oyun.telefonCaliyor = false;
+            oyun.alarmdaAcildi = true;
+            oyun.telefonBekle = A.telefonBekleme;
             if (oyun.m > 0) oyun.m *= A.telefonCarpan;
             oyun.ist.telefon++;
             Ses.Ahize();

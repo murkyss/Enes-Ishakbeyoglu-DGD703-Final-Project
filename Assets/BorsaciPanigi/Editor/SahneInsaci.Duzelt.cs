@@ -359,6 +359,83 @@ namespace BorsaciPanigi.EditorAraclari
             return sesler.ToArray();
         }
 
+        /// <summary>
+        /// Havalimanı pist camı: düz renkli gökyüzü kutusu, pist şeridi ve kutulardan uçak yerine PistManzarasi düzlemi gelir
+        /// (gökyüzü, bulutlar, terminal, kule, pist ve arada bir kalkan uçak). Pencere kayıtları önde kalır. Kutunun yerine ve boyuna oturur.
+        /// </summary>
+        static void PistManzarasiKur(Transform K)
+        {
+            var cam = K.Find("Mekan_Havalimani/PistCami");
+            if (cam == null) return;
+            if (cam.Find("Manzara") != null) { PistManzarasiMat(); return; }   // kurulu: yalnızca önizleme dokusu yenilenir (silinmişse)
+            var gok = cam.Find("Gokyuzu");
+            if (gok == null || gok.GetComponent<Renderer>() == null) return;
+            var b = gok.GetComponent<Renderer>().bounds;
+            var go = new GameObject("Manzara");
+            go.transform.SetParent(cam, false);
+            // Duvara bakan yüz +z (odaya); ekranlarla aynı yönlendirme (Ekran: LookRotation(-yon))
+            go.transform.SetPositionAndRotation(new Vector3(b.center.x, b.center.y, b.max.z + 0.002f), Quaternion.LookRotation(Vector3.back));
+            go.transform.localScale = new Vector3(b.size.x, b.size.y, 1);
+            go.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{KOK}/Meshler/Dortgen.asset");
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = PistManzarasiMat();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            go.AddComponent<PistManzarasi>();
+            // Eski kutular: gökyüzü, pist şeridi, kutulardan uçak (model konmuşsa dokunulmaz)
+            foreach (var ad in new[] { "Gokyuzu", "Pist", "Govde", "Kanat", "Kuyruk" })
+                foreach (var t in cam.Cast<Transform>().Where(t => t.name == ad && t.GetComponent<MeshFilter>()?.sharedMesh?.name == "Kup").ToList())
+                    Object.DestroyImmediate(t.gameObject);
+        }
+
+        /// <summary>
+        /// Oturulabilir sandalyeler: masasında meslektaş (paket karakteri) oturmayan her "Sandalye" grubuna, oturan masaya bakacak
+        /// şekilde görünmez bir etkileşim kutusu (SabitTur.Sandalye) eklenir. Oturma 2-4. bölümlerde açık (Oyun.Oturma.cs).
+        /// </summary>
+        static void OturmaYerleriKur(Transform K)
+        {
+            int no = K.GetComponentsInChildren<SabitHedef>(true).Count(h => h.tur == SabitTur.Sandalye);
+            foreach (var s in K.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Sandalye").ToList())
+            {
+                var carp = s.Find("SandalyeCarpisma");
+                var masa = s.parent;
+                while (masa != null && !masa.name.StartsWith("Masa")) masa = masa.parent;
+                if (carp == null || masa == null || s.Find("Etkilesim_Sandalye") != null) continue;
+                if (masa.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith("Karakter_"))) continue;   // dolu
+                var c = carp.GetComponent<Collider>().bounds.center;
+                var yon = masa.position - c; yon.y = 0;
+                if (yon.sqrMagnitude < 1e-4f) continue;
+                var go = new GameObject("Etkilesim_Sandalye");
+                go.transform.SetParent(s, false);
+                go.transform.SetPositionAndRotation(new Vector3(c.x, 0.55f, c.z), Quaternion.LookRotation(yon.normalized));
+                var kutu = go.AddComponent<BoxCollider>();
+                kutu.isTrigger = true; kutu.size = new Vector3(0.62f, 1.1f, 0.62f);
+                var h = go.AddComponent<SabitHedef>();
+                h.tur = SabitTur.Sandalye; h.no = no++;
+            }
+        }
+
+        /// <summary>Pist manzarasının malzemesi; editörde görünsün diye dokusu manzaranın bir karesi (oyunda her kare yeniden çizilir).</summary>
+        static Material PistManzarasiMat()
+        {
+            var onizleme = Varlik.Png(PistManzarasi.Onizleme(), "PistManzarasi");
+            if (AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(onizleme)) is TextureImporter imp && imp.filterMode != FilterMode.Point)
+            {
+                imp.filterMode = FilterMode.Point; imp.SaveAndReimport();
+            }
+            var mat = Varlik.VarsaYoksaKaydet($"{KOK}/Materyaller/PistManzarasi.mat", () =>
+            {
+                var m = new Material(Varlik.Psx) { name = "PistManzarasi" };
+                m.SetColor("_Color", Color.white);
+                m.SetFloat("_UseTex", 1);
+                m.SetFloat("_Emi", 0.85f);   // gündüz dışarısı: oda karanlıkken de aydınlık
+                m.SetFloat("_OfsF", -1); m.SetFloat("_OfsU", -4);
+                return m;
+            });
+            mat.SetTexture("_MainTex", onizleme);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         /// <summary>Cuma 17:57 planının bütün düzeltmeleri (kurulumun sonunda ya da elle düzenlenen sahnenin üstünde).</summary>
         public static void AtlasDuzelt(Transform K, Oyun oyun)
         {
@@ -377,6 +454,8 @@ namespace BorsaciPanigi.EditorAraclari
             oyun.sesKlipleri = SesKlipleri();   // yeni sesler ve menü müziği bu sahnede de hazır olsun
             CalisanKollari();
             KutuDekorlariSil(K);
+            PistManzarasiKur(K);
+            OturmaYerleriKur(K);
             MufettisYuruyusu(oyun);
             foreach (var g in kapali) g.SetActive(false);
         }

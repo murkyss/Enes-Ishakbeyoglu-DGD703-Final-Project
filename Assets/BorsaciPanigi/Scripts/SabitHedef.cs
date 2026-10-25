@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BorsaciPanigi
 {
-    public enum SabitTur { Bilgisayar, Telefon, Terminal, Ogutucu, Sartel, Sebil, Sunucu, Modem }
+    public enum SabitTur { Bilgisayar, Telefon, Terminal, Ogutucu, Sartel, Sebil, Sunucu, Modem, Sandalye }
 
     /// <summary>
     /// Etkileşim alanı (görünmez tetikleyici kutu). Bakılınca ipucu verir, E / tık ile kullanılır.

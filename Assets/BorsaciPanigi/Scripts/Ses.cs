@@ -188,6 +188,20 @@ namespace BorsaciPanigi
                 }
                 Uzak(b, 3000);
             });
+            // Uzaktan kalkan jet: kabaran ve sönen boğuk gürleme, üstünde ince türbin ıslığı
+            Kaydet(d, "ortamJet", 7f, b =>
+            {
+                var lpj = new Biquad();
+                for (int i = 0; i < b.Length; i++)
+                {
+                    float t = (float)i / SR, z = t / 7f;
+                    float zarf = Mathf.Sin(Mathf.PI * Mathf.Pow(z, 0.7f));
+                    if (i % 32 == 0) lpj.Ayarla("lowpass", 250 + 900 * Mathf.Sin(Mathf.PI * z), 0);
+                    b[i] += (float)lpj.Isle(rnd.NextDouble() * 2 - 1) * 0.35f * zarf * zarf;
+                    b[i] += Mathf.Sin(2 * Mathf.PI * (1900 + 900 * z) * t) * 0.006f * zarf;
+                }
+                Uzak(b, 2000);
+            });
             // Sürekli mırıltı: havalandırma ve uzaktan konuşma uğultusu; sonu başına bağlanır
             int n = 8 * SR, bindir = SR;
             var m = new float[n + bindir];
@@ -361,7 +375,7 @@ namespace BorsaciPanigi
             "sartelAc", "sartelKapa", "adimlar", "duduk", "jingle", "ahize", "kazandi", "kaybetti", "bip330", "bip440", "bip660", "bip990", "bip1400",
             "faks", "serit", "kagit", "tvAc",
             "ortamKlavye1", "ortamKlavye2", "ortamKlavye3", "ortamTelefon", "ortamKagit", "ortamZimba", "ortamFotokopi",
-            "ortamSandalye", "ortamKupa", "ortamAnons", "ortamMirilti",
+            "ortamSandalye", "ortamKupa", "ortamAnons", "ortamMirilti", "ortamJet",
         };
 
         static IEnumerable<string> EksikAdlar()
@@ -409,6 +423,15 @@ namespace BorsaciPanigi
         /// <summary>Test için: çalınan ofis sesi sayısı ve sürekli mırıltının şimdiki sesi.</summary>
         public static int ortamSayac;
         public static float MiriltiSes => miriltiK != null ? miriltiK.volume : 0;
+
+        /// <summary>Pist camındaki uçak kalkarken uzaktan jet sesi (ofis sesleriyle birlikte ayarlanır; yalnızca oyun sürerken).</summary>
+        public static void Jet()
+        {
+            if (!ortamAcik || ortamSes <= 0 || ortamK == null || !klipler.TryGetValue("ortamJet", out var c)) return;
+            var k = ortamK[ortamSira++ % ortamK.Length];
+            k.panStereo = 0.3f;
+            k.PlayOneShot(c, 0.6f * ORTAM * ortamSes);
+        }
 
         /// <summary>Ofis ortamının durumu (her kare): oyun sürüyor mu, elektrik var mı, mekan havalimanı mı.</summary>
         public static void Ortam(bool oyunda, bool elektrik, MekanTur mekan)

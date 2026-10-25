@@ -36,6 +36,7 @@ namespace BorsaciPanigi
 
         void OyuncuyuYerlestir(Vector3 p)
         {
+            Kalk();
             oyuncu.enabled = false;
             oyuncu.transform.position = new Vector3(p.x, 0.02f, p.z);
             oyuncu.enabled = true;
@@ -55,10 +56,15 @@ namespace BorsaciPanigi
                 if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) mv -= ileri;
                 if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) mv += sag;
                 if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) mv -= sag;
+                if (oyun.oturuyor)
+                {
+                    if (mv.sqrMagnitude > 0) Kalk();   // yürümeye kalkınca sandalyeden kalkar
+                    mv = Vector3.zero;
+                }
                 float azami = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? 5.2f : 3.2f;
                 Vector3 hedef = mv.sqrMagnitude > 0 ? mv.normalized * azami : Vector3.zero;
                 oyuncuHiz += (hedef - oyuncuHiz) * Mathf.Min(1, dt * 12);
-                oyuncu.Move(oyuncuHiz * dt + Vector3.down * 2f * dt);
+                if (oyuncu.enabled) oyuncu.Move(oyuncuHiz * dt + Vector3.down * 2f * dt);
             }
             float hizBoy = new Vector2(oyuncuHiz.x, oyuncuHiz.z).magnitude;
             bob += hizBoy * dt * 2.4f;
@@ -69,8 +75,8 @@ namespace BorsaciPanigi
             float p = pitch * Mathf.Deg2Rad + salY * 0.5f, y = yaw * Mathf.Deg2Rad + salX * 0.3f;
             kamIleri = new Vector3(Mathf.Sin(y) * Mathf.Cos(p), Mathf.Sin(p), Mathf.Cos(y) * Mathf.Cos(p));
             kamSag = sag;
-            var op = oyuncu.transform.position;
-            kamGoz = new Vector3(op.x + salX, 1.6f + Mathf.Sin(bob * 2) * 0.035f * Mathf.Min(1, hizBoy / 3) + salY, op.z);
+            var op = GozYeri(oyuncu.transform.position, dt);
+            kamGoz = new Vector3(op.x + salX, gozY + Mathf.Sin(bob * 2) * 0.035f * Mathf.Min(1, hizBoy / 3) + salY, op.z);
             var rot = Quaternion.LookRotation(kamIleri);
             SinemaUygula(ref rot, salX, salY);
             anaKamera.transform.SetPositionAndRotation(kamGoz, rot);

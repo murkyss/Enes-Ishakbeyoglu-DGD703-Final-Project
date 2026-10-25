@@ -118,7 +118,8 @@ namespace BorsaciPanigi.EditorAraclari
             GecisKur(ekranlar);
 
             B.tarama = UI.Resim(kok, Varlik.Png(UI.TaramaDokusu(0.16f), "Tarama_16"), Color.white); B.tarama.name = "CRT_Tarama"; UI.Gerdir(B.tarama.rectTransform);
-            var karart = UI.Resim(kok, Varlik.Png(UI.KoseKarartma(Color.black, 0.5f, 0.85f), "KoseKarartma"), Color.white);
+            // Köşe karartması (vinyet): ekranın ortası temiz, kenarlar hafif koyulaşır (dosya Dokular/KoseKarartma.png; değiştirince sil, yeniden üretilir)
+            var karart = UI.Resim(kok, Varlik.Png(UI.KoseKarartma(Color.black, 0.6f, 0.6f), "KoseKarartma"), Color.white);
             karart.name = "CRT_KoseKarartma"; UI.Gerdir(karart.rectTransform);
 
             foreach (var g in go.GetComponentsInChildren<Graphic>(true)) if (g.GetComponent<ArayuzDugme>() == null) g.raycastTarget = false;

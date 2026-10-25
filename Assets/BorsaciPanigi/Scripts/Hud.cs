@@ -576,7 +576,7 @@ namespace BorsaciPanigi
             }
             int[] risk =
             {
-                Mathf.Clamp(Mathf.RoundToInt(3 + (1.5f - A.kirmiziAlt) / 0.25f + (10 - A.alarmSure) / 4f), 1, 5),
+                Mathf.Clamp(Mathf.RoundToInt(3 + (1.5f - A.kirmiziAlt) / 0.25f + (5 - A.alarmSure) / 2f), 1, 5),
                 Mathf.Clamp(Mathf.RoundToInt(3 + (35 - (A.mufettisAralik.x + A.mufettisAralik.y) / 2) / 8f) + (b.kural == BolumKurali.Devriye ? 1 : 0), 1, 5),
                 Mathf.Clamp(Mathf.RoundToInt(3 + (18 - A.damacanaGelis) / 4f), 1, 5),
             };
@@ -663,7 +663,7 @@ namespace BorsaciPanigi
                 satirlar.Add((ikon, $"<b>{baslik.ToUpper(TR)}:</b> {metin}", $"<b>{baslik.ToUpper(TR)}:</b>"));
             }
             satirlar.Add(("▼", $"{b.kod}'yi <b>${Mathf.RoundToInt(A.baslangicFiyat)} → $0</b> indir. Sarı bölge: düşüş {F2(A.sariAlt)}–{F2(A.kirmiziAlt)} $/sn.", null));
-            satirlar.Add(("!", $"Kırmızıda <b>{Mathf.RoundToInt(A.alarmSure)} sn</b> kalırsan Mali Polis baskını." +
+            satirlar.Add(("!", $"Kırmızıda <b>{Mathf.RoundToInt(A.alarmSure)} sn</b> kalırsan Mali Polis baskını. Kırmızı telefon {Mathf.RoundToInt(A.telefonBekleme)} sn'de bir." +
                 (A.devreKesiciSure > 0 && A.devreKesiciHak > 0 ? $" İlk kırmızıda işlemler {Mathf.RoundToInt(A.devreKesiciSure)} sn durur." : ""), null));
             satirlar.Add(("◉", $"Müfettiş her görüşte bir SPK tedbiri; <b>{A.supheMax}. şüphede işlem yasağı.</b>", null));
             Yaz("faks.t.basSol", "Bugünün kuralları");

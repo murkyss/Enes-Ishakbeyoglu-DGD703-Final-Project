@@ -31,7 +31,7 @@ MonoBehaviour:
     yarilanma: 8
     sariAlt: 0.35
     kirmiziAlt: 1.5
-    alarmSure: 10
+    alarmSure: 5
     etkiDosya: 0.6
     etkiHaber: 1
     etkiDamacana: 2.4
