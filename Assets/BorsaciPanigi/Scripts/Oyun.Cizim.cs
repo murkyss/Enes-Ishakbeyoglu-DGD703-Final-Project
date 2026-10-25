@@ -72,6 +72,7 @@ namespace BorsaciPanigi
             var op = oyuncu.transform.position;
             kamGoz = new Vector3(op.x + salX, 1.6f + Mathf.Sin(bob * 2) * 0.035f * Mathf.Min(1, hizBoy / 3) + salY, op.z);
             var rot = Quaternion.LookRotation(kamIleri);
+            SinemaUygula(ref rot, salX, salY);
             anaKamera.transform.SetPositionAndRotation(kamGoz, rot);
             tutKamera.transform.SetPositionAndRotation(kamGoz, rot);
         }
@@ -168,7 +169,7 @@ namespace BorsaciPanigi
                 klavyeler[i].localRotation = klavyeDonusTaban[i] * Quaternion.Euler(0, -z * 0.2f * Mathf.Rad2Deg, z * 0.15f * Mathf.Rad2Deg);
             }
             // telefon ahizesi çalarken titrer
-            float zt = oyun.telefonCaliyor && Time.unscaledTime % 3 < 1.4f ? Mathf.Sin(t * 60) * 0.012f : 0;
+            float zt = oyun.telefonCaliyor && Zaman.t % 3 < 1.4f ? Mathf.Sin(t * 60) * 0.012f : 0;
             ahize.localPosition = ahizeTaban + Vector3.right * zt;
             // öğütücü ışığı
             Boya(ogutucuLedi, !guc ? new Color(0.1f, 0.1f, 0.1f)

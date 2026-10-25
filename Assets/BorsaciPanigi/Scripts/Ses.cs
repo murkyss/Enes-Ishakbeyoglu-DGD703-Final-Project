@@ -448,7 +448,7 @@ namespace BorsaciPanigi
         // Döngülerin hedef sesleri HTML'deki kazançlarla aynı (WAV'daki ölçek düzeltmesi dahil)
         public static void Ugultu(bool a) => ugHedef = a ? 0.025f / 0.75f : 0;
         public static void Siren(bool a) => sirHedef = a ? 0.07f : 0;
-        public static void Zil(bool caliyor) => zilHedef = caliyor && Time.unscaledTime % 3f < 1.4f ? 0.12f : 0;
+        public static void Zil(bool caliyor) => zilHedef = caliyor && Zaman.t % 3f < 1.4f ? 0.12f : 0;
 
         public static void Yumruk() => Cal("yumruk");
         public static void Ogut() => Cal("ogut");

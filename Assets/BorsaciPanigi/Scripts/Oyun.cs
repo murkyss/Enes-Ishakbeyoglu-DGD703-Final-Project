@@ -216,7 +216,7 @@ namespace BorsaciPanigi
             if (O != null && O != this) { Destroy(gameObject); return; }
             O = this;
             QualitySettings.vSyncCount = 1;
-            testModu = Environment.GetCommandLineArgs().Contains("-otomatikTest");
+            testModu = Environment.GetCommandLineArgs().Contains("-otomatikTest") || trailerModu;
         }
 
         void Start()
@@ -266,7 +266,8 @@ namespace BorsaciPanigi
             {
                 Konusma.etkin = false;
                 AudioListener.volume = 0;
-                StartCoroutine(SahneAdi == Kampanya.AnaSahne ? OtomatikTest() : AtlasTesti());
+                if (trailerModu) StartCoroutine(SahneAdi == Kampanya.AnaSahne ? TrailerAna() : TrailerAtlas());
+                else StartCoroutine(SahneAdi == Kampanya.AnaSahne ? OtomatikTest() : AtlasTesti());
             }
             else if (gelindi) FaksGoster(ilk);
         }
@@ -279,8 +280,8 @@ namespace BorsaciPanigi
 
         void Update()
         {
-            float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
-            float t = Time.unscaledTime;
+            float dt = Mathf.Min(0.05f, Zaman.dt);
+            float t = Zaman.t;
             Girdi();
             if (oyun.durum == "oyun")
             {
@@ -490,7 +491,9 @@ namespace BorsaciPanigi
         public void Zamanla(Action fn, float saniye) => StartCoroutine(Zamanlayici(fn, saniye, oturum));
         IEnumerator Zamanlayici(Action fn, float saniye, int o)
         {
-            yield return new WaitForSecondsRealtime(saniye);
+            // Trailer çekiminde kareler gerçek zamandan yavaş akar: bekleme oyun saatiyle sayılır
+            if (trailerModu) for (float g = 0; g < saniye; g += Zaman.dt) yield return null;
+            else yield return new WaitForSecondsRealtime(saniye);
             if (o == oturum) fn();
         }
 
