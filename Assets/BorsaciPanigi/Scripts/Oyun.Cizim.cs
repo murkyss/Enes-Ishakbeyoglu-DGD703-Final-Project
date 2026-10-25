@@ -58,7 +58,7 @@ namespace BorsaciPanigi
                 if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) mv -= sag;
                 if (oyun.oturuyor)
                 {
-                    if (mv.sqrMagnitude > 0) Kalk();   // yürümeye kalkınca sandalyeden kalkar
+                    if (mv.sqrMagnitude > 0) KalkmayaCalis();   // müfettiş gidene kadar kalkılmaz
                     mv = Vector3.zero;
                 }
                 float azami = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? 5.2f : 3.2f;

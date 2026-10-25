@@ -414,6 +414,24 @@ namespace BorsaciPanigi.EditorAraclari
             }
         }
 
+        /// <summary>
+        /// Gizli dosya noktaları: bir modelin (ya da çarpışma kutusunun) içine düşen nokta en yakın boş yere taşınır;
+        /// yoksa yerinde kalır, oyun doğarken yine boş yer arar (Oyun.DosyaYeriBul). Sahnedeki dosyalar sayılmaz.
+        /// </summary>
+        static void DosyaNoktalariniDuzelt(Oyun oyun)
+        {
+            if (oyun.dosyaNoktalari == null || oyun.kutuPrefab == null) return;
+            var yari = oyun.kutuPrefab.GetComponent<BoxCollider>().size / 2;
+            Physics.SyncTransforms();
+            // Sahnedeki eşyalar (noktalarının üstünde duran dosyalar) sayılmaz
+            foreach (var n in oyun.dosyaNoktalari.Where(n => n != null))
+                if (!Oyun.DosyaYeriBos(n.position, yari, true) && Oyun.DosyaYeriBul(n.position, yari, out var yer))
+                {
+                    Debug.Log($"[SahneInsaci] {n.name} dolu bir yerdeydi, {Vector3.Distance(n.position, yer):F2} m kaydırıldı");
+                    n.position = new Vector3(yer.x, n.position.y, yer.z);
+                }
+        }
+
         /// <summary>Pist manzarasının malzemesi; editörde görünsün diye dokusu manzaranın bir karesi (oyunda her kare yeniden çizilir).</summary>
         static Material PistManzarasiMat()
         {
@@ -456,6 +474,7 @@ namespace BorsaciPanigi.EditorAraclari
             KutuDekorlariSil(K);
             PistManzarasiKur(K);
             OturmaYerleriKur(K);
+            DosyaNoktalariniDuzelt(oyun);
             MufettisYuruyusu(oyun);
             foreach (var g in kapali) g.SetActive(false);
         }

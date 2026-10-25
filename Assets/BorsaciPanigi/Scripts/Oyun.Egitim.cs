@@ -5,6 +5,7 @@ namespace BorsaciPanigi
 {
     /// <summary>
     /// İlk bölümün eğitimi ("Stajyer El Kitabı"): adım adım ne yapılacağını söyler, yapılınca mühürler.
+    /// İkinci bölümün başında da kısa bir eğitim var: müfettiş gelirken masaya oturma (oturma 2. bölümde gelir).
     /// Eğitim sürerken mesai saati durur (müfettiş ve TV olayları da bekler). Tab ile kapanır.
     /// Bir kez bitince (ya da geçilince) bir daha gösterilmez (PlayerPrefs).
     /// </summary>
@@ -12,7 +13,10 @@ namespace BorsaciPanigi
     {
         class EgitimAdimi { public string baslik, metin, ok; public Func<bool> tamam; }
 
-        const string EGITIM_KAYIT = "BorsaciPanigi.egitim";
+        const string EGITIM_KAYIT = "BorsaciPanigi.egitim", OTURMA_KAYIT = "BorsaciPanigi.egitimOturma";
+        string egitimKayit = EGITIM_KAYIT;
+        /// <summary>2. bölüm eğitiminin "sandalyelere bak" adımı: sandalyeler müfettiş yokken de hedef olur.</summary>
+        bool egitimSandalye;
         EgitimAdimi[] egitimAdimlari;
         int egitimAdim = -1;
         float egitimT, egitimTamamT = -1, egitimSari;
@@ -45,13 +49,34 @@ namespace BorsaciPanigi
                 tamam = () => egitimT > 7 },
         };
 
-        /// <summary>İlk bölümde ve eğitim daha önce bitmediyse başlar (zorla: test için).</summary>
+        /// <summary>2. bölüm: müfettiş gelirken masaya oturma.</summary>
+        EgitimAdimi[] OturmaEgitimiKur() => new[]
+        {
+            new EgitimAdimi { baslik = "Yeni: masaya otur", ok = null,
+                metin = "Müfettiş ayakta yakaladığının peşine düşer. Masasında oturana kısa bakıp çıkar.",
+                tamam = () => egitimT > 8 },
+            new EgitimAdimi { baslik = "Boş sandalyeyi bul", ok = null,
+                metin = "Boş masaların sandalyelerine bak: müfettiş gelirken oturacağın yerler.",
+                tamam = () => oyun.hedef?.sabit?.ad == "Sandalye" || egitimT > 14 },
+            new EgitimAdimi { baslik = "Ayak seslerini dinle", ok = null,
+                metin = $"Sağda AYAK SESLERİ yazınca boş bir sandalyeye bak, {Tu("E")} ile otur. Başka zaman oturulmaz.",
+                tamam = () => egitimT > 9 },
+            new EgitimAdimi { baslik = "Gidene kadar kalkma", ok = null,
+                metin = "Müfettiş çıkana kadar kalkamazsın, gidince kendiliğinden kalkarsın. Patiköy'de karanlıkta gelir.",
+                tamam = () => egitimT > 8 },
+        };
+
+        /// <summary>
+        /// Eğitim daha önce bitmediyse başlar: 1. bölümde el kitabı, 2. bölümde masaya oturma (zorla: test için).
+        /// </summary>
         void EgitimBaslat(bool zorla = false)
         {
-            egitimAdim = -1;
-            bool goster = zorla || (!testModu && Bolum.no == 1 && PlayerPrefs.GetInt(EGITIM_KAYIT, 0) == 0);
+            egitimAdim = -1; egitimSandalye = false;
+            bool ilk = Bolum.no == 1, ikinci = Bolum.no == 2;
+            egitimKayit = ikinci ? OTURMA_KAYIT : EGITIM_KAYIT;
+            bool goster = (ilk || ikinci) && (zorla || (!testModu && PlayerPrefs.GetInt(egitimKayit, 0) == 0));
             if (!goster) { Hud.EgitimGizle(); return; }
-            egitimAdimlari = EgitimAdimlariKur();
+            egitimAdimlari = ikinci ? OturmaEgitimiKur() : EgitimAdimlariKur();
             egitimBasKonum = oyuncu.transform.position;
             EgitimAdimaGec(0);
         }
@@ -60,6 +85,7 @@ namespace BorsaciPanigi
         {
             egitimAdim = i; egitimT = 0; egitimTamamT = -1; egitimSari = 0;
             var a = egitimAdimlari[i];
+            egitimSandalye = a.baslik == "Boş sandalyeyi bul";
             Hud.Egitim(i, egitimAdimlari.Length, a.baslik, a.metin, a.ok, true);
         }
 
@@ -90,10 +116,10 @@ namespace BorsaciPanigi
         void EgitimBitir(bool atla)
         {
             if (egitimAdim < 0) return;
-            egitimAdim = -1;
-            if (!testModu) { PlayerPrefs.SetInt(EGITIM_KAYIT, 1); PlayerPrefs.Save(); }
+            egitimAdim = -1; egitimSandalye = false;
+            if (!testModu) { PlayerPrefs.SetInt(egitimKayit, 1); PlayerPrefs.Save(); }
             Hud.EgitimKapat();
-            if (!atla) Hud.Altyazi("El kitabı bitti. Mesai işliyor: sarı bölgede kal!", "", 3);
+            if (!atla) Hud.Altyazi(egitimKayit == OTURMA_KAYIT ? "Mesai işliyor. Ayak seslerine kulak ver!" : "El kitabı bitti. Mesai işliyor: sarı bölgede kal!", "", 3);
         }
     }
 }

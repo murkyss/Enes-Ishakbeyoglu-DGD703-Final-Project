@@ -138,8 +138,8 @@ namespace BorsaciPanigi
         public bool telefonCaliyor;
         /// <summary>Kırmızı telefonun yeniden çalabilmesine kalan süre; bu alarmda açıldı mı.</summary>
         public float telefonBekle; public bool alarmdaAcildi;
-        /// <summary>Oyuncu bir masada oturuyor (Oyun.Oturma.cs).</summary>
-        public bool oturuyor;
+        /// <summary>Oyuncu bir masada oturuyor (Oyun.Oturma.cs); karanlıkta müfettişe ayakta yakalandı (mesai biter).</summary>
+        public bool oturuyor, karanliktaYakalandi;
         public float terminalBekle;
         public PcDurum[] pc; public RafDurum[] raflar;
         public MufettisDurum mufettis = new MufettisDurum();
@@ -293,6 +293,7 @@ namespace BorsaciPanigi
             if (oyun.durum == "oyun")
             {
                 Guncelle(dt, t);
+                OturmaGuncelle();
                 if (oyun.durum == "oyun") Hud.Guncelle(oyun, A, HedefIpucu(), oyun.hedef != null, dt, t);
             }
             else OyuncuGuncelle(0, t);
@@ -649,12 +650,14 @@ namespace BorsaciPanigi
                 oyun.dosyaSayac = A.dosyaAralik;
                 if (esyalar.Count(e => e.tip == "kutu") < A.dosyaMax)
                 {
-                    var bos = dosyaNoktalari.Where(n => !esyalar.Any(e => Duz(e.transform.position - n.position) < 0.7f)).ToArray();
-                    if (bos.Length > 0)
-                    {
-                        var n = bos[Random.Range(0, bos.Length)];
-                        EsyaUret(kutuPrefab, n.position + Vector3.up * 0.6f, Quaternion.Euler(0, Random.Range(0f, 360f), 0));
-                    }
+                    // Boş noktalardan biri; dolu çıkarsa (sonradan konan bir eşya, oyuncu) yakınında boş bir yer aranır
+                    var yari = kutuPrefab.GetComponent<BoxCollider>().size / 2;
+                    foreach (var n in dosyaNoktalari.Where(n => !esyalar.Any(e => Duz(e.transform.position - n.position) < 0.7f)).OrderBy(_ => Random.value))
+                        if (DosyaYeriBul(n.position, yari, out var p))
+                        {
+                            EsyaUret(kutuPrefab, p + Vector3.up * 0.6f, Quaternion.Euler(0, Random.Range(0f, 360f), 0));
+                            break;
+                        }
                 }
             }
             if (oyun.damacanaSayac > 0)
@@ -774,6 +777,12 @@ namespace BorsaciPanigi
                 metin = "Mali Polis grafiğe baktı, “manipülasyon” dedi ve buzlu camlı kapıyı omuzla kırdı. Faks makinesinin arkasına saklanmak işe yaramadı.";
                 manset = b.mansetPolis;
             }
+            else if (neden == "mesai" && oyun.karanliktaYakalandi)
+            {
+                baslik = "MESAİ BİTTİ"; alt = "Karanlıkta masanda değildin.";
+                metin = "Elektrikler kesikken masasında oturmayan tek stajyer sendin. Fenerin ışığı yüzüne vurunca müfettiş defteri kapattı.";
+                manset = b.mansetMesai;
+            }
             else if (neden == "mesai")
             {
                 baslik = "MESAİ BİTTİ"; alt = "Çöküş fazla yavaştı.";
@@ -810,6 +819,7 @@ namespace BorsaciPanigi
                 manset = manset,
                 spot = kazandi ? $"{b.kod} mesai bitmeden $0,00'da işlem gördü. Mali Polis grafikte \"hiçbir anormallik\" bulamadı."
                     : neden == "polis" ? $"Hisse fazla hızlı eridi; borsa \"manipülasyon\" alarmı verdi, polis {Mathf.RoundToInt(A.alarmSure)} saniyede kapıdaydı."
+                    : neden == "mesai" && oyun.karanliktaYakalandi ? $"Müfettiş karanlıkta ayakta yakaladı; {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da."
                     : neden == "mesai" ? $"Mesai bitti, {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da işlem görüyor."
                     : $"Müfettiş {A.supheMax} kez gördü; SPK {b.kod} hisselerinde işlemleri durdurdu.",
                 metin = metin + (sonrakiVar ? $"\n\nHoldingde sıradaki iştirak: {bolumler[bolumSira + 1].sirket}." : ""),
@@ -829,6 +839,7 @@ namespace BorsaciPanigi
                 yildizEtiket = new[] { "BATTI", $"SARIDA\n%{sariOran}", $"{gorevEtiket}\n{b.GorevIlerleme(oyun)}" },
                 not = kazandi ? (yeniRekor ? "Yeni rekor!\nHolding şemasına işlendi." : "Holding şemasına işlendi.")
                     : neden == "polis" ? "Çöküş fazla hızlıydı.\nYavaş batır: sarı bölgede kal."
+                    : neden == "mesai" && oyun.karanliktaYakalandi ? "Ayak seslerini duyunca\nhemen bir masaya otur."
                     : neden == "mesai" ? "Çöküş fazla yavaştı.\nDaha çok sabotaj: dosya, haber, damacana."
                     : "Müfettiş fazla gördü.\nKaçak eşyayla camın önünden geçme.",
             });

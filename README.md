@@ -40,8 +40,10 @@
 - **İçeri giren müfettiş:** elektrik kesilince (her bölümde) elinde fenerle, devriye bölümünde aralıklarla içeri girer.
   Odaları bağlayan bir yol ağında ya rastgele bir rota çizer ya da oyuncuyu takip eder. Elde kaçak eşya görürse 1,
   sabotaj (yumruk, öğütme, kaçak fırlatma) görürse 2 şüphe yazar ve rapor için çıkışa koşar. Cam bölmelerin ardını göremez;
-  fenerle görüşü dar ve kısadır. 2-4. bölümlerde boş bir masaya oturabilirsin (sandalyeye bak, E; yürüyünce kalkarsın):
-  müfettiş girdiğinde oturuyorsan kısa bir tur atıp çıkar, ayaktaysan yarım dakika peşine düşüp hesap sorar (`Scripts/Oyun.Oturma.cs`). Pakette yürüme klibi olmadığından adımları koddan atılır (`Scripts/MufettisYuruyus.cs`).
+  fenerle görüşü dar ve kısadır. 2-4. bölümlerde müfettiş gelirken (sağda AYAK SESLERİ)
+  boş bir masaya oturabilirsin (sandalyeye bak, E); o gidene kadar kalkılmaz, gidince kendiliğinden kalkarsın. Oturuyorsan kısa
+  bir tur atıp çıkar, ayaktaysan yarım dakika peşine düşüp hesap sorar (`Scripts/Oyun.Oturma.cs`). 2. bölümün başında kısa bir
+  eğitim notu bunu anlatır; 1. bölümde oturma yok. Gizli dosyalar bir modelin içine doğmaz (doğmadan önce yer denetlenir). Pakette yürüme klibi olmadığından adımları koddan atılır (`Scripts/MufettisYuruyus.cs`).
   Fener açıkken sağ eliyle göğüs hizasında önünde tutar ve ışık bu fenerden çıkar.
 
 ## Kampanya

@@ -19,6 +19,47 @@ namespace BorsaciPanigi
         static Vector3 V(float x, float y, float z) => Yerlesim.V(x, y, z);
         static float Duz(Vector3 d) => new Vector2(d.x, d.z).magnitude;
 
+        /// <summary>
+        /// Dosya kutusu bu noktada doğabilir mi: yerden düşeceği yüksekliğe kadar (yatayda her yöne dönebileceği payla) çarpışma
+        /// kutusu da, çarpışmasız bir model de yok. Çarpışmasız modeller (kahve makinesi gibi) kutunun içinden geçip içinde kalmasın diye
+        /// görünür sınırlarıyla sayılır; duvar ve tavan boyundakiler çarpışma kutularıyla zaten yakalanır.
+        /// </summary>
+        /// <param name="esyaHaric">Eşyalar (yerdeki dosyalar, damacana...) sayılmaz: noktanın kendisini denetlemek için.</param>
+        public static bool DosyaYeriBos(Vector3 taban, Vector3 yari, bool esyaHaric = false)
+        {
+            float r = Mathf.Max(yari.x, yari.z) + 0.04f;
+            var merkez = new Vector3(taban.x, 0.4f, taban.z);
+            var boy = new Vector3(r, 0.37f, r);   // y: 0,03 - 0,77
+            foreach (var c in Physics.OverlapBox(merkez, boy, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                if (!esyaHaric || c.GetComponentInParent<Esya>() == null) return false;
+            var b = new Bounds(merkez, boy * 2);
+            foreach (var mr in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            {
+                if (!mr.enabled) continue;
+                var rb = mr.bounds;
+                if (rb.size.y > 2.2f || rb.max.y < 0.05f || !rb.Intersects(b)) continue;
+                if (mr.GetComponentInParent<Esya>() != null) continue;   // eşyaların çarpışma kutusu var
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Nokta doluysa aynı odada (arada duvar yok) en fazla 0,9 m ötede boş bir yer arar.</summary>
+        public static bool DosyaYeriBul(Vector3 nokta, Vector3 yari, out Vector3 yer)
+        {
+            yer = nokta;
+            if (DosyaYeriBos(nokta, yari)) return true;
+            foreach (float uz in new[] { 0.35f, 0.6f, 0.9f })
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * Mathf.PI / 6;
+                    var p = nokta + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * uz;
+                    if (Physics.Linecast(nokta + Vector3.up * 0.3f, p + Vector3.up * 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (DosyaYeriBos(p, yari)) { yer = p; return true; }
+                }
+            return false;
+        }
+
         class EsyaSablonu { public Esya esya; public Vector3 konum; public Quaternion donus; }
         readonly List<EsyaSablonu> esyaSablonlari = new List<EsyaSablonu>();
         Vector3[] klavyeTaban;
@@ -138,7 +179,8 @@ namespace BorsaciPanigi
                     return new Sabit
                     {
                         ad = "Sandalye",
-                        ipucu = () => OturmaVar && !oyun.oturuyor ? $"{Hud.Tus("[E]")} Masaya otur: müfettiş gelince işinin başında görün" : null,
+                        ipucu = () => oyun.oturuyor ? null : OturmaAcik ? $"{Hud.Tus("[E]")} Otur: müfettiş gidene kadar işinin başında görün"
+                            : "Boş sandalye: müfettiş gelirken buraya oturabilirsin",
                         e = () => Otur(h.transform), tik = () => Otur(h.transform),
                     };
                 case SabitTur.Terminal:

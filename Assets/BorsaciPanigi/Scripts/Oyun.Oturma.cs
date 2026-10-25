@@ -3,23 +3,30 @@ using UnityEngine;
 namespace BorsaciPanigi
 {
     /// <summary>
-    /// Masaya oturma (2-4. bölümler): boş bir sandalyeye bakıp E ile oturulur, yürüme tuşlarıyla kalkılır.
-    /// Müfettiş içeri girdiğinde oturuyorsan kısa bir tur atıp çıkar; ayaktaysan uzun süre peşine düşüp hesap sorar
-    /// (Oyun.Mekan.cs, DevriyeGuncelle). Sandalyelerin etkileşim kutuları SahneInsaci.Duzelt.cs'te (OturmaYerleriKur) kurulur.
+    /// Masaya oturma (2-4. bölümler), yalnızca müfettiş içeri girerken: sağda "AYAK SESLERİ" yazınca boş bir sandalyeye bakıp
+    /// E ile oturulur; müfettiş gidene kadar kalkılmaz, gidince kendiliğinden kalkılır. Müfettiş girdiğinde oturuyorsan kısa bir tur
+    /// atıp çıkar; ayaktaysan uzun süre peşine düşüp hesap sorar (Oyun.Mekan.cs, DevriyeGuncelle). Normal oyunda sandalyeler
+    /// hedef olmaz. Sandalyelerin etkileşim kutuları SahneInsaci.Duzelt.cs'te (OturmaYerleriKur) kurulur.
     /// </summary>
     public partial class Oyun
     {
         const float OTURMA_GOZ = 1.12f, AYAKTA_GOZ = 1.6f;
 
-        /// <summary>İlk bölüm (eğitim) dışında oturulabilir.</summary>
-        bool OturmaVar => Bolum != null && Bolum.no >= 2;
+        /// <summary>Oturma bu bölümde var mı (ilk bölümde hiç yok).</summary>
+        bool OturmaBolumu => Bolum != null && Bolum.no >= 2;
+
+        /// <summary>Şu an oturulabilir: müfettiş içeri girmek üzere ya da içeride.</summary>
+        bool OturmaAcik => OturmaBolumu && MufettisIceriGiriyor;
+
+        /// <summary>Sandalyeler hedef olur (bakınca çerçeve ve ipucu): oturma açıkken ya da 2. bölüm eğitiminin o adımında.</summary>
+        bool SandalyeGorunur => OturmaAcik || (OturmaBolumu && egitimSandalye);
 
         Vector3 oturmaOnceki, kamYer;
-        float oturmaGecis, gozY = AYAKTA_GOZ;
+        float oturmaGecis, gozY = AYAKTA_GOZ, kilitUyari;
 
         void Otur(Transform yer)
         {
-            if (!OturmaVar || oyun.oturuyor) return;
+            if (!OturmaAcik || oyun.oturuyor) return;
             oturmaOnceki = oyuncu.transform.position;
             oyuncu.enabled = false;   // sandalyenin çarpışma kutusunun içinde durur
             var p = yer.position;
@@ -31,7 +38,7 @@ namespace BorsaciPanigi
             oyun.oturuyor = true;
             oturmaGecis = 0.4f;
             Ses.Tok(4);
-            Hud.Altyazi("Masaya oturdun: müfettiş gelirse işinin başında görünürsün. Kalkmak için yürü.", "", 3);
+            Hud.Altyazi("Masaya oturdun. Müfettiş gidene kadar kalkma, işinin başında görün.", "", 3);
         }
 
         void Kalk()
@@ -41,6 +48,25 @@ namespace BorsaciPanigi
             oturmaGecis = 0.4f;
             oyuncu.transform.position = oturmaOnceki;
             oyuncu.enabled = true;
+        }
+
+        /// <summary>Otururken yürümeye kalkınca: müfettiş varken kalkılmaz (uyarır), yoksa kalkar.</summary>
+        void KalkmayaCalis()
+        {
+            if (!OturmaAcik) { Kalk(); return; }
+            if (Time.unscaledTime < kilitUyari) return;
+            kilitUyari = Time.unscaledTime + 3;
+            Hud.Altyazi("Müfettiş gidene kadar kalkma!", "", 2);
+        }
+
+        /// <summary>Her kare: müfettiş gidince kendiliğinden kalkar.</summary>
+        void OturmaGuncelle()
+        {
+            if (oyun.oturuyor && !OturmaAcik)
+            {
+                Kalk();
+                Hud.Altyazi("Müfettiş gitti. Kalkabilirsin.", "", 2);
+            }
         }
 
         /// <summary>Gözün yeri: oturup kalkarken yumuşak geçer, oturunca alçalır.</summary>

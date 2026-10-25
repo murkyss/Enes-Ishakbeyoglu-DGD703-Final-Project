@@ -177,6 +177,16 @@ namespace BorsaciPanigi
 
         bool MufettisVar => devriyeMufettis != null && devriyeDugum != null && devriyeDugum.Length > 1;
 
+        /// <summary>Müfettiş içeri girmek üzere (ayak sesleri: devriye ya da fenerle) ya da içeride; kapı camından bakması sayılmaz.</summary>
+        bool MufettisIceriGiriyor
+        {
+            get
+            {
+                var mf = oyun.mufettis;
+                return MufettisVar && (mf.faz == "iceride" || (mf.faz == "adim" && (Bolum.kural == BolumKurali.Devriye || mf.fener)));
+            }
+        }
+
         /// <summary>Her kare: elektrik kesilince fenerle girer; devriye bölümünde aralıklarla girer; yoksa kapı camından bakar.</summary>
         void MufettisGuncelle(float dt)
         {
@@ -203,7 +213,8 @@ namespace BorsaciPanigi
             var mf = oyun.mufettis;
             mf.faz = "adim"; mf.t = 0; mf.fener = fener; mf.yakaladi = false;
             Ses.Adimlar();
-            Hud.Altyazi(fener ? "(Karanlıkta ayak sesleri... müfettiş elinde fenerle geliyor!)" : "(Koridorda ayak sesleri... müfettiş içeri giriyor!)", "", 3);
+            Hud.Altyazi((fener ? "(Karanlıkta ayak sesleri... müfettiş elinde fenerle geliyor!)" : "(Koridorda ayak sesleri... müfettiş içeri giriyor!)")
+                + (OturmaBolumu ? " Hemen bir masaya otur!" : ""), "", 3);
         }
 
         // ---------- Gezinme ağı ----------
@@ -277,13 +288,14 @@ namespace BorsaciPanigi
             mf.goruyor = false;
             if (mf.faz == "adim")
             {
-                if (mf.t < (mf.fener ? 2f : 3f)) return;
+                // Oturulabilen bölümlerde boş bir sandalyeye yetişecek kadar zaman tanır
+                if (mf.t < (OturmaBolumu ? (mf.fener ? 5f : 6f) : (mf.fener ? 2f : 3f))) return;
                 // İçeri girer: rastgele bir rota ya da oyuncuyu takip
                 mf.faz = "iceride"; mf.t = 0; mf.plan = 0;
                 mf.dugum = 0; mf.onceki = -1; mf.konum = Dugum(0); mf.rota.Clear();
                 mf.hizli = false; mf.soru = 5;
                 string soz;
-                if (OturmaVar)
+                if (OturmaBolumu)
                 {
                     // 2-4. bölüm: masasında oturan stajyere kısa bir tur atar; ayaktakinin peşine düşüp hesap sorar
                     mf.hizli = oyun.oturuyor;
@@ -302,12 +314,29 @@ namespace BorsaciPanigi
                         : Sec(new[] { "Rutin denetim. Herkes yerinde kalsın.", "Kimse kıpırdamasın, kayıtlara bakıyorum.", "Bu ofiste bir tuhaflık var..." });
                 }
                 Ses.Klink();
-                Hud.Altyazi(soz, "MÜFETTİŞ", 3);
-                Konusma.Konus(soz, 0.95f);
+                if (OturmaBolumu && !mf.hizli && !oyun.elektrik)
+                {
+                    // Karanlıkta masasında olmayan stajyer: mesai orada biter
+                    soz = "Karanlıkta ayakta ne arıyorsun sen?! Bu mesai burada biter!";
+                    Hud.Altyazi(soz, "MÜFETTİŞ", 3); Konusma.Konus(soz, 0.95f);
+                    oyun.karanliktaYakalandi = true;
+                    Zamanla(() => { if (oyun.durum == "oyun") OyunBitti(false, "mesai"); }, 1.5f);
+                }
+                else if (OturmaBolumu && !mf.hizli)
+                {
+                    // Işıklar açık: kötü niyet sayılmaz ama masasında değil, bir şüphe
+                    MufettisYakaladi(soz);
+                    mf.yakaladi = false;   // ziyaretin geri kalanında sabotajı yine görsün
+                }
+                else
+                {
+                    Hud.Altyazi(soz, "MÜFETTİŞ", 3);
+                    Konusma.Konus(soz, 0.95f);
+                }
             }
             if (mf.faz != "iceride") return;
 
-            if (OturmaVar && mf.mod != "cikis" && !mf.hizli)
+            if (OturmaBolumu && mf.mod != "cikis" && !mf.hizli)
             {
                 if (oyun.oturuyor)
                 {

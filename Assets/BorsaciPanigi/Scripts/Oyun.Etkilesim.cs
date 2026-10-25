@@ -37,6 +37,7 @@ namespace BorsaciPanigi
                 var e = hit.collider.GetComponentInParent<Esya>();
                 if (e != null && !e.sil && e != oyun.elde) return new Hedef { esya = e, kutu = hit.collider };
                 var s = hit.collider.GetComponent<SabitHedef>();
+                if (s != null && s.tur == SabitTur.Sandalye && !SandalyeGorunur) return null;   // oturma yalnızca müfettiş gelirken
                 if (s != null) return new Hedef { sabit = s.sabit, kutu = hit.collider };
             }
             return null;

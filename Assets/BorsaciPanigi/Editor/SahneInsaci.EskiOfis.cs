@@ -151,6 +151,7 @@ namespace BorsaciPanigi.EditorAraclari
             KoseIsimasiniKapat();
             MufettisYuruyusu(oyun);
             OturmaYerleriKur(K);
+            DosyaNoktalariniDuzelt(oyun);
         }
     }
 }
