@@ -41,7 +41,6 @@ namespace BorsaciPanigi.EditorAraclari
                 Yazi($"ana.s{i}.alt", klasor);
                 var alan = Alan($"ana.s{i}.alan", klasor, s.x - 40, s.y, s.w + 60, s.h, "ana", i - 1);
                 alan.SetAsLastSibling();
-                fos.transform.SetSiblingIndex(klasor.Find($"ana.s{i}.ad").GetSiblingIndex());
             }
             Parca("ana.pager");
             Yazi("ana.p1"); Yazi("ana.p1s"); Yazi("ana.p2"); Yazi("ana.p3");
@@ -282,7 +281,15 @@ namespace BorsaciPanigi.EditorAraclari
             tint.rectTransform.SetSiblingIndex(1); B.Kaydet("son.polis", tint.gameObject);
 
             var gz = Parca("son.gazete");
-            Yazi("son.tarih"); Yazi("son.manset"); Yazi("son.spot");
+            Yazi("son.tarih"); Yazi("son.spot");
+            // Uzun manşet iki satıra sığsın diye küçülür
+            var ms = Yazi("son.manset");
+            ms.resizeTextForBestFit = true; ms.resizeTextMinSize = 64; ms.resizeTextMaxSize = ms.fontSize;
+            ms.verticalOverflow = VerticalWrapMode.Truncate; ms.lineSpacing = 0.92f;
+            // sağdaki yıldız mühürlerine değmesin
+            float dar = 80;
+            ms.rectTransform.sizeDelta -= new Vector2(dar, 0);
+            ms.rectTransform.anchoredPosition -= new Vector2(dar / 2, 0);
             var sp = O("son.spot");
             Panel("son.spotCizgi", gz, sp.x, sp.y, 12, sp.h, Hx("#d4141c"));
             var f = O("son.foto");

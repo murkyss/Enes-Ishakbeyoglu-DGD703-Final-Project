@@ -182,7 +182,7 @@ namespace BorsaciPanigi
                 float min = float.MaxValue, max = float.MinValue;
                 for (int i = gecmis.Count - n; i < gecmis.Count; i++) { min = Mathf.Min(min, gecmis[i]); max = Mathf.Max(max, gecmis[i]); }
                 if (max - min < 2) { float m = (max + min) / 2; min = m - 1; max = m + 1; }
-                float dx = w / 59f;
+                float dx = w / (n - 1);
                 float onX = 0, onY = 0;
                 for (int i = 0; i < n; i++)
                 {
@@ -202,8 +202,8 @@ namespace BorsaciPanigi
             int oran = Mathf.RoundToInt(100 * o.ist.sari / Mathf.Max(1, o.gecen));
             Yaz("hud.g1.ad", "★ $0'a indir"); Yaz("hud.g1.d", "$" + Mathf.CeilToInt(o.gFiyat));
             Yaz("hud.g2.ad", $"★★ Sarıda %{A.yildizSari}"); Yaz("hud.g2.d", $"%{oran}");
-            Yaz("hud.g3.ad", $"★★★ {GorevKisa(b)}"); Yaz("hud.g3.d", b.GorevIlerleme(o));
             bool sayili = b.gorev == GorevTur.DosyaOgut || b.gorev == GorevTur.SahteHaber || b.gorev == GorevTur.SunucuIslat;
+            Yaz("hud.g3.ad", $"★★★ {GorevKisa(b)}"); Yaz("hud.g3.d", sayili ? b.GorevIlerleme(o) : b.GorevTamam(o) ? "✓" : "✗");
             Ac("hud.g1.cizgi", false);
             Ac("hud.g2.cizgi", false);
             Ac("hud.g3.cizgi", sayili && b.GorevTamam(o));
@@ -311,7 +311,7 @@ namespace BorsaciPanigi
             }
             int iki = eylem.IndexOf(':');
             string nesne = h.esya != null ? h.esya.t.ad : h.sabit != null ? h.sabit.ad : "";
-            if (iki > 0 && iki < eylem.Length - 1 && tus != "") { nesne = eylem.Substring(0, iki); eylem = eylem.Substring(iki + 1).Trim(); }
+            if (iki > 0 && iki < eylem.Length - 1 && tus != "") { nesne = eylem.Substring(iki + 1).Trim(); eylem = eylem.Substring(0, iki); }
             Ac("hud.istem.tus", tus != "");
             Yaz("hud.istem.tus.yazi", tus);
             // Tuş başlığı yazının boyuna göre genişler (sol kenarı sabit)

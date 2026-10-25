@@ -53,6 +53,13 @@ namespace BorsaciPanigi.EditorAraclari
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
+        /// <summary>Sahnelere dokunmadan Mac için derler (komut satırı: -executeMethod ...ArayuzInsaci.DerleVeCik).</summary>
+        public static void DerleVeCik()
+        {
+            try { EditorApplication.Exit(SahneKurulum.MacDerle() ? 0 : 1); }
+            catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
         public static void Kur()
         {
             Varlik.Klasor(DOKU);

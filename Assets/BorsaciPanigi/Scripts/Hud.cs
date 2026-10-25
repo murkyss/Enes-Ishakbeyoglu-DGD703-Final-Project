@@ -248,7 +248,7 @@ namespace BorsaciPanigi
                 metin = "İflas Holding'in CEO'su dün gece özel jetle ülkeyi terk etti. Şirket bir stajyere emanet. Holding hisseleri açılışta $100'dan işlem görecek.";
             }
             Yaz("ana.kupur.tarih", tarih); Yaz("ana.kupur.manset", manset);
-            Akis(B.T("ana.kupur.metin1"), B.T("ana.kupur.metin2"), metin);
+            Akis(B.T("ana.kupur.metin1"), B.T("ana.kupur.metin2"), metin, true);
             BantYaz("ana.bant");
             AnaSecim();
         }
@@ -298,15 +298,17 @@ namespace BorsaciPanigi
         }
 
         /// <summary>Metni iki kutuya akıtır: birincisine sığmayan kısım ikinciye geçer.</summary>
-        static void Akis(Text a, Text b, string metin)
+        static void Akis(Text a, Text b, string metin, bool dengeli = false)
         {
             if (a == null) return;
             a.text = metin;
             var gen = new TextGenerator();
             var ayar = a.GetGenerationSettings(a.rectTransform.rect.size);
-            ayar.verticalOverflow = VerticalWrapMode.Truncate;
+            ayar.verticalOverflow = dengeli ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
             gen.Populate(metin, ayar);
             int n = Mathf.Clamp(gen.characterCountVisible, 0, metin.Length);
+            // Dengeli: gazete sütunları gibi satırları ikiye böl
+            if (dengeli && gen.lineCount > 1) n = gen.lines[(gen.lineCount + 1) / 2].startCharIdx;
             if (n >= metin.Length || b == null) { if (b != null) b.text = ""; return; }
             a.text = metin.Substring(0, n).TrimEnd();
             b.text = metin.Substring(n).TrimStart();
@@ -508,6 +510,10 @@ namespace BorsaciPanigi
             Yaz("faks.u3", "S.01/01");
             Yaz("faks.konu", $"Konu: {b.kod} — {b.unvan}");
             Yaz("faks.metin", b.faksMetni);
+            // Metin tasarımdakinden uzunsa imza ve kural tablosu aşağı kayar
+            var mt = B.T("faks.metin");
+            float kay = Mathf.Max(0, mt.preferredHeight - tabanBoy["faks.metin"].y + 6);
+            foreach (var ad in new[] { "faks.imza", "faks.imzaNot", "faks.t" }) Konum(ad, new Vector2(0, -kay));
             string imza = (b.faksImza ?? "").TrimStart('—', ' ');
             int p = imza.IndexOf('(');
             Yaz("faks.imza", p > 0 ? imza.Substring(0, p).Trim() : imza);
@@ -517,7 +523,7 @@ namespace BorsaciPanigi
                 var ir = B.R("faks.imza");
                 float sol = vi.x - ir.sizeDelta.x / 2;
                 var nr = B.R("faks.imzaNot");
-                nr.anchoredPosition = new Vector2(sol + Gen("faks.imza") + 14 + nr.sizeDelta.x / 2, v.y);
+                nr.anchoredPosition = new Vector2(sol + Gen("faks.imza") + 14 + nr.sizeDelta.x / 2, nr.anchoredPosition.y);
             }
 
             // Kural tablosu: satırlar bölümün ayarından, yükseklikleri yazıya göre

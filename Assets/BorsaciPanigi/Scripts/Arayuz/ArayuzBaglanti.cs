@@ -43,6 +43,8 @@ namespace BorsaciPanigi
         {
             parcalar.RemoveAll(p => p.ad == ad);
             parcalar.Add(new ArayuzParca { ad = ad, nesne = go });
+            if (sozluk != null) sozluk[ad] = go;
+            onbellek.Clear();
         }
 
         public GameObject G(string ad)

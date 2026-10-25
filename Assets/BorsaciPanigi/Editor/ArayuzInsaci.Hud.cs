@@ -109,10 +109,13 @@ namespace BorsaciPanigi.EditorAraclari
             var elde = Parca("hud.elde");
             Yazi("hud.elde.ad");
             var t = O("hud.elde.t");
-            Tus("hud.elde.tus1", elde, t.ix, t.iy, 28, "Sol tık", 16);
-            YaziYap("hud.elde.e1", elde, t.ix + 80, t.iy, 120, 28, "BitcountSingle-Regular", 18, Hx("#2a2010"), TextAnchor.MiddleLeft, "fırlat");
-            Tus("hud.elde.tus2", elde, t.ix + 170, t.iy, 28, "Q", 16);
-            YaziYap("hud.elde.e2", elde, t.ix + 210, t.iy, 120, 28, "BitcountSingle-Regular", 18, Hx("#2a2010"), TextAnchor.MiddleLeft, "bırak");
+            // Tuş + eylem + tuş + eylem (tuş genişliği Tus() ile aynı hesap)
+            float tw1 = Mathf.Max(28, 16 * 0.62f * 7 + 16 * 0.8f), tw2 = 28;
+            float x = t.ix;
+            Tus("hud.elde.tus1", elde, x, t.iy, 28, "Sol tık", 16); x += tw1 + 8;
+            YaziYap("hud.elde.e1", elde, x, t.iy, 90, 28, "BitcountSingle-Regular", 18, Hx("#2a2010"), TextAnchor.MiddleLeft, "fırlat"); x += 84;
+            Tus("hud.elde.tus2", elde, x, t.iy, 28, "Q", 16); x += tw2 + 8;
+            YaziYap("hud.elde.e2", elde, x, t.iy, 90, 28, "BitcountSingle-Regular", 18, Hx("#2a2010"), TextAnchor.MiddleLeft, "bırak");
             Parca("hud.kacak");
 
             // Üst şeritler ve olay kutuları

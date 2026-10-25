@@ -57,11 +57,21 @@ namespace BorsaciPanigi
 
             yield return Bekle(1.5f);
             Not($"bolumler={bolumler.Length} ({string.Join(", ", System.Linq.Enumerable.Select(bolumler, b => b.kod))}) secili={Bolum.kod}");
+            Not($"ana menu: ekran={Hud.Ekran}");
             yield return Foto("01_menu");
+            // Yeni arayüz: holding şeması, ayarlar, ikinci şirketin dosyası
+            Hud.Goster("sema");
+            yield return Bekle(0.3f);
+            yield return Foto("01a_sema");
+            Hud.AyarAc("ana"); Hud.AyarSatiri(4);
+            yield return Bekle(0.3f);
+            yield return Foto("01c_ayarlar");
+            Hud.Goster("ana");
 
             // Faks: bölüm başı brifingi ve kural kartı
             FaksGoster(0);
-            yield return Bekle(1.2f);
+            yield return Bekle(1.4f);
+            Not($"faks: ekran={Hud.Ekran}");
             yield return Foto("01b_faks");
 
             // Başlangıç: borsa ekranına bakış
@@ -208,16 +218,22 @@ namespace BorsaciPanigi
             // Kazanma ekranı
             OyunuBaslat(); oyun.odulSonraki = 999; oyun.mufettis.sonraki = 999;
             oyun.ist.dosya = 9; oyun.ist.haber = 4; oyun.ist.sari = 95; oyun.gecen = 128; oyun.fiyat = 0.05f; oyun.m = 1.2f;
-            yield return Bekle(1f);
-            Not($"kazanma durum={oyun.durum}");
+            yield return Bekle(0.7f);
+            Not($"kazanma durum={oyun.durum} ekran={Hud.Ekran}");
+            yield return Foto("10_kazandi_gecis");
+            yield return Bekle(1.6f);
+            Not($"kazanma gazete ekran={Hud.Ekran}");
             yield return Foto("10_kazandi");
 
             // Polis baskını (devre kesici hakkı bitmiş)
             OyunuBaslat(); oyun.devreHak = 0; oyun.m = 4;
             yield return Bekle(0.5f);
             oyun.alarmSayac = 0.05f;
-            yield return Bekle(1f);
+            yield return Bekle(0.6f);
             Not($"polis durum={oyun.durum}");
+            yield return Foto("11_polis_gecis");
+            Hud.GecisiBitir();
+            yield return Bekle(0.3f);
             yield return Foto("11_polis");
 
             // Yeniden başlatma
@@ -343,9 +359,8 @@ namespace BorsaciPanigi
             Duraklat();
             yield return Bekle(0.3f);
             yield return Foto("30_duraklat");
-            var anaMenu = GameObject.Find("AnaMenuDugme");
-            Not($"duraklat: ana menu dugmesi={(anaMenu != null)}");
-            if (anaMenu != null) anaMenu.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Not($"duraklat: ekran={Hud.Ekran}");
+            Hud.DuraklatSec(4);
             yield return Bekle(0.3f);
             Not($"ana menu: durum={oyun.durum} zaman={Time.timeScale}");
             yield return Foto("31_ana_menu");
