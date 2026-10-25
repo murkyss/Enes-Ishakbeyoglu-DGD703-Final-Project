@@ -610,15 +610,10 @@ namespace BorsaciPanigi.EditorAraclari
             AK("Cerceve", pano, 8.3f, 1.2f, 0.03f, 2.2f, 1.2f, 0.06f, M("EkranCercevesi", 0.06f, 0.06f, 0.07f));
             AEkran("pano", pano, 8.3f, 1.8f, 0.085f, Vector3.forward, 2.0f, 1.0f, Varlik.RT("pano", 256, 128), ekranlar);
 
-            // Kapının batısında pist manzaralı cam şerit ve uçak silueti
+            // Kapının batısında pist manzaralı cam şerit (manzara ve kalkan uçak: SahneInsaci.Duzelt.cs, PistManzarasiKur)
             var cam = AG("PistCami", g, 4.7f, 1.0f, 0.02f);
             AK("Gokyuzu", cam, 4.7f, 1.0f, 0.015f, 2.1f, 1.3f, 0.02f, M("Gokyuzu", 0.45f, 0.62f, 0.85f, 0.9f));
-            AK("Pist", cam, 4.7f, 1.0f, 0.035f, 2.1f, 0.2f, 0.01f, M("Pist", 0.25f, 0.27f, 0.3f, 0.5f));
             foreach (float x in new[] { 3.7f, 4.7f, 5.7f }) AK("Kayit", cam, x, 1.0f, 0.07f, 0.07f, 1.3f, 0.04f, Metal);
-            var ucak = M("Ucak", 0.95f, 0.95f, 0.97f, 0.9f);
-            AK("Govde", cam, 4.9f, 1.55f, 0.05f, 1.3f, 0.16f, 0.01f, ucak);
-            AK("Kanat", cam, 4.9f, 1.5f, 0.06f, 0.35f, 0.06f, 0.01f, ucak);
-            AK("Kuyruk", cam, 4.3f, 1.68f, 0.06f, 0.15f, 0.25f, 0.01f, ucak);
 
             // Tavandan sarkan "KAPI 7" tabelası (müfettiş kapısının önünde)
             var tabela = AG("KapiTabelasi", g, 6.5f, 2.2f, 1.3f);

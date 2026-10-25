@@ -130,8 +130,16 @@ namespace BorsaciPanigi
                     return new Sabit
                     {
                         ad = "Telefon",
-                        ipucu = () => oyun.telefonCaliyor ? $"{Hud.Tus("[E]")} Telefonu aç ve yalan söyle!" : "Kırmızı telefon (alarmda yatırımcılar arar)",
+                        ipucu = () => oyun.telefonCaliyor ? $"{Hud.Tus("[E]")} Telefonu aç ve yalan söyle!"
+                            : oyun.telefonBekle > 0 ? $"Kırmızı telefon · yatırımcılar {Mathf.CeilToInt(oyun.telefonBekle)} sn sonra arayabilir" : "Kırmızı telefon (alarmda yatırımcılar arar)",
                         e = TelefonAc, tik = TelefonAc,
+                    };
+                case SabitTur.Sandalye:
+                    return new Sabit
+                    {
+                        ad = "Sandalye",
+                        ipucu = () => OturmaVar && !oyun.oturuyor ? $"{Hud.Tus("[E]")} Masaya otur: müfettiş gelince işinin başında görün" : null,
+                        e = () => Otur(h.transform), tik = () => Otur(h.transform),
                     };
                 case SabitTur.Terminal:
                     return new Sabit

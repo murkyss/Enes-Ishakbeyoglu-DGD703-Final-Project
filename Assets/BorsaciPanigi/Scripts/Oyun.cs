@@ -23,7 +23,7 @@ namespace BorsaciPanigi
         [Header("Bölgeler")]
         [Tooltip("Çöküş hızı bunun altındaysa YEŞİL (çok yavaş)")] public float sariAlt = 0.35f;
         [Tooltip("Çöküş hızı bunun üstündeyse KIRMIZI (alarm)")] public float kirmiziAlt = 1.5f;
-        public float alarmSure = 10f;
+        public float alarmSure = 5f;
 
         [Header("Sabotaj etkileri (çöküş hızına eklenir)")]
         public float etkiDosya = 0.6f;
@@ -33,6 +33,7 @@ namespace BorsaciPanigi
 
         [Header("Frenler")]
         [Tooltip("Telefon açılınca çöküş hızı bu oranla çarpılır")] public float telefonCarpan = 0.3f;
+        [Tooltip("Kırmızı telefon açıldıktan sonra yatırımcıların yeniden arayabilmesi için geçen süre (sn)")] public float telefonBekleme = 45f;
         public float geriAlim = 1.0f;
         public float geriAlimBekleme = 15f;
 
@@ -99,6 +100,8 @@ namespace BorsaciPanigi
         public string faz = "yok", mod = "";
         public float t, sonraki, plan, kalan;
         public bool yakaladi, goruyor, fener;
+        /// <summary>Oyuncu oturuyordu (ya da sonradan oturdu): kısa tur atıp çıkar. soru: sıradaki sorguya kalan süre.</summary>
+        public bool hizli; public float soru;
         public int dugum, onceki = -1, adim;
         public Vector3 konum;
         public List<int> rota = new List<int>();
@@ -133,6 +136,10 @@ namespace BorsaciPanigi
         public Esya elde;
         public bool sikisik; public List<float> atimlar = new List<float>(); public int tamir;
         public bool telefonCaliyor;
+        /// <summary>Kırmızı telefonun yeniden çalabilmesine kalan süre; bu alarmda açıldı mı.</summary>
+        public float telefonBekle; public bool alarmdaAcildi;
+        /// <summary>Oyuncu bir masada oturuyor (Oyun.Oturma.cs).</summary>
+        public bool oturuyor;
         public float terminalBekle;
         public PcDurum[] pc; public RafDurum[] raflar;
         public MufettisDurum mufettis = new MufettisDurum();
@@ -437,6 +444,7 @@ namespace BorsaciPanigi
 
         void OyunuSifirla()
         {
+            if (oyun != null) Kalk();
             foreach (var e in esyalar) if (e != null) Destroy(e.gameObject);
             esyalar.Clear();
             parcaciklar.Clear();
@@ -557,10 +565,14 @@ namespace BorsaciPanigi
                 if (!oyun.alarm)
                 {
                     oyun.alarm = true; oyun.alarmSayac = A.alarmSure; oyun.ist.alarm++;
-                    oyun.telefonCaliyor = true;
-                    Hud.Altyazi("BORSA MANİPÜLASYONU TESPİT EDİLDİ! Kırmızı telefonu aç ya da çöküşü yavaşlat!", "SİSTEM", 4);
+                    oyun.alarmdaAcildi = false;
+                    // Telefon yalnızca bekleme bittiyse çalar: aynı yalan 45 sn'de bir
+                    oyun.telefonCaliyor = oyun.telefonBekle <= 0;
+                    Hud.Altyazi(oyun.telefonCaliyor ? "BORSA MANİPÜLASYONU TESPİT EDİLDİ! Kırmızı telefonu aç ya da çöküşü yavaşlat!"
+                        : $"BORSA MANİPÜLASYONU! Yatırımcılar {Mathf.CeilToInt(oyun.telefonBekle)} sn önce arandı, telefon susuyor: çöküşü yavaşlat!", "SİSTEM", 4);
                     Ses.Siren(true);
                 }
+                else if (!oyun.telefonCaliyor && !oyun.alarmdaAcildi && oyun.telefonBekle <= 0) oyun.telefonCaliyor = true;   // bekleme alarmda bitti
                 oyun.alarmSayac -= dt;
                 if (oyun.alarmSayac <= 0) { OyunBitti(false, "polis"); return; }
             }
@@ -625,6 +637,7 @@ namespace BorsaciPanigi
 
             // Bekleme süreleri
             oyun.terminalBekle = Mathf.Max(0, oyun.terminalBekle - dt);
+            oyun.telefonBekle = Mathf.Max(0, oyun.telefonBekle - dt);
             foreach (var p in oyun.pc) { p.bekle = Mathf.Max(0, p.bekle - dt); p.zipla = Mathf.Max(0, p.zipla - dt * 6); }
             foreach (var r in oyun.raflar) { r.bekle = Mathf.Max(0, r.bekle - dt); r.kivilcim = Mathf.Max(0, r.kivilcim - dt); }
             oyun.atimlar.RemoveAll(x => oyun.gecen - x >= A.sikismaPencere);

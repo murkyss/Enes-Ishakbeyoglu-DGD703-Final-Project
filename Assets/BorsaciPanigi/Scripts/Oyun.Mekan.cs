@@ -281,19 +281,52 @@ namespace BorsaciPanigi
                 // İçeri girer: rastgele bir rota ya da oyuncuyu takip
                 mf.faz = "iceride"; mf.t = 0; mf.plan = 0;
                 mf.dugum = 0; mf.onceki = -1; mf.konum = Dugum(0); mf.rota.Clear();
-                mf.mod = Random.value < 0.4f ? "takip" : "rota";
-                mf.adim = Random.Range(5, 10);
-                mf.kalan = Random.Range(12f, 18f);
+                mf.hizli = false; mf.soru = 5;
+                string soz;
+                if (OturmaVar)
+                {
+                    // 2-4. bölüm: masasında oturan stajyere kısa bir tur atar; ayaktakinin peşine düşüp hesap sorar
+                    mf.hizli = oyun.oturuyor;
+                    mf.mod = mf.hizli ? "rota" : "takip";
+                    mf.adim = mf.hizli ? Random.Range(2, 4) : 99;
+                    mf.kalan = mf.hizli ? Random.Range(6f, 9f) : Random.Range(24f, 32f);
+                    soz = mf.hizli ? Sec(new[] { "Herkes masasında. Güzel, güzel.", "Çalışıyorsun, aferin. Ben şöyle bir bakıp çıkacağım.", "Sessiz bir ofis. Hoşuma gitti." })
+                        : Sec(new[] { "Sen! Neden masanda değilsin?", "Bu saatte ayakta ne geziyorsun? Gel bakalım buraya.", "Masanı boş bırakmışsın. Hesap vereceksin." });
+                }
+                else
+                {
+                    mf.mod = Random.value < 0.4f ? "takip" : "rota";
+                    mf.adim = Random.Range(5, 10);
+                    mf.kalan = Random.Range(12f, 18f);
+                    soz = mf.fener ? Sec(new[] { "Karanlıkta kim var orada?", "Elektrikler kesilmiş... ne saklıyorsunuz?" })
+                        : Sec(new[] { "Rutin denetim. Herkes yerinde kalsın.", "Kimse kıpırdamasın, kayıtlara bakıyorum.", "Bu ofiste bir tuhaflık var..." });
+                }
                 Ses.Klink();
-                string soz = mf.fener ? Sec(new[] { "Karanlıkta kim var orada?", "Elektrikler kesilmiş... ne saklıyorsunuz?" })
-                    : Sec(new[] { "Rutin denetim. Herkes yerinde kalsın.", "Kimse kıpırdamasın, kayıtlara bakıyorum.", "Bu ofiste bir tuhaflık var..." });
                 Hud.Altyazi(soz, "MÜFETTİŞ", 3);
                 Konusma.Konus(soz, 0.95f);
             }
             if (mf.faz != "iceride") return;
 
-            // Ne zaman çıkar: fenerliyse elektrik gelince, değilse süresi dolunca
-            if (mf.mod != "cikis" && (mf.fener ? oyun.elektrik : mf.t > mf.kalan)) MufettisCikisa();
+            if (OturmaVar && mf.mod != "cikis" && !mf.hizli)
+            {
+                if (oyun.oturuyor)
+                {
+                    // Peşindeyken masaya oturdun: biraz söylenip kısa yoldan çıkar
+                    mf.hizli = true; mf.mod = "rota"; mf.adim = 1; mf.kalan = mf.t + 4; mf.rota.Clear();
+                    string s = Sec(new[] { "Hıh. Otur bakalım, çalış.", "İşte böyle. Masandan kalkma.", "Neyse... gözüm üstünde." });
+                    Hud.Altyazi(s, "MÜFETTİŞ", 3); Konusma.Konus(s, 0.95f);
+                }
+                else if ((mf.soru -= dt) <= 0 && (oyuncu.transform.position - mf.konum).sqrMagnitude < 36)
+                {
+                    // Hesap sorar
+                    mf.soru = Random.Range(6f, 9f);
+                    string s = Sec(new[] { "Ne yapıyorsun bakalım? Anlat.", "Hisse neden bu kadar oynak, fikrin var mı?", "Kartını göster. Hangi departman?",
+                        "Rapora 'masasında değildi' yazayım mı?", "Bir de şu dosyaları açıkla bana.", "Peşindeyim, haberin olsun." });
+                    Hud.Altyazi(s, "MÜFETTİŞ", 3); Konusma.Konus(s, 0.95f);
+                }
+            }
+            // Ne zaman çıkar: fenerliyse elektrik gelince (oturana kısa bakıp karanlıkta da çıkar), değilse süresi dolunca
+            if (mf.mod != "cikis" && (mf.fener && !mf.hizli ? oyun.elektrik : mf.t > mf.kalan)) MufettisCikisa();
             if (mf.mod == "takip")
             {
                 mf.plan -= dt;

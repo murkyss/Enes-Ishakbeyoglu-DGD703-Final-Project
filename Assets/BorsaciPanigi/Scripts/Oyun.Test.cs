@@ -238,7 +238,17 @@ namespace BorsaciPanigi
             yield return Foto("03_alarm");
             TelefonAc();
             yield return Bekle(0.3f);
-            Not($"telefon acildi: m={Ekranlar.F2(oyun.m)} alarm={oyun.alarm}");
+            Not($"telefon acildi: m={Ekranlar.F2(oyun.m)} alarm={oyun.alarm} bekleme={Ekranlar.F1(oyun.telefonBekle)}");
+            // Telefon beklemesi: 45 sn dolmadan yeni alarmda çalmaz, bekleme alarm sürerken biterse çalar
+            oyun.m = 3.2f;
+            yield return Bekle(0.6f);
+            bool sustu = oyun.alarm && !oyun.telefonCaliyor;
+            oyun.telefonBekle = 0.01f;
+            yield return Bekle(0.3f);
+            Not($"telefon beklemesi: yeni alarmda sustu={sustu} bekleme bitince caldi={oyun.telefonCaliyor} polis suresi={Ekranlar.F1(A.alarmSure)}");
+            if (!sustu || !oyun.telefonCaliyor || A.alarmSure != 5) testHata++;
+            oyun.m = 0.5f;
+            yield return Bekle(0.3f);
 
             // Damacana + elektrik kesintisi + el feneri
             OyunuBaslat(); TestKonum(8.3f, -0.3f, -1.2f, 0);
@@ -543,6 +553,21 @@ namespace BorsaciPanigi
             TestKonumP(6.5f, 5.6f, Mathf.PI, 0.05f);
             yield return Bekle(0.8f);
             yield return Foto("27_havalimani");
+            // Pist camı: manzara ve kalkan uçak (yerde hızlanırken ve burnu kalkmışken)
+            var pist = FindAnyObjectByType<PistManzarasi>();
+            if (pist == null) { Not("HATA: pist manzarası yok"); testHata++; }
+            else
+            {
+                var pc = pist.transform.position;
+                TestKonum(pc.x, -(pc.z + 2.2f), Mathf.PI, -0.02f);
+                pist.TestKalkis(4.8f);
+                yield return Bekle(0.1f);
+                yield return Foto("27b_pist_cami_yerde");
+                pist.TestKalkis(1.3f);
+                yield return Bekle(0.1f);
+                yield return Foto("27c_pist_cami_kalkis");
+                Not($"pist cami: kalkiyor={pist.Kalkiyor}");
+            }
             // Kapıdan girer, karşısındaki oyuncu sabotaj yapar: 2 şüphe ve çıkışa yönelir
             TestKonumP(6.5f, 2.0f, Mathf.PI, 0.0f);
             oyun.mufettis.sonraki = oyun.gecen;
@@ -566,6 +591,46 @@ namespace BorsaciPanigi
             float son = Vector3.Distance(oyun.mufettis.konum, oyuncu.transform.position);
             Not($"takip: mesafe {Ekranlar.F1(ilk)} -> {Ekranlar.F1(son)} dugum={oyun.mufettis.dugum}");
             yield return Foto("28c_takip");
+
+            // Oturma: masasında oturana müfettiş kısa tur atıp çıkar; ayaktakinin peşine düşer, sonradan oturunca o da çıkar
+            OyunuBaslat(); oyun.odulSonraki = 999; oyun.mufettis.sonraki = 999;
+            var sandalyeler = FindObjectsByType<SabitHedef>(FindObjectsSortMode.None).Where(h => h.tur == SabitTur.Sandalye).ToList();
+            var sandalye = sandalyeler.FirstOrDefault(h => h.GetComponentInParent<Transform>().parent.parent.name == "Masa_Senin") ?? sandalyeler.FirstOrDefault();
+            Not($"oturulabilir sandalye={sandalyeler.Count} ({string.Join(", ", sandalyeler.Select(h => h.transform.parent.parent.name))})");
+            if (sandalye == null) { Not("HATA: sandalye yok"); testHata++; }
+            else
+            {
+                var sp = sandalye.transform.position - sandalye.transform.forward * 0.8f;
+                TestKonum(sp.x, -sp.z, 0, 0);
+                sandalye.sabit.e();
+                yield return Bekle(0.8f);
+                Not($"oturdu={oyun.oturuyor} goz={Ekranlar.F2(kamGoz.y)}");
+                if (!oyun.oturuyor || kamGoz.y > 1.3f) testHata++;
+                yield return Foto("28d_oturan_oyuncu");
+                oyun.mufettis.sonraki = oyun.gecen;
+                yield return Bekle(3.6f);
+                var mf = oyun.mufettis;
+                Not($"oturana: faz={mf.faz} mod={mf.mod} hizli={mf.hizli} kalan={Ekranlar.F1(mf.kalan)}");
+                if (mf.faz != "iceride" || !mf.hizli || mf.kalan > 10) testHata++;
+                yield return Bekle(10f);
+                Not($"oturana kisa tur sonrasi: faz={mf.faz} mod={mf.mod}");
+                if (mf.faz == "iceride" && mf.mod != "cikis") testHata++;
+
+                OyunuBaslat(); oyun.odulSonraki = 999;
+                Not($"yeni mesaide ayakta={!oyun.oturuyor}");
+                TestKonum(sp.x, -sp.z, 0, 0);
+                oyun.mufettis.sonraki = oyun.gecen;
+                yield return Bekle(3.6f);
+                mf = oyun.mufettis;
+                Not($"ayaktakine: faz={mf.faz} mod={mf.mod} hizli={mf.hizli} kalan={Ekranlar.F1(mf.kalan)}");
+                if (mf.faz != "iceride" || mf.mod != "takip" || mf.hizli || mf.kalan < 20) testHata++;
+                yield return Bekle(2f);
+                yield return Foto("28e_ayaktakini_sorguluyor");
+                sandalye.sabit.e();
+                yield return Bekle(0.5f);
+                Not($"takipteyken oturdu: hizli={mf.hizli} mod={mf.mod} kalan={Ekranlar.F1(mf.kalan - mf.t)}");
+                if (!mf.hizli || mf.mod == "takip") testHata++;
+            }
 
             // Damacana: çay ocağından sunucuya
             OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;

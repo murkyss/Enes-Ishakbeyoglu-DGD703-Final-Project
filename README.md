@@ -33,13 +33,15 @@
 - **Fren:** alarm çalınca kırmızı telefonu aç; terminalden hisse geri alımı yap.
 - **Kaos:** öğütücü sıkışır (İngiliz anahtarıyla vur), TV'den "ödül aldı" haberi çıkar,
   elektrik kesilir (sunucu odasındaki şartel), müfettiş buzlu camdan bakar (elinde kaçak eşya olmasın).
+- **Alarm:** kırmızıda 5 sn kalırsan Mali Polis basar. Kırmızı telefon çöküşü yavaşlatır ama 45 sn'de bir çalar.
 - **Devre kesici:** kırmızıya ilk girişte işlemler 8 sn durur (fiyat donar, mesai akar). Hak bitince kırmızı doğrudan alarm.
 - **SPK tedbirleri:** müfettiş her gördüğünde sıradaki tedbir gelir: brüt takas (geri alım yavaşlar),
   tek fiyat (ekranlar 10 sn'de bir güncellenir); 3. şüphe işlem yasağı, oyun biter.
 - **İçeri giren müfettiş:** elektrik kesilince (her bölümde) elinde fenerle, devriye bölümünde aralıklarla içeri girer.
   Odaları bağlayan bir yol ağında ya rastgele bir rota çizer ya da oyuncuyu takip eder. Elde kaçak eşya görürse 1,
   sabotaj (yumruk, öğütme, kaçak fırlatma) görürse 2 şüphe yazar ve rapor için çıkışa koşar. Cam bölmelerin ardını göremez;
-  fenerle görüşü dar ve kısadır. Pakette yürüme klibi olmadığından adımları koddan atılır (`Scripts/MufettisYuruyus.cs`).
+  fenerle görüşü dar ve kısadır. 2-4. bölümlerde boş bir masaya oturabilirsin (sandalyeye bak, E; yürüyünce kalkarsın):
+  müfettiş girdiğinde oturuyorsan kısa bir tur atıp çıkar, ayaktaysan yarım dakika peşine düşüp hesap sorar (`Scripts/Oyun.Oturma.cs`). Pakette yürüme klibi olmadığından adımları koddan atılır (`Scripts/MufettisYuruyus.cs`).
   Fener açıkken sağ eliyle göğüs hizasında önünde tutar ve ışık bu fenerden çıkar.
 
 ## Kampanya
@@ -99,6 +101,8 @@ yazıcıdan ve kapı pervazlarından geçen noktaları; başka masaya kopyalanı
 masanın içinden geçen meslektaş kolları (`KlavyeKollari` dirseği kolun masaya girmediği yere koyar); müfettişin yürüyüşü;
 bej gelen kırmızı telefon (dokusu aynı, malzeme rengi kırmızı); ne olduğu anlaşılmayan düz küp dekorlar (çöp torbası, bavul,
 küplerden bekleme koltuğu, kablo yığını) kaldırılır.
+Havalimanı pist camında kutulardan uçak yerine `Scripts/PistManzarasi.cs`: gökyüzü, bulutlar, terminal, kule, pist ve arada
+bir kalkan uçak (doku her karede çizilir; kalkışta uzaktan jet sesi).
 
 ## Ortak eşyalar
 
