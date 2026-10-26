@@ -33,7 +33,7 @@ namespace BorsaciPanigi
         public static string Ekran { get; private set; } = "";
         static int gosterKare = -1;
         static readonly CultureInfo TR = new CultureInfo("tr-TR");
-        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye" };
+        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye", "market" };
         static readonly Dictionary<Text, string> onceki = new Dictionary<Text, string>();
         static readonly Dictionary<string, Vector2> taban = new Dictionary<string, Vector2>();
         static readonly Dictionary<string, Vector2> tabanBoy = new Dictionary<string, Vector2>();
@@ -212,18 +212,19 @@ namespace BorsaciPanigi
             gosterKare = Time.frameCount;
             foreach (var e in EKRANLAR) Ac(e, e == ekran);
             // Tam ekran menülerin altında siyah zemin (oyun, duraklatma, faks ve geçişte oyun görünür)
-            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son");
+            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son" || ekran == "market");
             oyunMat.SetFloat("_Doyum", 1);
             oyunMat.SetFloat("_Parlaklik", 1);
             // Menü müziği: ana menü, şema, hikaye ve menüden açılan ayarlarda; faksta kısık; oyunda, duraklatmada ve gazetede susar
             if (ekran != "gecis")
-                Ses.Muzik(ekran == "ana" || ekran == "sema" || ekran == "hikaye" || (ekran == "ayar" && ayarDonus != "duraklat") ? 1 : ekran == "faks" ? 0.5f : 0);
+                Ses.Muzik(ekran == "ana" || ekran == "sema" || ekran == "hikaye" || ekran == "market" || (ekran == "ayar" && ayarDonus != "duraklat") ? 1 : ekran == "faks" ? 0.5f : 0);
             switch (ekran)
             {
                 case "ana": AnaYenile(); break;
                 case "sema": SemaYenile(); break;
                 case "duraklat": DurYenile(); break;
                 case "ayar": AyarYenile(); break;
+                case "market": MarketYenile(); break;
                 case "oyun": OlaylariSifirla(); break;
             }
             ArayuzAnimasyon.EkranDegisti(eski, ekran);
@@ -255,6 +256,7 @@ namespace BorsaciPanigi
                 case "faks": FaksAnimasyon(dt); if (girdi) FaksGirdi(); break;
                 case "duraklat": if (girdi) DurGirdi(); break;
                 case "ayar": if (girdi) AyarGirdi(); break;
+                case "market": if (girdi) MarketGirdi(); break;
                 case "gecis": GecisAnimasyon(dt, t); break;
                 case "son": if (girdi) SonGirdi(); break;
                 case "hikaye": HikayeGuncelle(dt, girdi); break;
@@ -273,9 +275,10 @@ namespace BorsaciPanigi
         {
             switch (ad)
             {
-                case "ana": if (anaSec != sira) { anaSec = sira; AnaSecim(); } break;
+                case "ana": if (anaSec != sira && sira != ANA_KAPALI) { anaSec = sira; AnaSecim(); } break;
                 case "dur": if (durSec != sira) { durSec = sira; DurSecim(); } break;
                 case "ayar.satir": if (ayarSec != sira) { ayarSec = sira; AyarYenile(); } break;
+                case "mkt.urun": if (mktSec != sira) { mktSec = sira; MarketYenile(); } break;
             }
         }
 
@@ -283,7 +286,7 @@ namespace BorsaciPanigi
         {
             switch (ad)
             {
-                case "ana": anaSec = sira; AnaCalistir(); break;
+                case "ana": if (sira == ANA_KAPALI) Ses_(330); else { anaSec = sira; AnaCalistir(); } break;
                 case "sema.kart": KartTik(sira); break;
                 case "sema.faks": SemaAc(); break;
                 case "faks.basla": Ses_(990); faksBaslaTik?.Invoke(); break;
@@ -294,6 +297,8 @@ namespace BorsaciPanigi
                 case "ayar.kutu": ayarSec = sira / 10; KutuSec(sira / 10, sira % 10); break;
                 case "ayar.kaydet": AyarKaydet(); break;
                 case "ayar.vazgec": AyarVazgec(); break;
+                case "mkt.urun": mktSec = sira; MarketAl(sira); break;
+                case "mkt.devam": MarketDevam(); break;
                 case "son.tekrar": Ses_(990); tekrarTik?.Invoke(); break;
                 case "son.sema": Ses_(440); semaTik?.Invoke(); break;
                 case "son.sonraki": case "son.final": Ses_(990); sonrakiTik?.Invoke(); break;
@@ -303,7 +308,9 @@ namespace BorsaciPanigi
 
         // ===================== Ana menü =====================
 
-        static readonly string[] ANA_AD = { "Mesaiye devam", "Holding şeması", "Ayarlar", "Mesaiyi bitir" };
+        static readonly string[] ANA_AD = { "Mesaiye devam", "Online mod", "Ayarlar", "Mesaiyi bitir" };
+        /// <summary>Ana menüde henüz açık olmayan seçenek (Online mod): seçilmez, tıklanınca yalnızca boş bip.</summary>
+        const int ANA_KAPALI = 1;
 
         static void AnaYenile()
         {
@@ -313,7 +320,7 @@ namespace BorsaciPanigi
             var b = bolumler[sira];
             bool hepsi = bolumler.All(Kayit.Batti);
             Yaz("ana.s1.alt", hepsi ? "Holding battı · tekrar oyna\nşirket seç" : $"{b.kod} · {b.sirket}\nşirket {sira + 1}/{n}");
-            Yaz("ana.s2.alt", $"bölüm seç · ★ {ToplamYildiz()}/{n * 3}");
+            Yaz("ana.s2.alt", "yakında");
             Yaz("ana.s3.alt", "ses · görüntü · fare");
             Yaz("ana.s4.alt", "masaüstüne dön");
             for (int i = 0; i < 4; i++) Yaz($"ana.s{i + 1}.ad", ANA_AD[i]);
@@ -362,7 +369,7 @@ namespace BorsaciPanigi
                 Ac($"ana.s{i + 1}.ok", s);
                 Ac($"ana.s{i + 1}.no", !s);
                 Ac($"ana.s{i + 1}.fosfor", s);
-                Renk($"ana.s{i + 1}.ad", s ? Color.black : H("#231a0b"));
+                Renk($"ana.s{i + 1}.ad", s ? Color.black : i == ANA_KAPALI ? H("#231a0b", 0.35f) : H("#231a0b"));
                 if (s)
                 {
                     var f = B.R($"ana.s{i + 1}.fosfor");
@@ -376,18 +383,22 @@ namespace BorsaciPanigi
 
         static void AnaGirdi()
         {
-            if (Yukari) { anaSec = (anaSec + 3) % 4; AnaSecim(); Ses_(440); }
-            if (Asagi) { anaSec = (anaSec + 1) % 4; AnaSecim(); Ses_(440); }
+            if (Yukari) { anaSec = (anaSec + 3) % 4; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 3) % 4; AnaSecim(); Ses_(440); }
+            if (Asagi) { anaSec = (anaSec + 1) % 4; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 1) % 4; AnaSecim(); Ses_(440); }
             if (Tamam) AnaCalistir();
         }
 
+        /// <summary>Test için: ana menüde bir seçeneği çalıştırır (0 mesaiye devam, 1 online mod, 2 ayarlar, 3 bitir).</summary>
+        public static void AnaMenuSec(int i) { anaSec = i; AnaCalistir(); }
+
         static void AnaCalistir()
         {
+            if (anaSec == ANA_KAPALI) { Ses_(330); return; }   // Online mod henüz yok
             Ses_(990);
             switch (anaSec)
             {
-                case 0: baslaTik?.Invoke(); break;
-                case 1: semaSec = Kayit.Siradaki(bolumler); Goster("sema"); break;
+                // Mesaiye devam: holding şemasına (bölüm her zaman oradan seçilir), sıradaki şirket seçili
+                case 0: semaSec = Kayit.Siradaki(bolumler); Goster("sema"); break;
                 case 2: AyarAc("ana"); break;
                 case 3:
 #if UNITY_EDITOR
@@ -616,6 +627,7 @@ namespace BorsaciPanigi
             if (Sola || Yukari) KartGez(-1, n);
             if (Saga || Asagi) KartGez(1, n);
             if (Tamam) SemaAc();
+            if (Bas(KeyCode.M)) { Ses_(990); MarketAc(() => Goster("sema")); return; }   // Bahamalar Kataloğu
             if (Geri) { Ses_(440); Goster("ana"); }
         }
 
@@ -663,7 +675,7 @@ namespace BorsaciPanigi
                 satirlar.Add((ikon, $"<b>{baslik.ToUpper(TR)}:</b> {metin}", $"<b>{baslik.ToUpper(TR)}:</b>"));
             }
             satirlar.Add(("▼", $"{b.kod}'yi <b>${Mathf.RoundToInt(A.baslangicFiyat)} → $0</b> indir. Sarı bölge: düşüş {F2(A.sariAlt)}–{F2(A.kirmiziAlt)} $/sn.", null));
-            satirlar.Add(("!", $"Kırmızıda <b>{Mathf.RoundToInt(A.alarmSure)} sn</b> kalırsan Mali Polis baskını. Kırmızı telefon {Mathf.RoundToInt(A.telefonBekleme)} sn'de bir." +
+            satirlar.Add(("!", $"Kırmızıda <b>{Mathf.RoundToInt(A.alarmSure)} sn</b> kalırsan Mali Polis baskını. Kırmızı telefon {Mathf.RoundToInt(A.telefonBekleme * Market.TelefonCarpan)} sn'de bir." +
                 (A.devreKesiciSure > 0 && A.devreKesiciHak > 0 ? $" İlk kırmızıda işlemler {Mathf.RoundToInt(A.devreKesiciSure)} sn durur." : ""), null));
             satirlar.Add(("◉", $"Müfettiş her görüşte bir SPK tedbiri; <b>{A.supheMax}. şüphede işlem yasağı.</b>", null));
             Yaz("faks.t.basSol", "Bugünün kuralları");

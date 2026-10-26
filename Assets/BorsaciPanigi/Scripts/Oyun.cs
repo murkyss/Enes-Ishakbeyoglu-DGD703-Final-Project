@@ -257,7 +257,8 @@ namespace BorsaciPanigi
             Hud.tekrarTik = OyunuBaslat;
             Hud.sonrakiTik = () =>
             {
-                if (bolumSira + 1 < bolumler.Length) FaksGoster(bolumSira + 1);
+                // Sonraki şirketten önce Bahamalar Kataloğu: kazanılan komisyonla malzeme ısmarlanır
+                if (bolumSira + 1 < bolumler.Length) Hud.MarketAc(() => FaksGoster(bolumSira + 1));
                 else Hud.Hikaye(Hikaye.Final, () => { SemayaDon(); Hud.Goster("ana"); });   // son şirket: final
             };
             // Başka sahneden bir bölüm seçilip gelindiyse doğrudan o bölümün faksı açılır
@@ -454,7 +455,7 @@ namespace BorsaciPanigi
                 fiyat = A.baslangicFiyat,
                 gFiyat = A.baslangicFiyat,
                 alarmSayac = A.alarmSure,
-                devreHak = A.devreKesiciHak,
+                devreHak = A.devreKesiciHak + Market.EkDevreKesici,   // yedek sigorta
                 pc = Enumerable.Range(0, 3).Select(_ => new PcDurum { manset = Bolum.IlkManset }).ToArray(),
                 raflar = raflar.Select(_ => new RafDurum()).ToArray(),
                 odulSonraki = Rnd(A.odulIlk),
@@ -763,6 +764,8 @@ namespace BorsaciPanigi
             int yildiz = kazandi ? 1 + (sariTamam ? 1 : 0) + (gorevTamam ? 1 : 0) : 0;
             bool yeniRekor = yildiz > Kayit.Yildiz(b);
             if (!testModu) Kayit.Yaz(b, kazandi, yildiz, sariOran);
+            // Bahamalar hesabı: bu mesaide ilk kez kazanılan yıldızların komisyonu (Market.cs)
+            int komisyon = kazandi ? Market.YildizOde(b, new[] { true, sariTamam, gorevTamam }) : 0;
             string baslik, alt, metin, manset;
             if (kazandi)
             {
@@ -837,7 +840,7 @@ namespace BorsaciPanigi
                 analistSoz = soz,
                 yildizlar = new[] { kazandi, kazandi && sariTamam, kazandi && gorevTamam },
                 yildizEtiket = new[] { "BATTI", $"SARIDA\n%{sariOran}", $"{gorevEtiket}\n{b.GorevIlerleme(oyun)}" },
-                not = kazandi ? (yeniRekor ? "Yeni rekor!\nHolding şemasına işlendi." : "Holding şemasına işlendi.")
+                not = kazandi ? (komisyon > 0 ? $"Bahamalar hesabına +${komisyon}.\nKatalog seni bekliyor." : yeniRekor ? "Yeni rekor!\nHolding şemasına işlendi." : "Holding şemasına işlendi.")
                     : neden == "polis" ? "Çöküş fazla hızlıydı.\nYavaş batır: sarı bölgede kal."
                     : neden == "mesai" && oyun.karanliktaYakalandi ? "Ayak seslerini duyunca\nhemen bir masaya otur."
                     : neden == "mesai" ? "Çöküş fazla yavaştı.\nDaha çok sabotaj: dosya, haber, damacana."

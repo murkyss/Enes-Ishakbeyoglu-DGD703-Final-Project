@@ -200,6 +200,11 @@ namespace BorsaciPanigi
             g.H = h;
             var gecmis = o.gecmis;
             int n = Mathf.Min(60, gecmis.Count);
+            if (!Market.Sahip(Market.Urun.Grafik))
+            {
+                for (float x = 6; x < w - 6; x += 14) g.Cizgi(x, h / 2, x + 6, h / 2, 2, yazi);   // grafik yok: Bahamalar Kataloğu'ndan
+                n = 0;
+            }
             if (n >= 2)
             {
                 float min = float.MaxValue, max = float.MinValue;

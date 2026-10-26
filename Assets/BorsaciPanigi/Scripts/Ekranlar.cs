@@ -59,6 +59,8 @@ namespace BorsaciPanigi
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static EkranBaglanti B;
         static Texture2D siluetDoku;
+        /// <summary>Müfettiş modelinden çıkarılmış gölge (Resources/MufettisSiluet.png); yoksa çizilmiş gölge kullanılır.</summary>
+        static float[] siluetKaynak;
         static float siluetBlur = -1, zaman;
 
         public static readonly Dictionary<string, string> BOLGE_RENK = new Dictionary<string, string>
@@ -194,7 +196,11 @@ namespace BorsaciPanigi
         {
             B = b;
             foreach (var t in b.GetComponentsInChildren<Text>(true)) t.font = UI.Font;
-            siluetDoku = new Texture2D(64, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            siluetDoku = new Texture2D(128, 256, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var kaynak = Resources.Load<Texture2D>("MufettisSiluet");
+            siluetKaynak = null;
+            if (kaynak != null && kaynak.isReadable && kaynak.width == 128 && kaynak.height == 256)
+                siluetKaynak = System.Array.ConvertAll(kaynak.GetPixels32(), c => c.a / 255f);
             b.kapiSiluet.texture = siluetDoku;
             siluetBlur = -1; zaman = 0;
             PosterCiz();
@@ -224,24 +230,76 @@ namespace BorsaciPanigi
             ps.Cokgen(new[] { new Vector2(112, 86), new Vector2(98, 108), new Vector2(120, 110) }, H("#1f8a3a"));
         }
 
-        /// <summary>Müfettiş silueti: baş + şapka kenarı + omuzlar; kenar yumuşaklığı "blur" kadar.</summary>
+        /// <summary>
+        /// Müfettiş silueti (takım elbiseli paket karakterine benzer): köşeli kafa, üstte saç, kulaklar, boyun, geniş omuzlu ceket,
+        /// gövdeden ayrık kollar; içte gömlek yakasının açık V'si ve koyu kravat. Kenar yumuşaklığı "blur" kadar (kanvas pikseli).
+        /// </summary>
         static void SiluetUret(float blur)
         {
-            float b = Mathf.Max(1f, blur / 2f);
-            var px = new Color[64 * 128];
-            for (int py = 0; py < 128; py++)
-                for (int x = 0; x < 64; x++)
+            if (siluetKaynak != null) { SiluetBulanik(blur); return; }
+            float b = Mathf.Max(0.8f, blur / 2f);
+            float Kapsa(float d) => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-b, b, d));
+            var px = new Color[128 * 256];
+            for (int py = 0; py < 256; py++)
+                for (int x = 0; x < 128; x++)
                 {
-                    float X = (x + 0.5f) * 2, Y = (127 - py + 0.5f) * 2; // kanvas koordinatı (y aşağı)
-                    float bas = (Mathf.Sqrt(Sq((X - 64) / 22f) + Sq((Y - 92) / 27f)) - 1) * 24;
-                    float omuz = (Mathf.Sqrt(Sq((X - 64) / 50f) + Sq((Y - 258) / 134f)) - 1) * 50;
-                    float sapka = Mathf.Max(Mathf.Abs(X - 64) - 12, Mathf.Abs(Y - 73) - 3);
-                    float d = Mathf.Min(bas, Mathf.Min(omuz, sapka));
-                    float a = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-b, b, d));
-                    px[py * 64 + x] = new Color(1, 1, 1, a);
+                    float X = x + 0.5f, Y = 255 - py + 0.5f; // kanvas koordinatı (y aşağı)
+                    float kafa = Kutu(X, Y, 64, 93, 16, 21, 10);
+                    float sac = Kutu(X, Y, 65.5f, 75, 17.5f, 9, 9);
+                    float kulak = Mathf.Min(Kutu(X, Y, 47, 95, 3, 6, 2), Kutu(X, Y, 81, 95, 3, 6, 2));
+                    float boyun = Kutu(X, Y, 64, 119, 8, 9, 2);
+                    // Ceket: omuzlardan aşağı hafif daralır
+                    float daral = Mathf.Clamp01((Y - 140) / 120f) * 4;
+                    float govde = Kutu(X, Y, 64, 205, 36 - daral, 76, 18);
+                    float omuz = Kutu(X, Y, 64, 143, 47, 13, 13);   // kolları gövdeye bağlar
+                    float kol = Mathf.Min(Kutu(X, Y, 19, 212, 9, 70, 8), Kutu(X, Y, 109, 212, 9, 70, 8));
+                    float d = Mathf.Min(Mathf.Min(Mathf.Min(kafa, sac), Mathf.Min(kulak, boyun)), Mathf.Min(Mathf.Min(govde, kol), omuz));
+                    float a = Kapsa(d);
+                    // Gömlek yakası (açık) ve kravat (koyu): camın ardında bile takım elbise okunsun
+                    float v = Mathf.Max(Mathf.Abs(X - 64) - (166 - Y) * 0.32f, Mathf.Max(130 - Y, Y - 166));
+                    float kravat = Mathf.Max(Kutu(X, Y, 64, 152, 3.5f, 16, 1), -Kutu(X, Y, 64, 132, 9, 4, 0));
+                    a *= Mathf.Lerp(1, 0.45f, Kapsa(v) * (1 - Kapsa(kravat)));
+                    px[py * 128 + x] = new Color(1, 1, 1, a);
                 }
             siluetDoku.SetPixels(px);
             siluetDoku.Apply();
+        }
+
+        /// <summary>Modelden çıkarılmış gölgeyi camın bulanıklığı kadar yumuşatır (iki geçişli kutu bulanıklığı).</summary>
+        static void SiluetBulanik(float blur)
+        {
+            const int W = 128, H = 256;
+            int r = Mathf.Max(0, Mathf.RoundToInt(blur * 0.3f));
+            var a = (float[])siluetKaynak.Clone();
+            var gecici = new float[a.Length];
+            for (int gec = 0; gec < 2 && r > 0; gec++)
+            {
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float top = 0; int say = 0;
+                        for (int dx = -r; dx <= r; dx++) { int xx = x + dx; if (xx < 0 || xx >= W) continue; top += a[y * W + xx]; say++; }
+                        gecici[y * W + x] = top / say;
+                    }
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float top = 0; int say = 0;
+                        for (int dy = -r; dy <= r; dy++) { int yy = y + dy; if (yy < 0 || yy >= H) continue; top += gecici[yy * W + x]; say++; }
+                        a[y * W + x] = top / say;
+                    }
+            }
+            var px = new Color[W * H];
+            for (int i = 0; i < px.Length; i++) px[i] = new Color(1, 1, 1, a[i]);
+            siluetDoku.SetPixels(px);
+            siluetDoku.Apply();
+        }
+
+        /// <summary>Köşeleri yuvarlatılmış dikdörtgene işaretli uzaklık (içeride eksi).</summary>
+        static float Kutu(float x, float y, float cx, float cy, float yx, float yy, float r)
+        {
+            float qx = Mathf.Abs(x - cx) - yx + r, qy = Mathf.Abs(y - cy) - yy + r;
+            return new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0) - r;
         }
         static float Sq(float v) => v * v;
 
@@ -417,7 +475,7 @@ namespace BorsaciPanigi
             B.kapiBuzlu.uvRect = new Rect(Random.value, Random.value, 1, 1); // buzlu cam kıpırtısı
             float a = 0, blur = 18, ox = 0;
             if (mf.faz == "adim") { a = mf.t / 3 * 0.5f; blur = 26 - mf.t * 4; ox = 30 - mf.t * 10; }
-            else if (mf.faz == "bakiyor") { a = 0.82f; blur = 8; }
+            else if (mf.faz == "bakiyor") { a = 0.88f; blur = 4; }   // camın ardında durup bakarken seçilsin
             else if (mf.faz == "gidiyor") { a = 0.6f * (1 - mf.t / 2); blur = 14 + mf.t * 6; }
             if (a > 0 && Mathf.Abs(blur - siluetBlur) > 1.5f) { SiluetUret(blur); siluetBlur = blur; }
             var c = B.kapiSiluet.color; c.a = Mathf.Clamp01(a); B.kapiSiluet.color = c;

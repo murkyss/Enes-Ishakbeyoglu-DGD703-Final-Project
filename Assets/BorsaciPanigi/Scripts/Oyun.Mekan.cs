@@ -187,13 +187,15 @@ namespace BorsaciPanigi
             }
         }
 
-        /// <summary>Her kare: elektrik kesilince fenerle girer; devriye bölümünde aralıklarla girer; yoksa kapı camından bakar.</summary>
+        /// <summary>
+        /// Her kare: elektrik kesilince fenerle girer (2. bölümden itibaren); devriye bölümünde aralıklarla girer; yoksa kapı camından bakar.
+        /// </summary>
         void MufettisGuncelle(float dt)
         {
             var mf = oyun.mufettis;
             bool devriye = MufettisVar && Bolum.kural == BolumKurali.Devriye;
             if (oyun.elektrik) oyun.karanlikGeldi = false;
-            else if (MufettisVar && !oyun.karanlikGeldi && mf.faz != "iceride")
+            else if (MufettisVar && Bolum.no >= 2 && !oyun.karanlikGeldi && mf.faz != "iceride")   // 1. bölümde içeri girmez
             {
                 oyun.karanlikGeldi = true; // her kesintide bir kez
                 MufettisGeliyor(true);
@@ -289,7 +291,7 @@ namespace BorsaciPanigi
             if (mf.faz == "adim")
             {
                 // Oturulabilen bölümlerde boş bir sandalyeye yetişecek kadar zaman tanır
-                if (mf.t < (OturmaBolumu ? (mf.fener ? 5f : 6f) : (mf.fener ? 2f : 3f))) return;
+                if (mf.t < (OturmaBolumu ? (mf.fener ? 5f : 6f) + Market.AynaEk : (mf.fener ? 2f : 3f))) return;   // koridor aynası: +2 sn
                 // İçeri girer: rastgele bir rota ya da oyuncuyu takip
                 mf.faz = "iceride"; mf.t = 0; mf.plan = 0;
                 mf.dugum = 0; mf.onceki = -1; mf.konum = Dugum(0); mf.rota.Clear();

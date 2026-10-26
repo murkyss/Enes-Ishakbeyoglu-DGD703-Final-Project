@@ -37,3 +37,4 @@ Repo'ya dokunulmadı. Hepsi bu klasörde.
 - `11_hikaye.html` → bölümler arası hikaye: masaya sırayla belge düşer (teletekst, gazete, faks, polaroid, Mali Polis iç yazışması, pager).
   Metinler `Scripts/Arayuz/Hikaye.cs`. Fotoğraflar `kaynak/hikaye` (Higgsfield; `_ht` gazete baskısı, `_fk` fotokopi).
 - `12_egitim.html` → ilk bölüm eğitimi ("Stajyer El Kitabı"), adımlar `Scripts/Oyun.Egitim.cs`.
+- `13_market.html` → Bahamalar Kataloğu (market): şirket batınca kazanılan komisyonla kalıcı malzeme ısmarlanır. Kurallar `Scripts/Market.cs`.

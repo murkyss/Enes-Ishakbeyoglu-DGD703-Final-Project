@@ -11,11 +11,11 @@ namespace BorsaciPanigi
     /// </summary>
     public partial class Oyun
     {
-        class EgitimAdimi { public string baslik, metin, ok; public Func<bool> tamam; }
+        class EgitimAdimi { public string baslik, metin, ok; public Func<bool> tamam; public bool sandalye; }
 
         const string EGITIM_KAYIT = "BorsaciPanigi.egitim", OTURMA_KAYIT = "BorsaciPanigi.egitimOturma";
         string egitimKayit = EGITIM_KAYIT;
-        /// <summary>2. bölüm eğitiminin "sandalyelere bak" adımı: sandalyeler müfettiş yokken de hedef olur.</summary>
+        /// <summary>2. bölüm eğitiminin oturma adımları: müfettiş beklemeden sandalyeye oturulup kalkılabilir.</summary>
         bool egitimSandalye;
         EgitimAdimi[] egitimAdimlari;
         int egitimAdim = -1;
@@ -55,15 +55,15 @@ namespace BorsaciPanigi
             new EgitimAdimi { baslik = "Yeni: masaya otur", ok = null,
                 metin = "Müfettiş ayakta yakaladığının peşine düşer. Masasında oturana kısa bakıp çıkar.",
                 tamam = () => egitimT > 8 },
-            new EgitimAdimi { baslik = "Boş sandalyeyi bul", ok = null,
-                metin = "Boş masaların sandalyelerine bak: müfettiş gelirken oturacağın yerler.",
-                tamam = () => oyun.hedef?.sabit?.ad == "Sandalye" || egitimT > 14 },
+            new EgitimAdimi { baslik = "Boş sandalyeye otur", ok = null, sandalye = true,
+                metin = $"Boş bir sandalyeye bak, {Tu("E")} ile otur. Şimdilik deneme: oyunda yalnızca müfettiş gelirken oturulur.",
+                tamam = () => oyun.oturuyor || egitimT > 40 },
+            new EgitimAdimi { baslik = "Kalkmak için yürü", ok = null, sandalye = true,
+                metin = $"Müfettiş içerideyken kalkamazsın; gidince kendiliğinden kalkarsın. Şimdi {Tu("W")} ile yürü.",
+                tamam = () => !oyun.oturuyor || egitimT > 25 },
             new EgitimAdimi { baslik = "Ayak seslerini dinle", ok = null,
-                metin = $"Sağda AYAK SESLERİ yazınca boş bir sandalyeye bak, {Tu("E")} ile otur. Başka zaman oturulmaz.",
+                metin = "Sağda AYAK SESLERİ yazınca boş sandalyeye koş. Karanlıkta ayakta yakalanırsan mesai biter.",
                 tamam = () => egitimT > 9 },
-            new EgitimAdimi { baslik = "Gidene kadar kalkma", ok = null,
-                metin = "Müfettiş çıkana kadar kalkamazsın, gidince kendiliğinden kalkarsın. Patiköy'de karanlıkta gelir.",
-                tamam = () => egitimT > 8 },
         };
 
         /// <summary>
@@ -85,7 +85,7 @@ namespace BorsaciPanigi
         {
             egitimAdim = i; egitimT = 0; egitimTamamT = -1; egitimSari = 0;
             var a = egitimAdimlari[i];
-            egitimSandalye = a.baslik == "Boş sandalyeyi bul";
+            egitimSandalye = a.sandalye;
             Hud.Egitim(i, egitimAdimlari.Length, a.baslik, a.metin, a.ok, true);
         }
 

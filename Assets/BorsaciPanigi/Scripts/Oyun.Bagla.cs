@@ -180,7 +180,7 @@ namespace BorsaciPanigi
                     {
                         ad = "Sandalye",
                         ipucu = () => oyun.oturuyor ? null : OturmaAcik ? $"{Hud.Tus("[E]")} Otur: müfettiş gidene kadar işinin başında görün"
-                            : "Boş sandalye: müfettiş gelirken buraya oturabilirsin",
+                            : $"{Hud.Tus("[E]")} Otur (deneme): oyunda müfettiş gelirken oturulur",
                         e = () => Otur(h.transform), tik = () => Otur(h.transform),
                     };
                 case SabitTur.Terminal:

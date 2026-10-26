@@ -112,6 +112,7 @@ namespace BorsaciPanigi.EditorAraclari
             FaksKur(ekranlar);
             DuraklatKur(ekranlar);
             AyarKur(ekranlar);
+            MarketKur(ekranlar);
             SonKur(ekranlar);
             FinalDugmesiKur(B.R("son"));
             HikayeKur(ekranlar);

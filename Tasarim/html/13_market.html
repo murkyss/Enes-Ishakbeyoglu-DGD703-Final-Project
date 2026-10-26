@@ -1,0 +1,63 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+/* Bahamalar Kataloğu: şirket batınca CEO'nun kayıt dışı hesabına komisyon yatar, stajyer katalogdan malzeme ısmarlar */
+.arka { background-image: url(../kaynak/psx/masa_ustu.png); filter: brightness(.45) blur(3px); }
+.katalog { position: absolute; left: 230px; top: 40px; width: 1040px; height: 1000px; background: var(--a4); transform: rotate(0.8deg); padding: 34px 46px; box-shadow: 0 30px 60px rgba(0,0,0,.75); }
+.katalog .ust { display: flex; justify-content: space-between; align-items: end; border-bottom: 4px solid #111; padding-bottom: 10px; }
+.katalog h1 { font: 400 56px/1.15 'Alfa Slab One'; }
+.katalog .ust span { font: 900 20px/1.2 'Sofia Sans Extra Condensed'; text-align: right; text-transform: uppercase; }
+.katalog .mektup { font: italic 400 22px/1.35 'Tinos'; color: var(--karbon); margin: 16px 0 6px; }
+.u { display: grid; grid-template-columns: 112px 1fr 190px; align-items: center; gap: 22px; padding: 18px 0; border-bottom: 2px dotted rgba(0,0,0,.45); }
+.u .ikon { width: 104px; height: 104px; border: 3px solid #111; background: #fff; display: grid; place-items: center; }
+.u b { display: block; font: 900 34px/1.05 'Sofia Sans Extra Condensed'; text-transform: uppercase; }
+.u p { font: 400 22px/1.3 'Tinos'; margin-top: 6px; color: #222; }
+.u .fiyat { font: 400 40px/1 'Black Ops One'; color: var(--mor); text-align: right; }
+.katalog .alt { position: absolute; left: 46px; right: 46px; bottom: 34px; display: flex; gap: 24px; align-items: center; }
+.katalog .alt .mesaj { font: 400 22px/1.3 'Bitcount Single'; color: var(--karbon); }
+.hesap { position: absolute; left: 1330px; top: 110px; width: 470px; height: 240px; background: var(--form-mavi); transform: rotate(-2deg); padding: 22px 28px; box-shadow: 0 20px 36px rgba(0,0,0,.6); }
+.hesap .bas { font: 900 22px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 6px; }
+.hesap .tutar { font: 600 92px/1.05 'Handjet'; color: #111; margin-top: 6px; }
+.hesap .kazanc { font: 400 21px/1.3 'Bitcount Single'; color: var(--karbon); }
+.yan { position: absolute; left: 1330px; top: 410px; width: 470px; color: #e9e7df; }
+.yan h2 { font: 900 40px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; }
+.yan p { font: 400 21px/1.45 'Bitcount Single'; color: #c3c6cc; margin-top: 10px; }
+.yan .tus { font-size: 18px; }
+</style></head><body>
+<div class="sahne crt">
+  <div class="arka" data-p="mkt.arka"></div>
+  <div class="katalog kagit doku" data-p="mkt.katalog" style="position:absolute;background:var(--a4)">
+    <div class="ust"><h1>Bahamalar Kataloğu</h1><span>Kayıt dışı ofis malzemesi<br>Ödeme: Bahamalar hesabından</span></div>
+    <div class="mektup">Stajyer, her batan şirket hesabına komisyon yatırır. Seç, faksla; malzeme ertesi sabah masanda. — C.E.O.</div>
+
+    <div class="u" data-olc="mkt.r1">
+      <div class="ikon"><svg width="80" height="80" viewBox="0 0 80 80"><rect x="6" y="10" width="68" height="60" fill="#b7c79a" stroke="#111" stroke-width="4"/><polyline points="12,56 24,56 24,44 36,44 36,50 48,50 48,30 60,30 60,20 68,20" fill="none" stroke="#1a2410" stroke-width="4"/></svg></div>
+      <div><b>Canlı borsa grafiği</b><p>Pager'ın ekranına son 30 saniyenin grafiği gelir: düşüşün hızı bir bakışta.</p></div>
+      <span class="fiyat" data-y="mkt.r1.fiyat;sag;w=190">$300</span>
+    </div>
+    <div class="u" data-olc="mkt.r2">
+      <div class="ikon"><svg width="80" height="80" viewBox="0 0 80 80"><ellipse cx="40" cy="36" rx="24" ry="28" fill="#cfe0ea" stroke="#111" stroke-width="4"/><path d="M28 24 L44 18" stroke="#fff" stroke-width="5"/><rect x="36" y="64" width="8" height="12" fill="#111"/></svg></div>
+      <div><b>Koridor aynası</b><p>Müfettişin ayak sesleri 2 sn önce duyulur: boş bir masaya yetişmek kolaylaşır.</p></div>
+      <span class="fiyat" data-y="mkt.r2.fiyat;sag;w=190">$500</span>
+    </div>
+    <div class="u" data-olc="mkt.r3">
+      <div class="ikon"><svg width="80" height="80" viewBox="0 0 80 80"><rect x="10" y="40" width="60" height="30" rx="6" fill="#d4202c" stroke="#111" stroke-width="4"/><path d="M8 34 Q40 8 72 34 L62 40 Q40 24 18 40 Z" fill="#d4202c" stroke="#111" stroke-width="4"/><g fill="#111"><rect x="26" y="48" width="7" height="6"/><rect x="37" y="48" width="7" height="6"/><rect x="48" y="48" width="7" height="6"/><rect x="26" y="58" width="7" height="6"/><rect x="37" y="58" width="7" height="6"/><rect x="48" y="58" width="7" height="6"/></g></svg></div>
+      <div><b>Kırmızı hat</b><p>Yatırımcılar 45 yerine 30 sn'de bir aranabilir: alarmda telefon daha sık işe yarar.</p></div>
+      <span class="fiyat" data-y="mkt.r3.fiyat;sag;w=190">$400</span>
+    </div>
+    <div class="u" data-olc="mkt.r4">
+      <div class="ikon"><svg width="80" height="80" viewBox="0 0 80 80"><rect x="18" y="8" width="44" height="64" fill="#9aa0a6" stroke="#111" stroke-width="4"/><rect x="30" y="18" width="20" height="24" fill="#111"/><rect x="34" y="22" width="12" height="10" fill="#ffd400"/><path d="M42 48 L32 62 L40 62 L36 74 L50 56 L42 56 Z" fill="#ffd400" stroke="#111" stroke-width="2"/></svg></div>
+      <div><b>Yedek sigorta</b><p>Her şirkette bir fazla devre kesici: kırmızıda işlemler bir kez daha durur.</p></div>
+      <span class="fiyat" data-y="mkt.r4.fiyat;sag;w=190">$600</span>
+    </div>
+
+    <div class="alt"><span class="dugme ana" data-p="mkt.devam">Faksa geç <span class="tus">Esc</span></span><span class="mesaj" data-y="mkt.mesaj;w=620">Sipariş için bir malzeme seç.</span></div>
+  </div>
+  <div class="hesap" data-p="mkt.hesap">
+    <div class="bas"><span>Bahamalar hesabı</span><span>No 0042-K</span></div>
+    <div class="tutar" data-y="mkt.bakiye;w=410">$1.200</div>
+    <div class="kazanc" data-y="mkt.kazanc;w=410">Bu şirketten: ★ +$300 · ★★ +$200</div>
+  </div>
+  <div class="yan" data-p="mkt.yan"><h2>Komisyon</h2><p>Her şirkette ilk kez aldığın yıldız hesabına yatar: ★ batır $300 · ★★ sarıda kal $200 · ★★★ görev $300. Aynı yıldız iki kez ödenmez.</p><p><span class="tus">↑</span> <span class="tus">↓</span> malzeme seç, <span class="tus">Enter</span> ısmarla. Aldığın malzeme sonraki bütün şirketlerde masanda.</p></div>
+  <div class="karart"></div>
+</div>
+</body></html>

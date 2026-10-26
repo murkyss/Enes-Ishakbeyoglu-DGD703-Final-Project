@@ -226,6 +226,25 @@ namespace BorsaciPanigi.EditorAraclari
             Parca("dur.kontrol");
         }
 
+        // ===================== Bahamalar Kataloğu (market) =====================
+        static void MarketKur(RectTransform kok)
+        {
+            var e = Ekran(kok, "market");
+            ArkaPlan("mkt.arka", e);
+            var katalog = Parca("mkt.katalog");
+            for (int r = 1; r <= Market.URUN_SAYISI; r++)
+            {
+                var s = O($"mkt.r{r}");
+                Panel($"mkt.r{r}.vurgu", katalog, s.x - 14, s.y, s.w + 28, s.h, Hx("#ff3c9e", 0.24f));
+                Alan($"mkt.r{r}.alan", katalog, s.x - 14, s.y, s.w + 28, s.h, "mkt.urun", r - 1);
+                Yazi($"mkt.r{r}.fiyat");
+            }
+            Yazi("mkt.mesaj");
+            Dugme(Parca("mkt.devam"), "mkt.devam");
+            Parca("mkt.hesap"); Yazi("mkt.bakiye"); Yazi("mkt.kazanc");
+            Parca("mkt.yan");
+        }
+
         // ===================== Ayarlar (sarı talep formu) =====================
         static readonly int[] AYAR_CETVEL = { 1, 2, 3, 6, 9 };
         static readonly int[] AYAR_KUTU_SAYISI = { 0, 0, 0, 2, 3, 0, 2, 3, 0, 2 };

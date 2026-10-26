@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -326,6 +327,117 @@ namespace BorsaciPanigi.EditorAraclari
             y.fener = muf.Find("Fener");
             int eksik = y.kemik.Count(t => t == null);
             if (eksik > 0) Debug.LogWarning($"[SahneInsaci] Müfettişin {eksik} kemiği bulunamadı");
+            MufettisSiluetiKaydet(muf, k, y.kemik);
+        }
+
+        /// <summary>
+        /// Kapının buzlu camındaki müfettiş gölgesi, müfettiş modelinin kendisinden: duruş pozundaki (kollar yanda) mesh önden
+        /// yazılımla rasterlenir (GPU gerekmez, toplu modda da çalışır), en öndeki yüzeyin doku tonu da saklanır: açık yerler
+        /// (gömlek, yüz) gölgede biraz daha saydam kalır, takım elbise ve saç koyu. Çıktı Resources/MufettisSiluet.png (128x256,
+        /// kapı camı kanvasıyla aynı ölçek); oyun camın bulanıklığına göre yumuşatır (Ekranlar.SiluetUret). Dosya varsa dokunulmaz.
+        /// </summary>
+        static void MufettisSiluetiKaydet(Transform muf, Transform k, Transform[] kemik)
+        {
+            string yol = $"{KOK}/Resources/MufettisSiluet.png";
+            if (File.Exists(yol)) return;
+            var sm = k.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            if (sm == null || sm.sharedMesh == null) return;
+            bool acik = muf.gameObject.activeSelf;
+            muf.gameObject.SetActive(true);
+            // Modelin A duruşu (kollar açık) camda çöp adam gibi duruyor: kollar geçici olarak gövdenin yanına indirilir
+            var eski = kemik.Select(t => t != null ? t.localRotation : Quaternion.identity).ToArray();
+            int[] kol = { 9, 10, 12, 13 };   // MufettisYuruyus.Sira: sol üst/alt kol, sağ üst/alt kol
+            foreach (int i in kol)
+            {
+                Transform t = kemik[i], uc = kemik[i + 1], kalca = kemik[0];
+                if (t == null || uc == null || kalca == null) continue;
+                float yan = Mathf.Sign(Vector3.Dot(t.position - kalca.position, muf.right));
+                var hedef = (Vector3.down + muf.right * yan * 0.12f).normalized;
+                t.rotation = Quaternion.FromToRotation(uc.position - t.position, hedef) * t.rotation;
+            }
+            var mesh = new Mesh();
+            sm.BakeMesh(mesh, true);
+            var m = sm.transform.localToWorldMatrix;
+            for (int i = 0; i < kemik.Length; i++) if (kemik[i] != null) kemik[i].localRotation = eski[i];
+            muf.gameObject.SetActive(acik);
+
+            // Doku (tonlar için): paket karakterlerinin ortak atlası, okunabilir kopya
+            Texture2D doku = null;
+            string dokuYolu = $"{PAKET}/Characters/Textures/texture_01.png";
+            if (File.Exists(dokuYolu)) { doku = new Texture2D(2, 2); doku.LoadImage(File.ReadAllBytes(dokuYolu)); }
+
+            const int W = 128, H = 256, SS = 2;   // 2x2 örnekleme
+            const float OLCEK = 140f, UST = 62f;  // piksel/metre; başın tepesi kanvasın 62. pikselinde
+            var v = mesh.vertices; var uv = mesh.uv;
+            var p = new Vector3[v.Length];
+            Vector3 kok = muf.position, sag = muf.right, ileri = muf.forward;
+            float tepe = float.MinValue;
+            for (int i = 0; i < v.Length; i++) { var w = m.MultiplyPoint3x4(v[i]); tepe = Mathf.Max(tepe, w.y); p[i] = w; }
+            for (int i = 0; i < v.Length; i++)
+            {
+                var d = p[i] - kok;
+                // Camın dışından bakan: müfettişin sağı resmin solunda
+                p[i] = new Vector3((W / 2f - Vector3.Dot(d, sag) * OLCEK) * SS, (UST + (tepe - p[i].y) * OLCEK) * SS, Vector3.Dot(d, ileri));
+            }
+            int w2 = W * SS, h2 = H * SS;
+            var derin = new float[w2 * h2]; var ton = new float[w2 * h2]; var dolu = new bool[w2 * h2];
+            for (int i = 0; i < derin.Length; i++) derin[i] = float.MinValue;
+            var ucg = mesh.triangles;
+            for (int t = 0; t < ucg.Length; t += 3)
+            {
+                int a = ucg[t], b = ucg[t + 1], c = ucg[t + 2];
+                Vector3 A = p[a], B = p[b], C = p[c];
+                float alan = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y);
+                if (Mathf.Abs(alan) < 1e-6f) continue;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(A.x, Mathf.Min(B.x, C.x)))), x1 = Mathf.Min(w2 - 1, Mathf.CeilToInt(Mathf.Max(A.x, Mathf.Max(B.x, C.x))));
+                int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(A.y, Mathf.Min(B.y, C.y)))), y1 = Mathf.Min(h2 - 1, Mathf.CeilToInt(Mathf.Max(A.y, Mathf.Max(B.y, C.y))));
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        float px = x + 0.5f, py = y + 0.5f;
+                        float wa = ((B.x - px) * (C.y - py) - (C.x - px) * (B.y - py)) / alan;
+                        float wb = ((C.x - px) * (A.y - py) - (A.x - px) * (C.y - py)) / alan;
+                        float wc = 1 - wa - wb;
+                        if (wa < 0 || wb < 0 || wc < 0) continue;
+                        float z = wa * A.z + wb * B.z + wc * C.z;   // büyük z: öne yakın
+                        int k2 = y * w2 + x;
+                        if (z <= derin[k2]) continue;
+                        derin[k2] = z; dolu[k2] = true;
+                        float l = 0.2f;
+                        if (doku != null && uv.Length == v.Length)
+                        {
+                            var u = uv[a] * wa + uv[b] * wb + uv[c] * wc;
+                            var renk = doku.GetPixelBilinear(u.x, u.y);
+                            l = renk.r * 0.3f + renk.g * 0.59f + renk.b * 0.11f;
+                        }
+                        ton[k2] = l;
+                    }
+            }
+            // Küçült: kapsama oranı ve tona göre saydamlık (açık yüzeyler gölgede soluk kalır)
+            var px2 = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float kap = 0, l = 0;
+                    for (int sy = 0; sy < SS; sy++)
+                        for (int sx = 0; sx < SS; sx++)
+                        {
+                            int k2 = (y * SS + sy) * w2 + x * SS + sx;
+                            if (dolu[k2]) { kap++; l += ton[k2]; }
+                        }
+                    float alfa = kap > 0 ? kap / (SS * SS) * Mathf.Lerp(1f, 0.5f, Mathf.Clamp01((l / kap - 0.25f) / 0.6f)) : 0;
+                    px2[(H - 1 - y) * W + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alfa * 255));   // doku satırları alttan
+                }
+            var cikti = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            cikti.SetPixels32(px2); cikti.Apply();
+            File.WriteAllBytes(yol, cikti.EncodeToPNG());
+            AssetDatabase.ImportAsset(yol);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(yol);
+            imp.textureType = TextureImporterType.Default; imp.isReadable = true; imp.mipmapEnabled = false;
+            imp.alphaIsTransparency = true; imp.wrapMode = TextureWrapMode.Clamp; imp.filterMode = FilterMode.Bilinear;
+            imp.textureCompression = TextureImporterCompression.Uncompressed; imp.npotScale = TextureImporterNPOTScale.None;
+            imp.SaveAndReimport();
+            Debug.Log("[SahneInsaci] Müfettiş silueti kaydedildi: " + yol);
         }
 
         /// <summary>

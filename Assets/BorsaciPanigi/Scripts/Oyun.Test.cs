@@ -145,10 +145,20 @@ namespace BorsaciPanigi
                 };
             }
 
+            Market.TestBasla(0);   // Bahamalar hesabı: oyuncunun kaydına dokunmadan boş hesap
             yield return Bekle(1.5f);
             Not($"bolumler={bolumler.Length} ({string.Join(", ", System.Linq.Enumerable.Select(bolumler, b => b.kod))}) secili={Bolum.kod}");
             Not($"ana menu: ekran={Hud.Ekran}");
             yield return Foto("01_menu");
+            // Ana menü: "Online mod" kapalı (bir şey yapmaz), "Mesaiye devam" holding şemasına götürür
+            Hud.AnaMenuSec(1);
+            string onlineSonra = Hud.Ekran;
+            Hud.AnaMenuSec(0);
+            yield return Bekle(0.3f);
+            Not($"ana menu: online mod sonrasi ekran={onlineSonra}, mesaiye devam sonrasi ekran={Hud.Ekran}");
+            if (onlineSonra != "ana" || Hud.Ekran != "sema") testHata++;
+            Hud.Goster("ana");
+            yield return Bekle(0.3f);
             // Menü müziği: ana menüde çalar; Ayarlar → Müzik ve uğultu 0'da susar
             bool menudeMuzik = Ses.MuzikCaliyor;
             int eskiMuzik = Tercihler.muzik;
@@ -168,6 +178,26 @@ namespace BorsaciPanigi
             Hud.AyarAc("ana"); Hud.AyarSatiri(5);
             yield return Bekle(1.3f);
             yield return Foto("01c_ayarlar");
+            Hud.Goster("ana");
+
+            // Bahamalar Kataloğu: $1.000 ile grafik ($300) ve sigorta ($600) alınır, ayna ($500) için para yetmez
+            Market.TestBasla(1000);
+            bool marketKapandi = false;
+            Hud.MarketAc(() => { marketKapandi = true; Hud.Goster("sema"); });
+            yield return Bekle(1.4f);
+            Not($"market: ekran={Hud.Ekran} bakiye={Market.Bakiye}");
+            yield return Foto("01j_market");
+            Hud.MarketSec(0); Hud.MarketSec(3); Hud.MarketSec(1);
+            yield return Bekle(0.5f);
+            Not($"market alisveris: grafik={Market.Sahip(Market.Urun.Grafik)} sigorta={Market.Sahip(Market.Urun.Sigorta)} ayna={Market.Sahip(Market.Urun.Ayna)} bakiye={Market.Bakiye} mesaj={Hud.MarketMesaji}");
+            if (Hud.Ekran != "market" || !Market.Sahip(Market.Urun.Grafik) || !Market.Sahip(Market.Urun.Sigorta) || Market.Sahip(Market.Urun.Ayna) || Market.Bakiye != 100
+                || Market.EkDevreKesici != 1 || Market.AynaEk != 0) testHata++;
+            yield return Foto("01k_market_alindi");
+            Hud.MarketKapat();
+            yield return Bekle(0.3f);
+            Not($"market kapandi={marketKapandi} ekran={Hud.Ekran}");
+            if (!marketKapandi || Hud.Ekran != "sema") testHata++;
+            Market.TestBasla(300); Market.Al(Market.Urun.Grafik);   // oyunun geri kalanında pager grafiği görünsün
             Hud.Goster("ana");
 
             // Hikaye: belgeler masaya düşer (polaroid, Mali Polis yazısı, teletekst, gazete, faks, pager)
@@ -288,7 +318,8 @@ namespace BorsaciPanigi
             yield return Bekle(0.4f);
             yield return Foto("04b_karanlik_fenersiz");
             yield return Bekle(2.6f);
-            Not($"fenerli mufettis: faz={oyun.mufettis.faz} fener={oyun.mufettis.fener} mod={oyun.mufettis.mod} gorunur={devriyeMufettis != null && devriyeMufettis.gameObject.activeSelf}");
+            Not($"1. bolumde karanlikta mufettis girmez: faz={oyun.mufettis.faz} fener={oyun.mufettis.fener} gorunur={devriyeMufettis != null && devriyeMufettis.gameObject.activeSelf}");
+            if (oyun.mufettis.faz == "iceride" || oyun.mufettis.fener) testHata++;
             ElektrikVer();
             yield return Bekle(0.3f);
             Not($"elektrik gelince: mod={oyun.mufettis.mod}");
@@ -372,6 +403,24 @@ namespace BorsaciPanigi
             Not($"oturma egitimi: adim={egitimAdim} toplam={egitimAdimlari?.Length} baslik={egitimAdimlari?[0].baslik}");
             if (egitimAdim != 0 || egitimAdimlari.Length != 4) testHata++;
             yield return Foto("12c_oturma_egitimi");
+            // Deneme oturuşu: müfettiş beklemeden otur, yürüyünce kalk
+            var egSandalye = FindObjectsByType<SabitHedef>(FindObjectsSortMode.None).FirstOrDefault(h => h.tur == SabitTur.Sandalye);
+            if (egSandalye != null)
+            {
+                EgitimAdimaGec(1);
+                var ep = egSandalye.transform.position - egSandalye.transform.forward * 0.8f;
+                TestKonum(ep.x, -ep.z, 0, 0);
+                yield return Bekle(0.3f);
+                egSandalye.sabit.e();
+                yield return Bekle(1.6f);
+                bool egOturdu = oyun.oturuyor; int egAdim = egitimAdim;
+                yield return Foto("12d_egitim_oturdu");
+                KalkmayaCalis();
+                yield return Bekle(1.6f);
+                Not($"egitimde deneme oturusu: oturdu={egOturdu} sonraki adim={egAdim} yuruyunce kalkti={!oyun.oturuyor} adim={egitimAdim}");
+                if (!egOturdu || egAdim != 2 || oyun.oturuyor || egitimAdim != 3) testHata++;
+            }
+            else { Not("HATA: eski ofiste sandalye yok"); testHata++; }
             EgitimBitir(true);
             FaksGoster(1);
             yield return Bekle(1.2f);
@@ -398,6 +447,8 @@ namespace BorsaciPanigi
             yield return Bekle(1.6f);
             Not($"kazanma gazete ekran={Hud.Ekran}");
             yield return Foto("10_kazandi");
+            Not($"komisyon: kazanc={Market.SonKazanc} ({Market.SonKazancYazi}) bakiye={Market.Bakiye}");
+            if (Market.SonKazanc < Market.YILDIZ_ODUL[0]) testHata++;
 
             // Polis baskını (devre kesici hakkı bitmiş)
             OyunuBaslat(); oyun.devreHak = 0; oyun.m = 4;

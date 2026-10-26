@@ -18,15 +18,17 @@ namespace BorsaciPanigi
         /// <summary>Şu an oturulabilir: müfettiş içeri girmek üzere ya da içeride.</summary>
         bool OturmaAcik => OturmaBolumu && MufettisIceriGiriyor;
 
-        /// <summary>Sandalyeler hedef olur (bakınca çerçeve ve ipucu): oturma açıkken ya da 2. bölüm eğitiminin o adımında.</summary>
+        /// <summary>Sandalyeler hedef olur ve oturulur: oturma açıkken ya da 2. bölüm eğitiminin deneme adımlarında.</summary>
         bool SandalyeGorunur => OturmaAcik || (OturmaBolumu && egitimSandalye);
 
         Vector3 oturmaOnceki, kamYer;
         float oturmaGecis, gozY = AYAKTA_GOZ, kilitUyari;
+        /// <summary>Müfettiş gelirken oturuldu (gidince "müfettiş gitti" denir; eğitimdeki deneme oturuşunda denmez).</summary>
+        bool mufettisleOturdu;
 
         void Otur(Transform yer)
         {
-            if (!OturmaAcik || oyun.oturuyor) return;
+            if (!SandalyeGorunur || oyun.oturuyor) return;
             oturmaOnceki = oyuncu.transform.position;
             oyuncu.enabled = false;   // sandalyenin çarpışma kutusunun içinde durur
             var p = yer.position;
@@ -37,8 +39,10 @@ namespace BorsaciPanigi
             oyuncuHiz = Vector3.zero;
             oyun.oturuyor = true;
             oturmaGecis = 0.4f;
+            mufettisleOturdu = OturmaAcik;
             Ses.Tok(4);
-            Hud.Altyazi("Masaya oturdun. Müfettiş gidene kadar kalkma, işinin başında görün.", "", 3);
+            Hud.Altyazi(OturmaAcik ? "Masaya oturdun. Müfettiş gidene kadar kalkma, işinin başında görün."
+                : "Deneme oturuşu: oyunda yalnızca müfettiş gelirken oturulur. Kalkmak için yürü.", "", 3);
         }
 
         void Kalk()
@@ -59,13 +63,13 @@ namespace BorsaciPanigi
             Hud.Altyazi("Müfettiş gidene kadar kalkma!", "", 2);
         }
 
-        /// <summary>Her kare: müfettiş gidince kendiliğinden kalkar.</summary>
+        /// <summary>Her kare: müfettiş gidince (ya da eğitimin deneme adımı bitince) kendiliğinden kalkar.</summary>
         void OturmaGuncelle()
         {
-            if (oyun.oturuyor && !OturmaAcik)
+            if (oyun.oturuyor && !SandalyeGorunur)
             {
                 Kalk();
-                Hud.Altyazi("Müfettiş gitti. Kalkabilirsin.", "", 2);
+                if (mufettisleOturdu) Hud.Altyazi("Müfettiş gitti. Kalkabilirsin.", "", 2);
             }
         }
 

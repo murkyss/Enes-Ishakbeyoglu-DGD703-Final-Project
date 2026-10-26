@@ -169,7 +169,7 @@ namespace BorsaciPanigi
             }
             oyun.telefonCaliyor = false;
             oyun.alarmdaAcildi = true;
-            oyun.telefonBekle = A.telefonBekleme;
+            oyun.telefonBekle = A.telefonBekleme * Market.TelefonCarpan;   // kırmızı hat: 30 sn
             if (oyun.m > 0) oyun.m *= A.telefonCarpan;
             oyun.ist.telefon++;
             Ses.Ahize();
