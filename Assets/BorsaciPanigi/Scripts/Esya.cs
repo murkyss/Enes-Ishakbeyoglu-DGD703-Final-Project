@@ -104,6 +104,19 @@ namespace BorsaciPanigi
         [System.NonSerialized] public BoxCollider kutu;
         [System.NonSerialized] public bool sil;
 
+        // ---- Online (Ag/Oyun.AgEsya.cs) ----
+        /// <summary>Kurucunun verdiği eşya numarası (istemcide aynı numarayla görüntüsü durur).</summary>
+        [System.NonSerialized] public int agId;
+        /// <summary>Hangi kaynaktan doğdu: -1 dosya kutusu, -2 damacana, 0.. sahnedeki eşya şablonu.</summary>
+        [System.NonSerialized] public int agKaynak;
+        /// <summary>Elinde tutan uzak oyuncu (kurucunun kendi eli oyun.elde'dir). Kimse tutmuyorsa AgOlay.HERKES.</summary>
+        [System.NonSerialized] public ulong agTutan = AgOlay.HERKES;
+        /// <summary>Son bırakan ya da fırlatan oyuncu: kendiliğinden öğütücüye düşerse ya da sunucuya çarparsa sabotaj ona yazılır.</summary>
+        [System.NonSerialized] public ulong agAtan = AgOlay.HERKES;
+        /// <summary>İstemci: kurucudan gelen son konum (görüntü buraya kayar).</summary>
+        [System.NonSerialized] public Vector3 agHedefP;
+        [System.NonSerialized] public Quaternion agHedefR = Quaternion.identity;
+
         void Awake()
         {
             t = EsyaTipleri.T[tip];
@@ -111,7 +124,7 @@ namespace BorsaciPanigi
             kutu = GetComponent<BoxCollider>();
         }
 
-        bool Aktif => !sil && Oyun.O != null && Oyun.O.oyun.durum == "oyun" && Oyun.O.oyun.elde != this;
+        bool Aktif => !sil && Oyun.O != null && Oyun.O.oyun.durum == "oyun" && Oyun.O.oyun.elde != this && agTutan == AgOlay.HERKES;
 
         void OnTriggerStay(Collider o)
         {

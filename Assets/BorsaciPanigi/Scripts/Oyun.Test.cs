@@ -150,16 +150,22 @@ namespace BorsaciPanigi
             Not($"bolumler={bolumler.Length} ({string.Join(", ", System.Linq.Enumerable.Select(bolumler, b => b.kod))}) secili={Bolum.kod}");
             Not($"ana menu: ekran={Hud.Ekran}");
             yield return Foto("01_menu");
-            // Ana menü: "Online mod" kapalı (bir şey yapmaz), "Mesaiye devam" holding şemasına götürür
+            // Ana menü: "Online mod" lobiyi açar (Esc/geri ana menüye döner), "Mesaiye devam" holding şemasına götürür
             Hud.AnaMenuSec(1);
             string onlineSonra = Hud.Ekran;
+            yield return Bekle(0.3f);
+            yield return Foto("01b_online_lobi");
+            AgLobi.Geri();
             Hud.AnaMenuSec(0);
             yield return Bekle(0.3f);
             Not($"ana menu: online mod sonrasi ekran={onlineSonra}, mesaiye devam sonrasi ekran={Hud.Ekran}");
-            if (onlineSonra != "ana" || Hud.Ekran != "sema") testHata++;
+            if (onlineSonra != "online" || Hud.Ekran != "sema") testHata++;
+            // Menü müziği: ana menüde çalar; Ayarlar → Müzik ve uğultu 0'da susar.
+            // Oyuncunun kayıtlı müzik ayarından bağımsız: test süresince açılır, sonunda (kaydetmeden) geri alınır.
+            int kayitliMuzik = Tercihler.muzik;
+            Tercihler.muzik = 100; Tercihler.Uygula();
             Hud.Goster("ana");
-            yield return Bekle(0.3f);
-            // Menü müziği: ana menüde çalar; Ayarlar → Müzik ve uğultu 0'da susar
+            yield return Bekle(1f);
             bool menudeMuzik = Ses.MuzikCaliyor;
             int eskiMuzik = Tercihler.muzik;
             Tercihler.muzik = 0; Tercihler.Uygula();
@@ -169,6 +175,7 @@ namespace BorsaciPanigi
             yield return Bekle(1f);
             Not($"menu muzigi: menude caliyor={menudeMuzik} ayar 0'da sustu={muzikKapali} geri geldi={Ses.MuzikCaliyor}");
             if (!menudeMuzik || !muzikKapali || !Ses.MuzikCaliyor) testHata++;
+            Tercihler.muzik = kayitliMuzik; Tercihler.Uygula();
             // Yeni arayüz: holding şeması, ayarlar, ikinci şirketin dosyası
             Hud.Goster("sema");
             yield return Bekle(0.45f);

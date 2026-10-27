@@ -87,6 +87,7 @@ namespace BorsaciPanigi
 
         public static void Altyazi(string metin, string kim = "", float sure = 3)
         {
+            if (!AgOlay.Altyazi(metin, kim, sure)) return;   // online: herkese ya da yalnız eylemin sahibine
             if (B == null) return;
             if (kim == "TV") { tvMetin = metin; tvKayma = 0; }
             Ac("hud.altyazi", true);
@@ -131,17 +132,19 @@ namespace BorsaciPanigi
 
         public static void Bildir(string yazi, bool kirmizi = false)
         {
+            if (!AgOlay.Bildir(yazi, kirmizi)) return;
             if (B == null) return;
             fisler.Add(new Fis { yazi = yazi, kirmizi = kirmizi, t = 0 });
             if (fisler.Count > 2) fisler.RemoveAt(0);
         }
 
         /// <summary>Müfettiş seni gördü: ekran kenarı kırmızı yanar.</summary>
-        public static void Goruldu() { flasT = 0.6f; }
+        public static void Goruldu() { if (AgOlay.Goruldu()) flasT = 0.6f; }
 
         /// <summary>SPK tedbiri: resmi yazı soldan kayarak girer, 4 sn kalır.</summary>
         public static void SpkTedbiri(string ad, string aciklama, int sira, int azami)
         {
+            if (!AgOlay.Spk(ad, aciklama, sira, azami)) return;
             if (B == null) return;
             Yaz("olay.mektup.h", ad);
             Yaz("olay.mektup.p", aciklama);
@@ -268,7 +271,7 @@ namespace BorsaciPanigi
             else if (mf.faz == "iceride")
             {
                 if (mf.goruyor) { yazi = "SENİ GÖRÜYOR"; renk = "#ff5a4a"; led = "#ff2a1a"; }
-                else if (mf.mod == "takip") yazi = "SENİ TAKİP EDİYOR";
+                else if (mf.mod == "takip") yazi = !Ag.Acik || mf.hedef == Ag.BenimId ? "SENİ TAKİP EDİYOR" : $"{Ag.AdBul(mf.hedef)} TAKİPTE";
                 else if (mf.mod == "cikis") { yazi = "MÜFETTİŞ ÇIKIYOR"; renk = "#bbbbbb"; led = "#888888"; }
                 else yazi = mf.fener ? "FENERLE İÇERİDE" : "MÜFETTİŞ İÇERİDE";
             }

@@ -83,6 +83,7 @@ namespace BorsaciPanigi
         void KuralSifirla()
         {
             oyun.modemSonraki = Rnd(A.modemAralik);
+            sabotajZamani.Clear();
             if (devriyeMufettis != null) devriyeMufettis.gameObject.SetActive(false);
             if (mufettisFeneri != null) mufettisFeneri.SetActive(false);
         }
@@ -129,7 +130,7 @@ namespace BorsaciPanigi
             if (oyun.modemKopuk > 0) { Hud.Altyazi("Zaten bağlantı yok. Modem yeniden arıyor...", "", 1.5f); return; }
             if (oyun.modemBekle > 0) { Hud.Altyazi($"Fiş yerine oturuyor · {Mathf.CeilToInt(oyun.modemBekle)} sn", "", 1.5f); return; }
             oyun.modemBekle = A.modemBekleme;
-            oyun.sonSabotaj = oyun.gecen;
+            SabotajKaydet();
             ModemKopar("Fişi çektin! Botlar çevrimdışı. Ama terminal de...");
         }
 
@@ -159,20 +160,21 @@ namespace BorsaciPanigi
             }
         }
 
-        /// <summary>Müfettiş şu an seni görebilir mi (içeride görüş konisinde ya da kapı camından)?</summary>
-        bool MufettisGoruyor()
+        /// <summary>Müfettiş şu an bu oyuncuyu görebilir mi (içeride görüş konisinde ya da kapı camından bütün ofis)?</summary>
+        bool MufettisGoruyor(ulong kim)
         {
             var mf = oyun.mufettis;
-            if (mf.faz == "iceride") return mf.goruyor;
+            if (mf.faz == "iceride") return mf.gorulenler.Contains(kim);
             if (mf.faz != "bakiyor") return false;
             return !(Bolum.kural == BolumKurali.PlanliKesinti && !oyun.elektrik); // karanlıkta camdan göremez
         }
 
         /// <summary>Sabotaj (yumruk, öğütme, fırlatma) görüldü: içerideyse çift şüphe ve rapor için çıkışa koşar.</summary>
-        void SabotajGoruldu(string soz)
+        void SabotajGoruldu(string soz, ulong kim)
         {
-            if (oyun.mufettis.faz == "iceride") { MufettisYakaladi(soz, 2); MufettisCikisa(); }
-            else MufettisYakaladi(soz);
+            soz = Seslen(soz, kim);
+            if (oyun.mufettis.faz == "iceride") { MufettisYakaladi(soz, 2, kim); MufettisCikisa(); }
+            else MufettisYakaladi(soz, 1, kim);
         }
 
         bool MufettisVar => devriyeMufettis != null && devriyeDugum != null && devriyeDugum.Length > 1;
@@ -288,19 +290,24 @@ namespace BorsaciPanigi
             var mf = oyun.mufettis;
             mf.t += dt;
             mf.goruyor = false;
+            mf.gorulenler.Clear();
+            // Online: kurucu ve vardiyadaki her oyuncu ayrı değerlendirilir (Ag/Oyun.AgMufettis.cs); tek oyunculuda yalnız sen
+            var ajanlar = Ajanlar();
             if (mf.faz == "adim")
             {
                 // Oturulabilen bölümlerde boş bir sandalyeye yetişecek kadar zaman tanır
                 if (mf.t < (OturmaBolumu ? (mf.fener ? 5f : 6f) + Market.AynaEk : (mf.fener ? 2f : 3f))) return;   // koridor aynası: +2 sn
-                // İçeri girer: rastgele bir rota ya da oyuncuyu takip
+                // İçeri girer: rastgele bir rota ya da bir oyuncuyu takip
                 mf.faz = "iceride"; mf.t = 0; mf.plan = 0;
                 mf.dugum = 0; mf.onceki = -1; mf.konum = Dugum(0); mf.rota.Clear();
                 mf.hizli = false; mf.soru = 5;
                 string soz;
                 if (OturmaBolumu)
                 {
-                    // 2-4. bölüm: masasında oturan stajyere kısa bir tur atar; ayaktakinin peşine düşüp hesap sorar
-                    mf.hizli = oyun.oturuyor;
+                    // 2-4. bölüm: herkes masasındaysa kısa bir tur atar; ayakta biri varsa (kapıya en yakını) peşine düşüp hesap sorar
+                    ulong ayakta = AyaktakiHedef(ajanlar, Dugum(0));
+                    mf.hizli = ayakta == AgOlay.HERKES;
+                    mf.hedef = mf.hizli ? Ag.BenimId : ayakta;
                     mf.mod = mf.hizli ? "rota" : "takip";
                     mf.adim = mf.hizli ? Random.Range(2, 4) : 99;
                     mf.kalan = mf.hizli ? Random.Range(6f, 9f) : Random.Range(24f, 32f);
@@ -310,6 +317,7 @@ namespace BorsaciPanigi
                 else
                 {
                     mf.mod = Random.value < 0.4f ? "takip" : "rota";
+                    mf.hedef = ajanlar.OrderBy(a => (a.ayak - Dugum(0)).sqrMagnitude).First().id;   // takipte kapıya en yakın
                     mf.adim = Random.Range(5, 10);
                     mf.kalan = Random.Range(12f, 18f);
                     soz = mf.fener ? Sec(new[] { "Karanlıkta kim var orada?", "Elektrikler kesilmiş... ne saklıyorsunuz?" })
@@ -318,8 +326,8 @@ namespace BorsaciPanigi
                 Ses.Klink();
                 if (OturmaBolumu && !mf.hizli && !oyun.elektrik)
                 {
-                    // Karanlıkta masasında olmayan stajyer: mesai orada biter
-                    soz = "Karanlıkta ayakta ne arıyorsun sen?! Bu mesai burada biter!";
+                    // Karanlıkta masasında olmayan stajyer: mesai orada biter (online: ayakta kalan biri bile yeter)
+                    soz = Seslen("Karanlıkta ayakta ne arıyorsun sen?! Bu mesai burada biter!", mf.hedef);
                     Hud.Altyazi(soz, "MÜFETTİŞ", 3); Konusma.Konus(soz, 0.95f);
                     oyun.karanliktaYakalandi = true;
                     Zamanla(() => { if (oyun.durum == "oyun") OyunBitti(false, "mesai"); }, 1.5f);
@@ -327,7 +335,7 @@ namespace BorsaciPanigi
                 else if (OturmaBolumu && !mf.hizli)
                 {
                     // Işıklar açık: kötü niyet sayılmaz ama masasında değil, bir şüphe
-                    MufettisYakaladi(soz);
+                    MufettisYakaladi(Seslen(soz, mf.hedef), 1, mf.hedef);
                     mf.yakaladi = false;   // ziyaretin geri kalanında sabotajı yine görsün
                 }
                 else
@@ -338,21 +346,42 @@ namespace BorsaciPanigi
             }
             if (mf.faz != "iceride") return;
 
+            int hi = ajanlar.FindIndex(a => a.id == mf.hedef);
+            // Takip ettiği oyuncu gitti (ofisten çıktı): oturmasız bölümde en yakındakine döner
+            if (hi < 0 && mf.mod == "takip" && !OturmaBolumu && ajanlar.Count > 0)
+            {
+                mf.hedef = ajanlar.OrderBy(a => (a.ayak - mf.konum).sqrMagnitude).First().id;
+                hi = ajanlar.FindIndex(a => a.id == mf.hedef);
+            }
+            bool hedefVar = hi >= 0;
+            var hedef = hedefVar ? ajanlar[hi] : default;
             if (OturmaBolumu && mf.mod != "cikis" && !mf.hizli)
             {
-                if (oyun.oturuyor)
+                if (!hedefVar || hedef.otur)
                 {
-                    // Peşindeyken masaya oturdun: biraz söylenip kısa yoldan çıkar
-                    mf.hizli = true; mf.mod = "rota"; mf.adim = 1; mf.kalan = mf.t + 4; mf.rota.Clear();
-                    string s = Sec(new[] { "Hıh. Otur bakalım, çalış.", "İşte böyle. Masandan kalkma.", "Neyse... gözüm üstünde." });
-                    Hud.Altyazi(s, "MÜFETTİŞ", 3); Konusma.Konus(s, 0.95f);
+                    ulong baska = AyaktakiHedef(ajanlar, mf.konum);
+                    if (baska != AgOlay.HERKES)
+                    {
+                        // Peşindeki oturdu ama ayakta başkası var: sıra onda
+                        mf.hedef = baska; mf.soru = 2; mf.plan = 0;
+                        hi = ajanlar.FindIndex(a => a.id == baska); hedefVar = true; hedef = ajanlar[hi];
+                        string s = Seslen(Sec(new[] { "Sen de mi ayaktasın?", "Sıra sende. Neden masanda değilsin?", "Bir bu eksikti. Gel bakalım." }), baska);
+                        Hud.Altyazi(s, "MÜFETTİŞ", 3); Konusma.Konus(s, 0.95f);
+                    }
+                    else
+                    {
+                        // Peşindeyken masaya oturdun (herkes oturdu): biraz söylenip kısa yoldan çıkar
+                        mf.hizli = true; mf.mod = "rota"; mf.adim = 1; mf.kalan = mf.t + 4; mf.rota.Clear();
+                        string s = Sec(new[] { "Hıh. Otur bakalım, çalış.", "İşte böyle. Masandan kalkma.", "Neyse... gözüm üstünde." });
+                        Hud.Altyazi(s, "MÜFETTİŞ", 3); Konusma.Konus(s, 0.95f);
+                    }
                 }
-                else if ((mf.soru -= dt) <= 0 && (oyuncu.transform.position - mf.konum).sqrMagnitude < 36)
+                else if ((mf.soru -= dt) <= 0 && (hedef.ayak - mf.konum).sqrMagnitude < 36)
                 {
                     // Hesap sorar
                     mf.soru = Random.Range(6f, 9f);
-                    string s = Sec(new[] { "Ne yapıyorsun bakalım? Anlat.", "Hisse neden bu kadar oynak, fikrin var mı?", "Kartını göster. Hangi departman?",
-                        "Rapora 'masasında değildi' yazayım mı?", "Bir de şu dosyaları açıkla bana.", "Peşindeyim, haberin olsun." });
+                    string s = Seslen(Sec(new[] { "Ne yapıyorsun bakalım? Anlat.", "Hisse neden bu kadar oynak, fikrin var mı?", "Kartını göster. Hangi departman?",
+                        "Rapora 'masasında değildi' yazayım mı?", "Bir de şu dosyaları açıkla bana.", "Peşindeyim, haberin olsun." }), mf.hedef);
                     Hud.Altyazi(s, "MÜFETTİŞ", 3); Konusma.Konus(s, 0.95f);
                 }
             }
@@ -361,7 +390,7 @@ namespace BorsaciPanigi
             if (mf.mod == "takip")
             {
                 mf.plan -= dt;
-                if (mf.plan <= 0) { mf.plan = 1.5f; RotaKur(EnYakinDugum(oyuncu.transform.position)); }
+                if (mf.plan <= 0 && hedefVar) { mf.plan = 1.5f; RotaKur(EnYakinDugum(hedef.ayak)); }
             }
             else if (mf.mod == "rota" && mf.rota.Count == 0)
             {
@@ -393,10 +422,10 @@ namespace BorsaciPanigi
                 devriyeMufettis.gameObject.SetActive(false);
                 return;
             }
-            else if (mf.mod == "takip")
+            else if (mf.mod == "takip" && hedefVar)
             {
-                // Oyuncunun yanındaki düğümde: arada engel yoksa yaklaşır, 1,4 m'de durup bakar
-                var fark = oyuncu.transform.position - mf.konum; fark.y = 0;
+                // Hedefin yanındaki düğümde: arada engel yoksa yaklaşır, 1,4 m'de durup bakar
+                var fark = hedef.ayak - mf.konum; fark.y = 0;
                 float d = fark.magnitude;
                 if (d > 0.01f) yon = fark / d;
                 if (d > 1.4f && d < 4f && !Physics.Raycast(mf.konum + Vector3.up * 0.5f, yon, d - 0.3f, ISIN_MASKESI, QueryTriggerInteraction.Ignore))
@@ -406,18 +435,24 @@ namespace BorsaciPanigi
             devriyeMufettis.SetPositionAndRotation(mf.konum, Quaternion.Slerp(devriyeMufettis.rotation, Quaternion.LookRotation(yon), 1 - Mathf.Exp(-dt * 10)));
             if (mufettisFeneri != null) mufettisFeneri.SetActive(mf.fener);
 
-            // Görüş: koni içinde, menzilde ve arada duvar/cam yoksa. Fenerle dar ve kısa.
+            // Görüş (her oyuncu için): koni içinde, menzilde ve arada duvar/cam yoksa. Fenerle dar ve kısa.
             var goz = mf.konum + Vector3.up * 1.6f;
-            var bak = kamGoz - goz;
-            float mesafe = bak.magnitude;
             float menzil = mf.fener ? 6f : A.devriyeGorus, aci = mf.fener ? 28f : A.devriyeAci;
-            if (mesafe < menzil && Vector3.Angle(devriyeMufettis.forward, new Vector3(bak.x, 0, bak.z)) < aci)
-                mf.goruyor = !Physics.Raycast(goz, bak / mesafe, mesafe - 0.3f, ISIN_MASKESI, QueryTriggerInteraction.Ignore);
-            if (mf.goruyor && !mf.yakaladi && mf.mod != "cikis")
+            foreach (var a in ajanlar)
             {
-                if (oyun.gecen - oyun.sonSabotaj < 1.5f) SabotajGoruldu("Gördüm seni! Bunu rapora yazıyorum!");
-                else if (oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
+                var bak = a.goz - goz;
+                float mesafe = bak.magnitude;
+                if (mesafe < 0.01f || mesafe >= menzil || Vector3.Angle(devriyeMufettis.forward, new Vector3(bak.x, 0, bak.z)) >= aci) continue;
+                if (!Physics.Raycast(goz, bak / mesafe, mesafe - 0.3f, ISIN_MASKESI, QueryTriggerInteraction.Ignore)) mf.gorulenler.Add(a.id);
             }
+            mf.goruyor = mf.gorulenler.Contains(Ag.BenimId);
+            if (!mf.yakaladi && mf.mod != "cikis")
+                foreach (var a in ajanlar)
+                {
+                    if (!mf.gorulenler.Contains(a.id)) continue;
+                    if (oyun.gecen - a.sabotaj < 1.5f) { SabotajGoruldu("Gördüm seni! Bunu rapora yazıyorum!", a.id); break; }
+                    if (a.kacak) { MufettisYakaladi(Seslen("O elindeki ne öyle?!", a.id), 1, a.id); break; }
+                }
         }
 
         // ---------- Kurala özel görüntü ----------

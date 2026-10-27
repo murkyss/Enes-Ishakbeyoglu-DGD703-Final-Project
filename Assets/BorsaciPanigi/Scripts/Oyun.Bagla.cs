@@ -103,7 +103,11 @@ namespace BorsaciPanigi
                 e.gameObject.SetActive(false);
             }
             // Kapalı mekan gruplarındaki (ör. garajdaki modem) etkileşimler de bağlansın
-            foreach (var h in FindObjectsByType<SabitHedef>(FindObjectsInactive.Include)) h.sabit = SabitYap(h);
+            foreach (var h in FindObjectsByType<SabitHedef>(FindObjectsInactive.Include))
+            {
+                h.sabit = SabitYap(h);
+                h.sabit.tur = h.tur; h.sabit.no = h.no;
+            }
 
             klavyeTaban = klavyeler.Select(k => k.localPosition).ToArray();
             klavyeDonusTaban = klavyeler.Select(k => k.localRotation).ToArray();
@@ -121,9 +125,22 @@ namespace BorsaciPanigi
             e.name = kaynak.name;
             e.gameObject.SetActive(true);
             Physics.IgnoreCollision(e.GetComponent<BoxCollider>(), oyuncu); // HTML'de de eşyalar oyuncuya çarpmaz
+            e.agId = ++esyaSayac;
+            e.agKaynak = KaynakKodu(kaynak);
             esyalar.Add(e);
             return e;
         }
+
+        /// <summary>Online: eşyanın kaynağı (-1 dosya kutusu, -2 damacana, 0.. sahne şablonu); istemci aynı kaynaktan görüntü kurar.</summary>
+        int KaynakKodu(Esya kaynak)
+        {
+            if (kaynak == kutuPrefab) return -1;
+            if (kaynak == damacanaPrefab) return -2;
+            return esyaSablonlari.FindIndex(s => s.esya == kaynak);
+        }
+
+        Esya KaynakBul(int kod) => kod == -1 ? kutuPrefab : kod == -2 ? damacanaPrefab : kod >= 0 && kod < esyaSablonlari.Count ? esyaSablonlari[kod].esya : null;
+        int esyaSayac;
 
         /// <summary>Öğütücüye göre bir nokta (HTML koordinatıyla, parçacıklar için).</summary>
         Vector3 OgutucuNokta(float dx, float y, float dz)
@@ -137,6 +154,17 @@ namespace BorsaciPanigi
         {
             var r = Yerlesim.H(raflar[i].position);
             return new Vector3(r.x - 0.52f, y, r.z + dz);
+        }
+
+        /// <summary>Sunucu kabinini tekmele (küçük sabotaj).</summary>
+        void SunucuTekme(int k)
+        {
+            if (k < 0 || k >= oyun.raflar.Length) return;
+            var r = oyun.raflar[k];
+            if (r.bekle > 0) return;
+            r.bekle = 2.5f;
+            Ses.Tekme();
+            Sabotaj(A.etkiTekme, "SUNUCU TEKMELENDİ");
         }
 
         void SartelKaldir()
@@ -254,11 +282,7 @@ namespace BorsaciPanigi
                         e = () =>
                         {
                             if (oyun.elde != null && oyun.elde.tip == "damacana") { DamacanaPatlat(oyun.elde, k); return; }
-                            var r = oyun.raflar[k];
-                            if (r.bekle > 0) return;
-                            r.bekle = 2.5f;
-                            Ses.Tekme();
-                            Sabotaj(A.etkiTekme, "SUNUCU TEKMELENDİ");
+                            SunucuTekme(k);
                         },
                     };
                     s.tik = () => s.e();

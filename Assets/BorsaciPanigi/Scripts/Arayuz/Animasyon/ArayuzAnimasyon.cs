@@ -43,7 +43,7 @@ namespace BorsaciPanigi
 
         static bool Acik(string ad) { var r = R(ad); return r != null && r.gameObject.activeInHierarchy; }
 
-        static void SesCal(System.Action f) { if (Oyun.O != null && !Oyun.O.testModu) f(); }
+        static void SesCal(System.Action f) { if (Oyun.O != null && !Oyun.O.testModu) AgOlay.Yerelde(f); }   // arayüz sesi: online'da yayılmaz
 
         // ===================== Ekranlar arası =====================
 

@@ -465,6 +465,13 @@ namespace BorsaciPanigi
 
         static void Cal(string ad, float hacim = 1)
         {
+            if (!AgOlay.Ses(ad, hacim)) return;   // online: kurucunun sesleri herkese gider (Ag/AgOlay.cs)
+            Oynat(ad, hacim);
+        }
+
+        /// <summary>Sesi yalnız bu bilgisayarda çalar (kurucudan gelen ses olayları da buradan).</summary>
+        public static void Oynat(string ad, float hacim = 1)
+        {
             if (tek != null && klipler.TryGetValue(ad, out var c)) tek.PlayOneShot(c, hacim);
         }
 
