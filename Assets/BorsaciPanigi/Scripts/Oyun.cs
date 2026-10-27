@@ -105,9 +105,14 @@ namespace BorsaciPanigi
         public int dugum, onceki = -1, adim;
         public Vector3 konum;
         public List<int> rota = new List<int>();
+        /// <summary>Takip ettiği ya da hesap sorduğu oyuncu (online; tek oyunculuda 0, yani oyuncunun kendisi).</summary>
+        public ulong hedef;
+        /// <summary>Şu an görüş alanındaki oyuncular (goruyor: bu bilgisayardaki oyuncu görülüyor mu).</summary>
+        public List<ulong> gorulenler = new List<ulong>();
     }
     public class Istatistik { public int dosya, haber, damacana, alarm, telefon, devre; public float sari; }
-    public class Sabit { public string ad; public Func<string> ipucu; public Action e, tik; }
+    /// <summary>Etkileşim noktası. tur ve no: online istemcinin eylem isteği kurucuya bunlarla gider (Ag/Oyun.AgEylem.cs).</summary>
+    public class Sabit { public string ad; public Func<string> ipucu; public Action e, tik; public SabitTur tur; public int no; }
     public class Hedef { public Esya esya; public Sabit sabit; public Collider kutu; }
 
     /// <summary>HTML'deki "oyun" nesnesi.</summary>
@@ -147,6 +152,8 @@ namespace BorsaciPanigi
         public int supheler;
         public float dosyaSayac, damacanaSayac;
         public List<float> gecmis = new List<float>(); public float gecmisT;
+        /// <summary>Bugüne kadar geçmişe eklenen nokta sayısı (online istemci eksik noktaları buradan anlar).</summary>
+        public int gecmisToplam;
         public float sallanti, flas, isikTitreme, anahtarSalla;
         public Istatistik ist = new Istatistik();
         public Hedef hedef;
@@ -174,6 +181,8 @@ namespace BorsaciPanigi
         readonly List<Esya> esyalar = new List<Esya>();
         int oturum;
         [NonSerialized] public bool testModu;
+        /// <summary>Kampanya kaydına yazılmaz (online ağ testi oyuncunun ilerlemesini bozmasın).</summary>
+        public static bool kayitYok;
 
         // ---- Sahne bağlantıları ("Borsacı Paniği → Sahneyi Kur" doldurur, istersen elle değiştir) ----
         [Header("Oyuncu ve kameralar")]
@@ -224,6 +233,7 @@ namespace BorsaciPanigi
             O = this;
             QualitySettings.vSyncCount = 1;
             testModu = Environment.GetCommandLineArgs().Contains("-otomatikTest") || trailerModu;
+            if (testModu) AgSteam.kapali = true;   // otomatik test ve trailer oyuncunun Steam hesabına dokunmaz
         }
 
         void Start()
@@ -251,12 +261,14 @@ namespace BorsaciPanigi
             Hud.baslaTik = () => FaksGoster(bolumSira);
             Hud.bolumTik = FaksGoster;
             Hud.faksBaslaTik = OyunuBaslat;
-            Hud.semaTik = SemayaDon;
+            // Online vardiyada menü seçenekleri lobiye götürür ya da kurucunun kararına bağlıdır (Ag/Oyun.Ag.cs)
+            Hud.semaTik = () => { if (agVardiya) AgMenudenLobiye(); else SemayaDon(); };
             Hud.devamTik = Devam;
-            Hud.anaMenuTik = AnaMenuyeDon;
-            Hud.tekrarTik = OyunuBaslat;
+            Hud.anaMenuTik = () => { if (agVardiya) AgMenudenLobiye(); else AnaMenuyeDon(); };
+            Hud.tekrarTik = () => { if (agVardiya) AgTekrar(); else OyunuBaslat(); };
             Hud.sonrakiTik = () =>
             {
+                if (agVardiya) { AgSonraki(); return; }
                 // Sonraki şirketten önce Bahamalar Kataloğu: kazanılan komisyonla malzeme ısmarlanır
                 if (bolumSira + 1 < bolumler.Length) Hud.MarketAc(() => FaksGoster(bolumSira + 1));
                 else Hud.Hikaye(Hikaye.Final, () => { SemayaDon(); Hud.Goster("ana"); });   // son şirket: final
@@ -277,6 +289,13 @@ namespace BorsaciPanigi
                 if (trailerModu) StartCoroutine(SahneAdi == Kampanya.AnaSahne ? TrailerAna() : TrailerAtlas());
                 else StartCoroutine(SahneAdi == Kampanya.AnaSahne ? OtomatikTest() : AtlasTesti());
             }
+            else if (gelindi && bekleyenOnline)
+            {
+                // Online vardiya için bu sahneye gelindi: faks yok, doğrudan oyun
+                bekleyenOnline = false;
+                agVardiya = Ag.Acik;
+                if (agVardiya) OyunuBaslat(); else AgLobiyeDon("Bağlantı koptu.");
+            }
             else if (gelindi) FaksGoster(ilk);
         }
 
@@ -293,7 +312,9 @@ namespace BorsaciPanigi
             Girdi();
             if (oyun.durum == "oyun")
             {
-                Guncelle(dt, t);
+                // Online istemci: simülasyon kurucuda, burada yalnızca kendi hareketin ve kurucudan gelen ayna (Ag/Oyun.AgAyna.cs)
+                if (AgIstemci) IstemciGuncelle(dt, t);
+                else Guncelle(dt, t);
                 OturmaGuncelle();
                 if (oyun.durum == "oyun") Hud.Guncelle(oyun, A, HedefIpucu(), oyun.hedef != null, dt, t);
             }
@@ -303,13 +324,14 @@ namespace BorsaciPanigi
             Hud.Cerceve(dt, t);
             Ekranlar.Guncelle(oyun, A, dt, t);
             Ciz(t);
+            AgGuncelle();
         }
 
         // ---------- Girdi ----------
         bool kilitliydi;
         void Girdi()
         {
-            if (oyun.durum != "oyun") { kilitliydi = false; return; }
+            if (oyun.durum != "oyun" || yerelMenu) { kilitliydi = false; return; }
             bool kilitli = Cursor.lockState == CursorLockMode.Locked;
             // Esc ya da imleç kilidinin kaybolması = duraklat (HTML'deki pointerlockchange)
             if (Input.GetKeyDown(KeyCode.Escape) || (kilitliydi && !kilitli && !testModu)) { Duraklat(); return; }
@@ -322,10 +344,11 @@ namespace BorsaciPanigi
             float h = 1.26f * A.fareHassasiyet * Tercihler.FareCarpan; // HTML: 0.0022 rad/piksel
             yaw += Input.GetAxisRaw("Mouse X") * h;
             pitch = Mathf.Clamp(pitch + Input.GetAxisRaw("Mouse Y") * h * (Tercihler.ters ? -1 : 1), -83f, 83f);
-            if (Input.GetMouseButtonDown(0)) EtkilesimTik();
-            if (Input.GetKeyDown(KeyCode.E)) EtkilesimE();
-            if (Input.GetKeyDown(KeyCode.Q)) Birak();
-            if (Input.GetKeyDown(KeyCode.F)) { oyun.fener = !oyun.fener; Ses.Bip(1400); }
+            // Online kurucu: kendi eylemlerine verilen cevap altyazılarını yalnız kendisi görür (AgOlay)
+            if (Input.GetMouseButtonDown(0)) AgOlay.Eylem(Ag.BenimId, EtkilesimTik);
+            if (Input.GetKeyDown(KeyCode.E)) AgOlay.Eylem(Ag.BenimId, EtkilesimE);
+            if (Input.GetKeyDown(KeyCode.Q)) AgOlay.Eylem(Ag.BenimId, Birak);
+            if (Input.GetKeyDown(KeyCode.F)) { oyun.fener = !oyun.fener; AgOlay.Yerelde(() => Ses.Bip(1400)); }
             if (Input.GetKeyDown(KeyCode.M)) Ses.AcKapa();
             if (Input.GetKeyDown(KeyCode.Tab)) EgitimBitir(true);
         }
@@ -344,11 +367,19 @@ namespace BorsaciPanigi
 
         void OnApplicationFocus(bool odak)
         {
-            if (!odak && oyun.durum == "oyun" && !testModu) Duraklat();
+            if (!odak && oyun.durum == "oyun" && !testModu && !yerelMenu) Duraklat();
         }
 
         void Duraklat()
         {
+            if (agVardiya)
+            {
+                // Online: oyun durmaz, yalnızca kendi menün açılır
+                yerelMenu = true;
+                Birak_Kilit();
+                Hud.Goster("duraklat");
+                return;
+            }
             oyun.durum = "duraklat";
             Time.timeScale = 0;
             Birak_Kilit();
@@ -359,6 +390,13 @@ namespace BorsaciPanigi
         void Devam()
         {
             Hud.Goster("oyun");
+            if (agVardiya)
+            {
+                yerelMenu = false;
+                kilitliydi = false;
+                Kilitle();
+                return;
+            }
             oyun.durum = "oyun";
             Time.timeScale = 1;
             if (oyun.alarm) Ses.Siren(true);
@@ -433,12 +471,15 @@ namespace BorsaciPanigi
         public void OyunuBaslat()
         {
             oturum++;
+            yerelMenu = false;
+            // Online: bölüm ayarının oyuncu sayısına göre ölçeklenmiş kopyası (Ag/Oyun.AgOlcek.cs); tek oyunculuda bölümün kendisi
+            if (agVardiya) ayar = OlcekliAyar(Bolum.ayar, Ag.vardiyaKisi);
             OyunuSifirla();
             oyun.durum = "oyun";
             Time.timeScale = 1;
             Ses.Ugultu(true); Ses.Siren(false);
             Hud.Goster("oyun");
-            Hud.Altyazi($"Hedef: {Bolum.kod} $0. Ama yavaş yavaş... Sarı bölgede kal.", "", 4);
+            AgOlay.Yerelde(() => Hud.Altyazi($"Hedef: {Bolum.kod} $0. Ama yavaş yavaş... Sarı bölgede kal.", "", 4));   // herkes kendisi görür
             EgitimBaslat();
             kilitliydi = false;
             if (!testModu) Kilitle();
@@ -447,6 +488,7 @@ namespace BorsaciPanigi
         void OyunuSifirla()
         {
             if (oyun != null) Kalk();
+            aynaGeldi = false;   // online istemci: yeni vardiyanın ilk aynası beklenir
             foreach (var e in esyalar) if (e != null) Destroy(e.gameObject);
             esyalar.Clear();
             parcaciklar.Clear();
@@ -464,11 +506,12 @@ namespace BorsaciPanigi
             oyun.mufettis.sonraki = Rnd(A.mufettisIlk);
             KuralSifirla();
 
-            // Sahnede yerleştirilmiş eşyalar her oyunda yerine konur
-            foreach (var s in esyaSablonlari) EsyaUret(s.esya, s.konum, s.donus);
+            // Sahnede yerleştirilmiş eşyalar her oyunda yerine konur (online istemci eşyaları kurucunun listesinden kurar)
+            esyaSayac = 0;
+            if (!AgIstemci) foreach (var s in esyaSablonlari) EsyaUret(s.esya, s.konum, s.donus);
 
             var b = baslangicNoktasi;
-            OyuncuyuYerlestir(b.position);
+            OyuncuyuYerlestir(b.position + AgDogmaKaymasi(b));   // online: herkes ayrı yerde doğar
             yaw = b.eulerAngles.y; pitch = 0.05f * Mathf.Rad2Deg;
             oyuncuHiz = Vector3.zero; bob = 0;
         }
@@ -511,7 +554,7 @@ namespace BorsaciPanigi
         void Sabotaj(float miktar, string yazi)
         {
             oyun.m += miktar;
-            oyun.sonSabotaj = oyun.gecen;
+            SabotajKaydet();
             oyun.sallanti = Mathf.Max(oyun.sallanti, 0.12f + miktar * 0.08f);
             Hud.Bildir("▼ " + yazi);
         }
@@ -557,6 +600,7 @@ namespace BorsaciPanigi
             {
                 oyun.gecmisT = 0;
                 oyun.gecmis.Add(oyun.gFiyat);
+                oyun.gecmisToplam++;
                 if (oyun.gecmis.Count > 130) oyun.gecmis.RemoveAt(0);
             }
             if (oyun.durdurma > 0) return; // işlemler dururken alarm da işlemez
@@ -612,7 +656,10 @@ namespace BorsaciPanigi
             }
             else if (mf.faz == "bakiyor")
             {
-                if (!mf.yakaladi && MufettisGoruyor() && oyun.elde != null && oyun.elde.t.kacak) MufettisYakaladi("O elindeki ne öyle?!");
+                // Camdan bütün ofis görünür: elinde kaçak eşya olan ilk oyuncu yakalanır
+                if (!mf.yakaladi)
+                    foreach (var a in Ajanlar())
+                        if (a.kacak && MufettisGoruyor(a.id)) { MufettisYakaladi(Seslen("O elindeki ne öyle?!", a.id), 1, a.id); break; }
                 if (mf.t > 4) { mf.faz = "gidiyor"; mf.t = 0; }
             }
             else if (mf.faz == "gidiyor" && mf.t > 2)
@@ -672,7 +719,12 @@ namespace BorsaciPanigi
             }
 
             Ses.Zil(oyun.telefonCaliyor);
+            SurekliEfektler(dt);
+        }
 
+        /// <summary>Durumdan doğan efektler (her kare): sıkışık öğütücünün dumanı, ıslak rafların kıvılcımı. İstemci de çizer.</summary>
+        void SurekliEfektler(float dt)
+        {
             // Sıkışmış öğütücü duman çıkarır
             if (oyun.sikisik && Random.value < dt * 14)
                 Parcacik(OgutucuNokta(Random.Range(-0.15f, 0.15f), 1.0f, 0),
@@ -692,15 +744,20 @@ namespace BorsaciPanigi
         }
 
         /// <param name="kat">Kaç şüphe yazılır (içeride sabotajı suçüstü görürse 2)</param>
-        void MufettisYakaladi(string soz, int kat = 1)
+        /// <param name="kim">Yakalanan oyuncu (online): kırmızı flaş yalnız onun ekranında; şüphe takımın</param>
+        void MufettisYakaladi(string soz, int kat = 1, ulong? kim = null)
         {
             oyun.mufettis.yakaladi = true;
             int once = oyun.supheler;
             oyun.supheler = Mathf.Min(A.supheMax, oyun.supheler + kat);
-            Ses.Duduk();
-            Hud.Altyazi(soz, "MÜFETTİŞ", 3);
-            Hud.Goruldu();
-            Konusma.Konus(soz, 0.95f);
+            // Müfettişin sözü herkese (bir oyuncunun eylemi işlenirken bile), flaş yalnız yakalanana
+            AgOlay.Eylem(AgOlay.HERKES, () =>
+            {
+                Ses.Duduk();
+                Hud.Altyazi(soz, "MÜFETTİŞ", 3);
+                Konusma.Konus(soz, 0.95f);
+            });
+            AgOlay.Eylem(kim ?? Ag.BenimId, Hud.Goruldu);
             if (oyun.supheler >= A.supheMax) { Zamanla(() => OyunBitti(false, "mufettis"), 1.2f); return; }
             // Her şüphe sıradaki SPK tedbirini getirir (müfettişin sözü okunduktan sonra)
             var yeni = Enumerable.Range(once, oyun.supheler - once).ToArray();
@@ -749,6 +806,13 @@ namespace BorsaciPanigi
         void OyunBitti(bool kazandi, string neden)
         {
             if (oyun.durum != "oyun") return;
+            // Online kurucu: herkes son durumla aynı gazeteyi açar; buradaki sesler ve ekran yalnız yerelde
+            if (Ag.Kurucu && agVardiya) AgBittiYolla(kazandi, neden);
+            AgOlay.Yerelde(() => OyunBittiYerel(kazandi, neden));
+        }
+
+        void OyunBittiYerel(bool kazandi, string neden)
+        {
             oyun.durum = "son";
             egitimAdim = -1; Hud.EgitimGizle();
             oturum++;
@@ -763,9 +827,10 @@ namespace BorsaciPanigi
             bool sariTamam = sariOran >= A.yildizSari, gorevTamam = b.GorevTamam(oyun);
             int yildiz = kazandi ? 1 + (sariTamam ? 1 : 0) + (gorevTamam ? 1 : 0) : 0;
             bool yeniRekor = yildiz > Kayit.Yildiz(b);
-            if (!testModu) Kayit.Yaz(b, kazandi, yildiz, sariOran);
+            // Online vardiya yalnız kurucunun kampanya kaydına işlenir; Bahamalar hesabına işlenmez (katalog ileride takım teçhizatı)
+            if (!testModu && !kayitYok && (!agVardiya || Ag.Kurucu)) Kayit.Yaz(b, kazandi, yildiz, sariOran);
             // Bahamalar hesabı: bu mesaide ilk kez kazanılan yıldızların komisyonu (Market.cs)
-            int komisyon = kazandi ? Market.YildizOde(b, new[] { true, sariTamam, gorevTamam }) : 0;
+            int komisyon = kazandi && !agVardiya ? Market.YildizOde(b, new[] { true, sariTamam, gorevTamam }) : 0;
             string baslik, alt, metin, manset;
             if (kazandi)
             {
@@ -825,7 +890,8 @@ namespace BorsaciPanigi
                     : neden == "mesai" && oyun.karanliktaYakalandi ? $"Müfettiş karanlıkta ayakta yakaladı; {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da."
                     : neden == "mesai" ? $"Mesai bitti, {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da işlem görüyor."
                     : $"Müfettiş {A.supheMax} kez gördü; SPK {b.kod} hisselerinde işlemleri durdurdu.",
-                metin = metin + (sonrakiVar ? $"\n\nHoldingde sıradaki iştirak: {bolumler[bolumSira + 1].sirket}." : ""),
+                metin = metin + (sonrakiVar ? $"\n\nHoldingde sıradaki iştirak: {bolumler[bolumSira + 1].sirket}." : "")
+                    + (agVardiya ? $"\n\nVardiyadakiler: {string.Join(", ", Ag.oyuncular.Select(o => o.ad))}." : ""),
                 tablo = new[]
                 {
                     ("Süre", Ekranlar.ZamanYaz(oyun.gecen) + " / " + Ekranlar.ZamanYaz(A.sure)),
@@ -840,7 +906,8 @@ namespace BorsaciPanigi
                 analistSoz = soz,
                 yildizlar = new[] { kazandi, kazandi && sariTamam, kazandi && gorevTamam },
                 yildizEtiket = new[] { "BATTI", $"SARIDA\n%{sariOran}", $"{gorevEtiket}\n{b.GorevIlerleme(oyun)}" },
-                not = kazandi ? (komisyon > 0 ? $"Bahamalar hesabına +${komisyon}.\nKatalog seni bekliyor." : yeniRekor ? "Yeni rekor!\nHolding şemasına işlendi." : "Holding şemasına işlendi.")
+                not = agVardiya && !Ag.Kurucu ? "Kurucunun kararını bekle.\nEsc: lobiye dön."
+                    : kazandi ? (komisyon > 0 ? $"Bahamalar hesabına +${komisyon}.\nKatalog seni bekliyor." : yeniRekor ? "Yeni rekor!\nHolding şemasına işlendi." : "Holding şemasına işlendi.")
                     : neden == "polis" ? "Çöküş fazla hızlıydı.\nYavaş batır: sarı bölgede kal."
                     : neden == "mesai" && oyun.karanliktaYakalandi ? "Ayak seslerini duyunca\nhemen bir masaya otur."
                     : neden == "mesai" ? "Çöküş fazla yavaştı.\nDaha çok sabotaj: dosya, haber, damacana."

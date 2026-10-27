@@ -62,6 +62,50 @@ namespace BorsaciPanigi
             bool fenerAcik = fener != null && fener.gameObject.activeSelf;
             fenerAgirlik = Mathf.MoveTowards(fenerAgirlik, fenerAcik ? 1 : 0, dt * 4);
             Uygula(faz, Mathf.Clamp01(hiz / tamHiz), fenerAgirlik);
+            TutmaUygula(dt);
+        }
+
+        // ---------- Eşya tutma (online oyuncu avatarları; Ag/Oyun.AgEsya.cs her kare doldurur) ----------
+        /// <summary>Elde tutulan eşya (yoksa null): kollar ona uzanır.</summary>
+        [System.NonSerialized] public Transform tutulan;
+        /// <summary>Eşyanın yarı boyutu (kendi ekseninde): iki elle tutarken eller yan yüzlerine konur.</summary>
+        [System.NonSerialized] public Vector3 tutulanYari;
+        /// <summary>İki elle mi (dosya kutusu, damacana) yoksa sağ elle mi (kupa, anahtar).</summary>
+        [System.NonSerialized] public bool ikiEl;
+        float tutAgirlik;
+        Transform sonTutulan;
+        Vector3 sonYari;
+        bool sonIkiEl;
+
+        /// <summary>
+        /// Yürüyüş pozunun üstüne: elde eşya varsa kollar ona uzanır (iki kemikli IK, KlavyeKollari.IkiKemik).
+        /// İki elle tutulan eşyada eller yan yüzlerin ortasına, dirsekler aşağı ve dışa; tek elde sağ el eşyanın üstüne.
+        /// Eşya bırakılınca kollar 0,15 sn'de yanlara iner.
+        /// </summary>
+        void TutmaUygula(float dt)
+        {
+            if (tutulan != null) { sonTutulan = tutulan; sonYari = tutulanYari; sonIkiEl = ikiEl; }
+            tutAgirlik = Mathf.MoveTowards(tutAgirlik, tutulan != null ? 1 : 0, dt * 7);
+            if (tutAgirlik < 0.001f || sonTutulan == null) return;
+            var t = sonTutulan;
+            Vector3 sag = transform.right, ileri = transform.forward;
+            if (sonIkiEl)
+            {
+                // Eller yan yüzlerde, ortanın biraz altından kavrar; dirsekler aşağıda, gövdeye yakın
+                float yan = sonYari.x + 0.025f;
+                var alt = -t.up * (sonYari.y * 0.3f);
+                El(SolKol, t.position - t.right * yan + alt, -Vector3.up - sag * 0.3f - ileri * 0.15f);
+                El(SagKol, t.position + t.right * yan + alt, -Vector3.up + sag * 0.3f - ileri * 0.15f);
+            }
+            else El(SagKol, t.position + Vector3.up * (sonYari.y + 0.02f) - ileri * 0.02f, -Vector3.up + sag * 0.8f - ileri * 0.3f);
+
+            void El(int i, Vector3 hedef, Vector3 dirsekYonu)
+            {
+                Transform omuz = kemik[i], dirsek = kemik[i + 1], el = kemik[i + 2];
+                if (omuz == null || dirsek == null || el == null) return;
+                KlavyeKollari.IkiKemik(omuz, dirsek, el, Vector3.Lerp(el.position, hedef, tutAgirlik), dirsekYonu);
+                el.localRotation = dinlenme[i + 2];
+            }
         }
 
         /// <summary>Pozu kurar. faz: adım döngüsü (radyan), w: yürüme ağırlığı (0 duruyor, 1 tam adım), f: fener tutma ağırlığı.</summary>

@@ -56,6 +56,7 @@ namespace BorsaciPanigi
                 if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) mv -= ileri;
                 if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) mv += sag;
                 if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) mv -= sag;
+                if (yerelMenu) mv = Vector3.zero;   // online: kendi menün açıkken yürünmez (oyun sürer)
                 if (oyun.oturuyor)
                 {
                     if (mv.sqrMagnitude > 0) KalkmayaCalis();   // müfettiş gidene kadar kalkılmaz

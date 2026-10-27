@@ -74,7 +74,8 @@ namespace BorsaciPanigi
             egitimAdim = -1; egitimSandalye = false;
             bool ilk = Bolum.no == 1, ikinci = Bolum.no == 2;
             egitimKayit = ikinci ? OTURMA_KAYIT : EGITIM_KAYIT;
-            bool goster = (ilk || ikinci) && (zorla || (!testModu && PlayerPrefs.GetInt(egitimKayit, 0) == 0));
+            // Online vardiyada eğitim yok: saati durdurur ve herkeste farklı kayıtlı (online eğitimi rollerle gelecek)
+            bool goster = (ilk || ikinci) && !agVardiya && (zorla || (!testModu && PlayerPrefs.GetInt(egitimKayit, 0) == 0));
             if (!goster) { Hud.EgitimGizle(); return; }
             egitimAdimlari = ikinci ? OturmaEgitimiKur() : EgitimAdimlariKur();
             egitimBasKonum = oyuncu.transform.position;

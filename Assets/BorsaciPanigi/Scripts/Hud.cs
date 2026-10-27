@@ -198,7 +198,7 @@ namespace BorsaciPanigi
 
         static int ToplamYildiz() => bolumler.Sum(Kayit.Yildiz);
 
-        static void Ses_(int f) { if (Oyun.O != null && !Oyun.O.testModu) Ses.Bip(f); }
+        static void Ses_(int f) { if (Oyun.O != null && !Oyun.O.testModu) AgOlay.Yerelde(() => Ses.Bip(f)); }   // menü sesi: online'da yayılmaz
 
         // ===================== Ekran değiştirme =====================
 
@@ -212,12 +212,12 @@ namespace BorsaciPanigi
             gosterKare = Time.frameCount;
             foreach (var e in EKRANLAR) Ac(e, e == ekran);
             // Tam ekran menülerin altında siyah zemin (oyun, duraklatma, faks ve geçişte oyun görünür)
-            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son" || ekran == "market");
+            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son" || ekran == "market" || ekran == "online");
             oyunMat.SetFloat("_Doyum", 1);
             oyunMat.SetFloat("_Parlaklik", 1);
             // Menü müziği: ana menü, şema, hikaye ve menüden açılan ayarlarda; faksta kısık; oyunda, duraklatmada ve gazetede susar
             if (ekran != "gecis")
-                Ses.Muzik(ekran == "ana" || ekran == "sema" || ekran == "hikaye" || ekran == "market" || (ekran == "ayar" && ayarDonus != "duraklat") ? 1 : ekran == "faks" ? 0.5f : 0);
+                Ses.Muzik(ekran == "ana" || ekran == "sema" || ekran == "hikaye" || ekran == "market" || ekran == "online" || (ekran == "ayar" && ayarDonus != "duraklat") ? 1 : ekran == "faks" ? 0.5f : 0);
             switch (ekran)
             {
                 case "ana": AnaYenile(); break;
@@ -309,8 +309,8 @@ namespace BorsaciPanigi
         // ===================== Ana menü =====================
 
         static readonly string[] ANA_AD = { "Mesaiye devam", "Online mod", "Ayarlar", "Mesaiyi bitir" };
-        /// <summary>Ana menüde henüz açık olmayan seçenek (Online mod): seçilmez, tıklanınca yalnızca boş bip.</summary>
-        const int ANA_KAPALI = 1;
+        /// <summary>Ana menüde henüz açık olmayan seçenek: seçilmez, tıklanınca yalnızca boş bip (-1: hepsi açık).</summary>
+        const int ANA_KAPALI = -1;
 
         static void AnaYenile()
         {
@@ -320,7 +320,7 @@ namespace BorsaciPanigi
             var b = bolumler[sira];
             bool hepsi = bolumler.All(Kayit.Batti);
             Yaz("ana.s1.alt", hepsi ? "Holding battı · tekrar oyna\nşirket seç" : $"{b.kod} · {b.sirket}\nşirket {sira + 1}/{n}");
-            Yaz("ana.s2.alt", "yakında");
+            Yaz("ana.s2.alt", "arkadaşlarla · deneme");
             Yaz("ana.s3.alt", "ses · görüntü · fare");
             Yaz("ana.s4.alt", "masaüstüne dön");
             for (int i = 0; i < 4; i++) Yaz($"ana.s{i + 1}.ad", ANA_AD[i]);
@@ -393,12 +393,14 @@ namespace BorsaciPanigi
 
         static void AnaCalistir()
         {
-            if (anaSec == ANA_KAPALI) { Ses_(330); return; }   // Online mod henüz yok
+            if (anaSec == ANA_KAPALI) { Ses_(330); return; }
             Ses_(990);
             switch (anaSec)
             {
                 // Mesaiye devam: holding şemasına (bölüm her zaman oradan seçilir), sıradaki şirket seçili
                 case 0: semaSec = Kayit.Siradaki(bolumler); Goster("sema"); break;
+                // Online mod: geçici lobi (Ag/AgLobi.cs)
+                case 1: AgLobi.Hazirla(); Goster("online"); break;
                 case 2: AyarAc("ana"); break;
                 case 3:
 #if UNITY_EDITOR
@@ -756,8 +758,9 @@ namespace BorsaciPanigi
             if (o == null || A == null || b == null) return;
             float s = o.gHiz;
             string bolge = o.Bolge(A, s);
-            Yaz("dur.bar1", "■ DURAKLATILDI");
-            Yaz("dur.bar2", $"{b.kod} — İŞLEMLER BEKLEMEDE");
+            bool online = Oyun.O != null && Oyun.O.agVardiya;
+            Yaz("dur.bar1", online ? "■ MOLA" : "■ DURAKLATILDI");
+            Yaz("dur.bar2", online ? $"{b.kod} — VARDİYA SÜRÜYOR" : $"{b.kod} — İŞLEMLER BEKLEMEDE");
             int sn = 17 * 3600 + 57 * 60 + Mathf.FloorToInt(o.gecen);
             Yaz("dur.bar3", $"{sn / 3600:00}:{sn / 60 % 60:00}:{sn % 60:00}");
             Yaz("dur.h1", $"{b.kod} — ANLIK DURUM");

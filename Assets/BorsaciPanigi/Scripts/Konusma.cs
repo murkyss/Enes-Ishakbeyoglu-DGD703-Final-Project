@@ -15,6 +15,7 @@ namespace BorsaciPanigi
 
         public static void Konus(string metin, float hiz = 1.2f)
         {
+            if (!AgOlay.Konus(metin, hiz)) return;   // online: kurucunun replikleri herkeste okunur
             if (!etkin || !Ses.acik) return;
 #if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
             try
