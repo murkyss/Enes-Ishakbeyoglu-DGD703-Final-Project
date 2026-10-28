@@ -29,7 +29,7 @@ namespace BorsaciPanigi.EditorAraclari
             ArkaPlan("ana.arka", e);
             var klasor = Parca("ana.klasor");
             var s1 = O("ana.s1"); var s2 = O("ana.s2");
-            for (int i = 1; i <= 4; i++)
+            for (int i = 1; i <= 5; i++)
             {
                 var s = O("ana.s" + i);
                 float dy = s.y - s1.y, dy2 = s.y - s2.y;

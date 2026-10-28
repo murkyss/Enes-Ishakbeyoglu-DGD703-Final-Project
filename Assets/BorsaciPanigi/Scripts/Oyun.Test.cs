@@ -221,6 +221,16 @@ namespace BorsaciPanigi
             Hud.HikayeKareye(3);
             Not($"hikaye: bitti={bitti} ekran={Hud.Ekran}");
             if (!bitti) testHata++;
+            // Emeği geçenler: menüden açılır, satırlar basılır, Enter ile ana menüye döner
+            Hud.Goster("ana");
+            yield return Bekle(0.6f);
+            Hud.Jenerik(() => Hud.Goster("ana"));
+            yield return Bekle(0.9f);
+            yield return Foto("01j_jenerik_gelis");
+            yield return Bekle(3.2f);
+            yield return Foto("01j_jenerik");
+            Not($"jenerik: ekran={Hud.Ekran}");
+            if (Hud.Ekran != "jenerik") testHata++;
             Hud.Goster("ana");
 
             // Faks: bölüm başı brifingi ve kural kartı

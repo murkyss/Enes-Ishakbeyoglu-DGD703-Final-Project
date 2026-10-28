@@ -268,10 +268,15 @@ namespace BorsaciPanigi
             Hud.tekrarTik = () => { if (agVardiya) AgTekrar(); else OyunuBaslat(); };
             Hud.sonrakiTik = () =>
             {
+<<<<<<< Updated upstream
                 if (agVardiya) { AgSonraki(); return; }
                 // Sonraki şirketten önce Bahamalar Kataloğu: kazanılan komisyonla malzeme ısmarlanır
                 if (bolumSira + 1 < bolumler.Length) Hud.MarketAc(() => FaksGoster(bolumSira + 1));
                 else Hud.Hikaye(Hikaye.Final, () => { SemayaDon(); Hud.Goster("ana"); });   // son şirket: final
+=======
+                if (bolumSira + 1 < bolumler.Length) FaksGoster(bolumSira + 1);
+                else Hud.Hikaye(Hikaye.Final, () => Hud.Jenerik(() => { SemayaDon(); Hud.Goster("ana"); }));   // son şirket: final, sonra emeği geçenler
+>>>>>>> Stashed changes
             };
             // Başka sahneden bir bölüm seçilip gelindiyse doğrudan o bölümün faksı açılır
             bool gelindi = bekleyenBolum >= 0;

@@ -116,6 +116,7 @@ namespace BorsaciPanigi.EditorAraclari
             SonKur(ekranlar);
             FinalDugmesiKur(B.R("son"));
             HikayeKur(ekranlar);
+            JenerikKur(ekranlar);
             GecisKur(ekranlar);
 
             B.tarama = UI.Resim(kok, Varlik.Png(UI.TaramaDokusu(0.16f), "Tarama_16"), Color.white); B.tarama.name = "CRT_Tarama"; UI.Gerdir(B.tarama.rectTransform);

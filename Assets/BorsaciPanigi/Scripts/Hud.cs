@@ -33,7 +33,11 @@ namespace BorsaciPanigi
         public static string Ekran { get; private set; } = "";
         static int gosterKare = -1;
         static readonly CultureInfo TR = new CultureInfo("tr-TR");
+<<<<<<< Updated upstream
         static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye", "market" };
+=======
+        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye", "jenerik" };
+>>>>>>> Stashed changes
         static readonly Dictionary<Text, string> onceki = new Dictionary<Text, string>();
         static readonly Dictionary<string, Vector2> taban = new Dictionary<string, Vector2>();
         static readonly Dictionary<string, Vector2> tabanBoy = new Dictionary<string, Vector2>();
@@ -210,9 +214,14 @@ namespace BorsaciPanigi
             string eski = Ekran;
             Ekran = ekran;
             gosterKare = Time.frameCount;
+            fareGoster = Input.mousePosition;
             foreach (var e in EKRANLAR) Ac(e, e == ekran);
             // Tam ekran menülerin altında siyah zemin (oyun, duraklatma, faks ve geçişte oyun görünür)
+<<<<<<< Updated upstream
             if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son" || ekran == "market" || ekran == "online");
+=======
+            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "jenerik" || ekran == "son");
+>>>>>>> Stashed changes
             oyunMat.SetFloat("_Doyum", 1);
             oyunMat.SetFloat("_Parlaklik", 1);
             // Menü müziği: ana menü, şema, hikaye ve menüden açılan ayarlarda; faksta kısık; oyunda, duraklatmada ve gazetede susar
@@ -260,6 +269,7 @@ namespace BorsaciPanigi
                 case "gecis": GecisAnimasyon(dt, t); break;
                 case "son": if (girdi) SonGirdi(); break;
                 case "hikaye": HikayeGuncelle(dt, girdi); break;
+                case "jenerik": JenerikGuncelle(dt, girdi); break;
             }
         }
 
@@ -271,8 +281,12 @@ namespace BorsaciPanigi
         static bool Tamam => Bas(KeyCode.Return) || Bas(KeyCode.KeypadEnter);
         static bool Geri => Bas(KeyCode.Escape);
 
+        /// <summary>Ekran açıldığında farenin yeri: fare kıpırdamadan, altından kayan arayüz seçim değiştirmez.</summary>
+        static Vector3 fareGoster;
+
         public static void FareUstunde(string ad, int sira)
         {
+            if ((Input.mousePosition - fareGoster).sqrMagnitude < 9f) return;
             switch (ad)
             {
                 case "ana": if (anaSec != sira && sira != ANA_KAPALI) { anaSec = sira; AnaSecim(); } break;
@@ -303,14 +317,20 @@ namespace BorsaciPanigi
                 case "son.sema": Ses_(440); semaTik?.Invoke(); break;
                 case "son.sonraki": case "son.final": Ses_(990); sonrakiTik?.Invoke(); break;
                 case "hik.tik": HikayeIleri(); break;
+                case "jen.tik": JenerikIleri(); break;
             }
         }
 
         // ===================== Ana menü =====================
 
+<<<<<<< Updated upstream
         static readonly string[] ANA_AD = { "Mesaiye devam", "Online mod", "Ayarlar", "Mesaiyi bitir" };
         /// <summary>Ana menüde henüz açık olmayan seçenek: seçilmez, tıklanınca yalnızca boş bip (-1: hepsi açık).</summary>
         const int ANA_KAPALI = -1;
+=======
+        static readonly string[] ANA_AD = { "Mesaiye devam", "Holding şeması", "Ayarlar", "Emeği geçenler", "Mesaiyi bitir" };
+        const int ANA_SATIR = 5;
+>>>>>>> Stashed changes
 
         static void AnaYenile()
         {
@@ -322,8 +342,9 @@ namespace BorsaciPanigi
             Yaz("ana.s1.alt", hepsi ? "Holding battı · tekrar oyna\nşirket seç" : $"{b.kod} · {b.sirket}\nşirket {sira + 1}/{n}");
             Yaz("ana.s2.alt", "arkadaşlarla · deneme");
             Yaz("ana.s3.alt", "ses · görüntü · fare");
-            Yaz("ana.s4.alt", "masaüstüne dön");
-            for (int i = 0; i < 4; i++) Yaz($"ana.s{i + 1}.ad", ANA_AD[i]);
+            Yaz("ana.s4.alt", "ekip · kaynaklar");
+            Yaz("ana.s5.alt", "masaüstüne dön");
+            for (int i = 0; i < ANA_SATIR; i++) Yaz($"ana.s{i + 1}.ad", ANA_AD[i]);
 
             // Pager: sıradaki şirketin CEO'sundan yeni faks
             string sehir = b.faksGonderen ?? "";
@@ -363,7 +384,7 @@ namespace BorsaciPanigi
         {
             if (anaOnceki != anaSec && anaOnceki >= 0) ArayuzAnimasyon.AnaSecim(anaSec);
             anaOnceki = anaSec;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < ANA_SATIR; i++)
             {
                 bool s = i == anaSec;
                 Ac($"ana.s{i + 1}.ok", s);
@@ -383,8 +404,13 @@ namespace BorsaciPanigi
 
         static void AnaGirdi()
         {
+<<<<<<< Updated upstream
             if (Yukari) { anaSec = (anaSec + 3) % 4; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 3) % 4; AnaSecim(); Ses_(440); }
             if (Asagi) { anaSec = (anaSec + 1) % 4; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 1) % 4; AnaSecim(); Ses_(440); }
+=======
+            if (Yukari) { anaSec = (anaSec + ANA_SATIR - 1) % ANA_SATIR; AnaSecim(); Ses_(440); }
+            if (Asagi) { anaSec = (anaSec + 1) % ANA_SATIR; AnaSecim(); Ses_(440); }
+>>>>>>> Stashed changes
             if (Tamam) AnaCalistir();
         }
 
@@ -402,7 +428,8 @@ namespace BorsaciPanigi
                 // Online mod: geçici lobi (Ag/AgLobi.cs)
                 case 1: AgLobi.Hazirla(); Goster("online"); break;
                 case 2: AyarAc("ana"); break;
-                case 3:
+                case 3: Jenerik(() => Goster("ana")); break;
+                case 4:
 #if UNITY_EDITOR
                     UnityEditor.EditorApplication.isPlaying = false;
 #endif

@@ -1,0 +1,30 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<!-- Emeği geçenler: Mali Polis'in soruşturma dosyası, "olaya karışanlar".
+     Kâğıt (antet, konu, damga) resim olur; içerik (jen.metin) oyunda satır satır basılır (Scripts/Hud.Jenerik.cs). -->
+<style>
+.arka { background-image: url(../kaynak/psx/masa_ustu.png); filter: brightness(.55) saturate(.85); }
+.p { position: absolute; }
+.dosya { left: 520px; top: 26px; width: 880px; height: 1028px; background: #f3f4f1; padding: 34px 50px; transform: rotate(-1.2deg); box-shadow: 0 24px 44px rgba(0,0,0,.7); }
+.dosya .antet { text-align: center; font: 900 30px/1.1 'Sofia Sans Extra Condensed'; text-transform: uppercase; border-bottom: 3px double #111; padding-bottom: 10px; }
+.dosya .antet small { display: block; font: 400 17px/1.3 'Tinos'; text-transform: none; }
+.dosya .sat { display: flex; gap: 10px; font: 400 21px/1.5 'Tinos'; margin-top: 12px; }
+.dosya .sat b { width: 90px; flex: none; }
+.dosya .govde { font: 400 27px/1.48 'Tinos'; color: #1b1c1f; margin-top: 26px; height: 800px; }
+.atac3 { position: absolute; left: 70px; top: -26px; width: 30px; height: 84px; border: 5px solid #9aa0a6; border-radius: 16px; z-index: 3; }
+.dosya .muhur { right: 46px; top: 120px; font-size: 46px; transform: rotate(9deg); }
+.gec { right: 60px; bottom: 30px; font: 500 20px/1 'Bitcount Single'; color: #e8e6dd; display: flex; gap: 22px; align-items: center; text-shadow: 0 2px 3px #000; }
+.gec .tus { font-size: 17px; text-shadow: none; }
+</style></head><body>
+<div class="sahne crt">
+  <div class="arka"></div>
+
+  <div class="p dosya" data-p="jen.kagit"><div class="atac3"></div>
+    <div class="antet">T.C. Mali Polis — Soruşturma dosyası<small>Gizlidir · Dosya No: 1999/417</small></div>
+    <div class="sat"><b>Konu:</b><span>Olaya karışanlar</span></div>
+    <div class="muhur kirmizi">GİZLİ</div>
+    <div class="govde" data-y="jen.metin;ust;w=780"><b>ŞÜPHELİLER</b><br>Muhammed Furkan AKARSU — Game Designer<br>Ahmet Batuhan DÜNDAR — Developer<br>Enes İSHAKBEYOĞLU — Artist<br><br><b>SUÇ ALETLERİ</b><br>Ofis: PSX Style Opulent Office — valsekamerplant (CC0)<br>Mutfak: PSX Kitchen Pack — Punga<br>Karakterler: Low Poly Office — Polygonal Mind<br>Faks, telefon, kahve makinesi: Cosmos<br>Hikâye fotoğrafları: Higgsfield ile üretildi<br>Yazı tipleri: Google Fonts (SIL OFL)<br>Ses efektleri ve müzik: kodla sentezlendi<br>Motor: Unity 6<br><br>Dosya kapatıldı. Şüpheli: bulunamadı.</div>
+  </div>
+
+  <div class="p gec"><span data-y="jen.ipucu;sag;w=560">Esc · Enter: menüye dön</span></div>
+</div>
+</body></html>

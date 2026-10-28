@@ -78,7 +78,21 @@ namespace BorsaciPanigi
 
         static void Gecis(string eski, string yeni, RectTransform ek, RectTransform yk)
         {
-            if (yeni == "hikaye")
+            if (yeni == "jenerik")
+            {
+                // dosya masaya aşağıdan kayıp hafif dönerek oturur
+                A.Gir(yk, new H { saydam = 0, sure = 0.35f });
+                A.Gir(R("jen.kagit"), new H { konum = new Vector2(80, -1150), aci = -6, yay = YayAyari.KAGIT, gecikme = 0.1f });
+                A.Gir(R("jen.ipucu"), new H { saydam = 0, sure = 0.4f, gecikme = 0.8f });
+                if (ek != null) { A.Cik(ek, new H { saydam = 0, sure = 0.3f }); EskiyiTut(eski, ek, 0.35f); }
+            }
+            else if (eski == "jenerik")
+            {
+                A.Cik(ek, new H { saydam = 0, sure = 0.35f }); EskiyiTut(eski, ek, 0.4f);
+                A.Gir(yk, new H { saydam = 0, sure = 0.35f });
+                if (yeni == "ana") AnaGiris(false); else if (yeni == "sema") SemaGiris(false);
+            }
+            else if (yeni == "hikaye")
             {
                 A.Gir(yk, new H { saydam = 0, sure = 0.35f });
                 HikayeGiris();
@@ -179,7 +193,7 @@ namespace BorsaciPanigi
                 A.Gir(R("ana.bant"), new H { konum = new Vector2(0, 60), sure = 0.5f, gecikme = 0.8f });
                 A.Gir(R("ana.surum"), new H { saydam = 0, sure = 0.6f, gecikme = 1.0f });
             }
-            for (int i = 1; i <= 4; i++)
+            for (int i = 1; i <= 5; i++)
                 foreach (var a in AnaSatir(i))
                     A.Gir(R(a), new H { konum = new Vector2(-40, 0), saydam = 0, saydamSure = 0.25f, yay = YayAyari.SERT, gecikme = (hafif ? 0.1f : 0.32f) + i * 0.06f });
             A.Sonra(hafif ? 0.2f : 0.5f, () => AnaSecim(anaSecili));
