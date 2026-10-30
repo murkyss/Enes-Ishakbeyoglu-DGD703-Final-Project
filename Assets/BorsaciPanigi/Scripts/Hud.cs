@@ -33,11 +33,7 @@ namespace BorsaciPanigi
         public static string Ekran { get; private set; } = "";
         static int gosterKare = -1;
         static readonly CultureInfo TR = new CultureInfo("tr-TR");
-<<<<<<< Updated upstream
-        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye", "market" };
-=======
-        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye", "jenerik" };
->>>>>>> Stashed changes
+        static readonly string[] EKRANLAR = { "ana", "sema", "faks", "oyun", "duraklat", "ayar", "gecis", "son", "hikaye", "market", "jenerik" };
         static readonly Dictionary<Text, string> onceki = new Dictionary<Text, string>();
         static readonly Dictionary<string, Vector2> taban = new Dictionary<string, Vector2>();
         static readonly Dictionary<string, Vector2> tabanBoy = new Dictionary<string, Vector2>();
@@ -217,11 +213,7 @@ namespace BorsaciPanigi
             fareGoster = Input.mousePosition;
             foreach (var e in EKRANLAR) Ac(e, e == ekran);
             // Tam ekran menülerin altında siyah zemin (oyun, duraklatma, faks ve geçişte oyun görünür)
-<<<<<<< Updated upstream
-            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "son" || ekran == "market" || ekran == "online");
-=======
-            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "jenerik" || ekran == "son");
->>>>>>> Stashed changes
+            if (B.Var("menuZemini")) Ac("menuZemini", ekran == "ana" || ekran == "sema" || ekran == "ayar" || ekran == "hikaye" || ekran == "jenerik" || ekran == "son" || ekran == "market" || ekran == "online");
             oyunMat.SetFloat("_Doyum", 1);
             oyunMat.SetFloat("_Parlaklik", 1);
             // Menü müziği: ana menü, şema, hikaye ve menüden açılan ayarlarda; faksta kısık; oyunda, duraklatmada ve gazetede susar
@@ -323,14 +315,10 @@ namespace BorsaciPanigi
 
         // ===================== Ana menü =====================
 
-<<<<<<< Updated upstream
-        static readonly string[] ANA_AD = { "Mesaiye devam", "Online mod", "Ayarlar", "Mesaiyi bitir" };
+        static readonly string[] ANA_AD = { "Mesaiye devam", "Online mod", "Ayarlar", "Emeği geçenler", "Mesaiyi bitir" };
+        const int ANA_SATIR = 5;
         /// <summary>Ana menüde henüz açık olmayan seçenek: seçilmez, tıklanınca yalnızca boş bip (-1: hepsi açık).</summary>
         const int ANA_KAPALI = -1;
-=======
-        static readonly string[] ANA_AD = { "Mesaiye devam", "Holding şeması", "Ayarlar", "Emeği geçenler", "Mesaiyi bitir" };
-        const int ANA_SATIR = 5;
->>>>>>> Stashed changes
 
         static void AnaYenile()
         {
@@ -404,17 +392,12 @@ namespace BorsaciPanigi
 
         static void AnaGirdi()
         {
-<<<<<<< Updated upstream
-            if (Yukari) { anaSec = (anaSec + 3) % 4; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 3) % 4; AnaSecim(); Ses_(440); }
-            if (Asagi) { anaSec = (anaSec + 1) % 4; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 1) % 4; AnaSecim(); Ses_(440); }
-=======
-            if (Yukari) { anaSec = (anaSec + ANA_SATIR - 1) % ANA_SATIR; AnaSecim(); Ses_(440); }
-            if (Asagi) { anaSec = (anaSec + 1) % ANA_SATIR; AnaSecim(); Ses_(440); }
->>>>>>> Stashed changes
+            if (Yukari) { anaSec = (anaSec + ANA_SATIR - 1) % ANA_SATIR; if (anaSec == ANA_KAPALI) anaSec = (anaSec + ANA_SATIR - 1) % ANA_SATIR; AnaSecim(); Ses_(440); }
+            if (Asagi) { anaSec = (anaSec + 1) % ANA_SATIR; if (anaSec == ANA_KAPALI) anaSec = (anaSec + 1) % ANA_SATIR; AnaSecim(); Ses_(440); }
             if (Tamam) AnaCalistir();
         }
 
-        /// <summary>Test için: ana menüde bir seçeneği çalıştırır (0 mesaiye devam, 1 online mod, 2 ayarlar, 3 bitir).</summary>
+        /// <summary>Test için: ana menüde bir seçeneği çalıştırır (0 mesaiye devam, 1 online mod, 2 ayarlar, 3 emeği geçenler, 4 bitir).</summary>
         public static void AnaMenuSec(int i) { anaSec = i; AnaCalistir(); }
 
         static void AnaCalistir()

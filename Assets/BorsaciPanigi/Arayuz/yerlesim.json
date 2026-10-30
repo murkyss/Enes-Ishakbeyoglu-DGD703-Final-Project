@@ -16869,21 +16869,6 @@
    "pad": 64
   },
   {
-<<<<<<< Updated upstream
-   "ad": "mkt.arka",
-   "tur": "p",
-   "ust": "",
-   "x": 0,
-   "y": 0,
-   "w": 1920,
-   "h": 1080,
-   "ix": 0,
-   "iy": 0,
-   "iw": 1920,
-   "ih": 1080,
-   "aci": 0,
-   "font": "Bitcount Single",
-=======
    "ad": "ana.s5",
    "tur": "y",
    "ust": "ana.klasor",
@@ -16897,20 +16882,13 @@
    "ih": 47,
    "aci": 0,
    "font": "IBM Plex Mono",
->>>>>>> Stashed changes
    "boyut": 16,
    "kalinlik": 400,
    "italik": false,
    "renk": [
-<<<<<<< Updated upstream
-    0.07058823529411765,
-    0.07058823529411765,
-    0.07058823529411765,
-=======
     0.11372549019607843,
     0.10588235294117647,
     0.09019607843137255,
->>>>>>> Stashed changes
     1
    ],
    "arka": [
@@ -16920,48 +16898,20 @@
     0
    ],
    "kenarRenk": [
-<<<<<<< Updated upstream
-    0.07058823529411765,
-    0.07058823529411765,
-    0.07058823529411765,
-=======
     0.11372549019607843,
     0.10588235294117647,
     0.09019607843137255,
->>>>>>> Stashed changes
     1
    ],
    "kenar": 0,
    "hiza": "start",
    "satir": 19.2,
    "buyuk": false,
-<<<<<<< Updated upstream
-   "metin": "",
-=======
    "metin": "05\nMESAİYİ BİTİR\nmasaüstüne dön",
->>>>>>> Stashed changes
    "sag": false,
    "orta": false,
    "ustHiza": false,
    "gen": 0,
-<<<<<<< Updated upstream
-   "sayfa": "13_market",
-   "pad": 0
-  },
-  {
-   "ad": "mkt.katalog",
-   "tur": "p",
-   "ust": "",
-   "x": 230,
-   "y": 40,
-   "w": 1040,
-   "h": 1000,
-   "ix": 276,
-   "iy": 74,
-   "iw": 948,
-   "ih": 932,
-   "aci": 0.8,
-=======
    "sayfa": "01_ana_menu"
   },
   {
@@ -17103,19 +17053,65 @@
    "sayfa": "01_ana_menu"
   },
   {
-   "ad": "jen.kagit",
+   "ad": "mkt.arka",
    "tur": "p",
    "ust": "",
-   "x": 520,
-   "y": 26,
-   "w": 880,
-   "h": 1028,
-   "ix": 570,
-   "iy": 60,
-   "iw": 780,
-   "ih": 960,
-   "aci": -1.2,
->>>>>>> Stashed changes
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "ix": 0,
+   "iy": 0,
+   "iw": 1920,
+   "ih": 1080,
+   "aci": 0,
+   "font": "Bitcount Single",
+   "boyut": 16,
+   "kalinlik": 400,
+   "italik": false,
+   "renk": [
+    0.07058823529411765,
+    0.07058823529411765,
+    0.07058823529411765,
+    1
+   ],
+   "arka": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "kenarRenk": [
+    0.07058823529411765,
+    0.07058823529411765,
+    0.07058823529411765,
+    1
+   ],
+   "kenar": 0,
+   "hiza": "start",
+   "satir": 19.2,
+   "buyuk": false,
+   "metin": "",
+   "sag": false,
+   "orta": false,
+   "ustHiza": false,
+   "gen": 0,
+   "sayfa": "13_market",
+   "pad": 0
+  },
+  {
+   "ad": "mkt.katalog",
+   "tur": "p",
+   "ust": "",
+   "x": 230,
+   "y": 40,
+   "w": 1040,
+   "h": 1000,
+   "ix": 276,
+   "iy": 74,
+   "iw": 948,
+   "ih": 932,
+   "aci": 0.8,
    "font": "Bitcount Single",
    "boyut": 16,
    "kalinlik": 400,
@@ -17142,16 +17138,11 @@
    "hiza": "start",
    "satir": 19.2,
    "buyuk": false,
-<<<<<<< Updated upstream
    "metin": "Bahamalar Kataloğu\nKAYIT DIŞI OFİS MALZEMESİ\nÖDEME: BAHAMALAR HESABINDAN\nStajyer, her batan şirket hesabına komisyon yatırır. Seç, faksla; malzeme ertesi sabah masanda. — C.E.O.\nCANLI BORSA GRAFİĞİ\n\nPager'ın ekranına son 30 saniyenin grafiği gelir: düşüşün hızı bir bakışta.\n\n$300\nKORİDOR AYNASI\n\nMüfettişin ayak sesleri 2 sn önce duyulur: boş bir masaya yetişmek kolaylaşır.\n\n$500\nKIRMIZI HAT\n\nYatırımcılar 45 yerine 30 sn'de bir aranabilir: alarmda telefon daha sık işe yarar.\n\n$400\nYEDEK SİGORTA\n\nHer şirkette bir fazla devre kesici: kırmızıda işlemler bir kez daha durur.\n\n$600\nFAKSA GEÇ\nESC\nSipariş için bir malzeme seç.",
-=======
-   "metin": "T.C. MALİ POLİS — SORUŞTURMA DOSYASI\nGizlidir · Dosya No: 1999/417\nKonu:\nOlaya karışanlar\nGİZLİ\nŞÜPHELİLER\nMuhammed Furkan AKARSU — Game Designer\nAhmet Batuhan DÜNDAR — Developer\nEnes İSHAKBEYOĞLU — Artist\n\nSUÇ ALETLERİ\nOfis: PSX Style Opulent Office — valsekamerplant (CC0)\nMutfak: PSX Kitchen Pack — Punga\nKarakterler: Low Poly Office — Polygonal Mind\nFaks, telefon, kahve makinesi: Cosmos\nHikâye fotoğrafları: Higgsfield ile üretildi\nYazı tipleri: Google Fonts (SIL OFL)\nSes efektleri ve müzik: kodla sentezlendi\nMotor: Unity 6\n\nDosya kapatıldı. Şüpheli: bulunamadı.",
->>>>>>> Stashed changes
    "sag": false,
    "orta": false,
    "ustHiza": false,
    "gen": 0,
-<<<<<<< Updated upstream
    "sayfa": "13_market",
    "pad": 64
   },
@@ -17222,32 +17213,6 @@
     0.2901960784313726,
     0.17254901960784313,
     0.6196078431372549,
-=======
-   "sayfa": "13_jenerik",
-   "pad": 64
-  },
-  {
-   "ad": "jen.metin",
-   "tur": "y",
-   "ust": "jen.kagit",
-   "x": 570,
-   "y": 197.59375,
-   "w": 780,
-   "h": 800,
-   "ix": 570,
-   "iy": 197.59375,
-   "iw": 780,
-   "ih": 800,
-   "aci": 0,
-   "font": "Tinos",
-   "boyut": 27,
-   "kalinlik": 400,
-   "italik": false,
-   "renk": [
-    0.10588235294117647,
-    0.10980392156862745,
-    0.12156862745098039,
->>>>>>> Stashed changes
     1
    ],
    "arka": [
@@ -17257,7 +17222,6 @@
     0
    ],
    "kenarRenk": [
-<<<<<<< Updated upstream
     0.2901960784313726,
     0.17254901960784313,
     0.6196078431372549,
@@ -17307,16 +17271,10 @@
     0.07058823529411765,
     0.07058823529411765,
     0.07058823529411765,
-=======
-    0.10588235294117647,
-    0.10980392156862745,
-    0.12156862745098039,
->>>>>>> Stashed changes
     1
    ],
    "kenar": 0,
    "hiza": "start",
-<<<<<<< Updated upstream
    "satir": 19.2,
    "buyuk": false,
    "metin": "KORİDOR AYNASI\n\nMüfettişin ayak sesleri 2 sn önce duyulur: boş bir masaya yetişmek kolaylaşır.\n\n$500",
@@ -17717,38 +17675,6 @@
     0.06666666666666667,
     0.06666666666666667,
     0.06666666666666667,
-=======
-   "satir": 39.96,
-   "buyuk": false,
-   "metin": "ŞÜPHELİLER\nMuhammed Furkan AKARSU — Game Designer\nAhmet Batuhan DÜNDAR — Developer\nEnes İSHAKBEYOĞLU — Artist\n\nSUÇ ALETLERİ\nOfis: PSX Style Opulent Office — valsekamerplant (CC0)\nMutfak: PSX Kitchen Pack — Punga\nKarakterler: Low Poly Office — Polygonal Mind\nFaks, telefon, kahve makinesi: Cosmos\nHikâye fotoğrafları: Higgsfield ile üretildi\nYazı tipleri: Google Fonts (SIL OFL)\nSes efektleri ve müzik: kodla sentezlendi\nMotor: Unity 6\n\nDosya kapatıldı. Şüpheli: bulunamadı.",
-   "sag": false,
-   "orta": false,
-   "ustHiza": true,
-   "gen": 780,
-   "sayfa": "13_jenerik"
-  },
-  {
-   "ad": "jen.ipucu",
-   "tur": "y",
-   "ust": "",
-   "x": 1584,
-   "y": 1030,
-   "w": 276,
-   "h": 20,
-   "ix": 1584,
-   "iy": 1030,
-   "iw": 276,
-   "ih": 20,
-   "aci": 0,
-   "font": "Bitcount Single",
-   "boyut": 20,
-   "kalinlik": 500,
-   "italik": false,
-   "renk": [
-    0.9098039215686274,
-    0.9019607843137255,
-    0.8666666666666667,
->>>>>>> Stashed changes
     1
    ],
    "arka": [
@@ -17758,20 +17684,13 @@
     0
    ],
    "kenarRenk": [
-<<<<<<< Updated upstream
     0.06666666666666667,
     0.06666666666666667,
     0.06666666666666667,
-=======
-    0.9098039215686274,
-    0.9019607843137255,
-    0.8666666666666667,
->>>>>>> Stashed changes
     1
    ],
    "kenar": 0,
    "hiza": "start",
-<<<<<<< Updated upstream
    "satir": 96.6,
    "buyuk": false,
    "metin": "$1.200",
@@ -17873,7 +17792,137 @@
    "gen": 0,
    "sayfa": "13_market",
    "pad": 64
-=======
+  },
+  {
+   "ad": "jen.kagit",
+   "tur": "p",
+   "ust": "",
+   "x": 520,
+   "y": 26,
+   "w": 880,
+   "h": 1028,
+   "ix": 570,
+   "iy": 60,
+   "iw": 780,
+   "ih": 960,
+   "aci": -1.2,
+   "font": "Bitcount Single",
+   "boyut": 16,
+   "kalinlik": 400,
+   "italik": false,
+   "renk": [
+    0.07058823529411765,
+    0.07058823529411765,
+    0.07058823529411765,
+    1
+   ],
+   "arka": [
+    0.9529411764705882,
+    0.9568627450980393,
+    0.9450980392156862,
+    1
+   ],
+   "kenarRenk": [
+    0.07058823529411765,
+    0.07058823529411765,
+    0.07058823529411765,
+    1
+   ],
+   "kenar": 0,
+   "hiza": "start",
+   "satir": 19.2,
+   "buyuk": false,
+   "metin": "T.C. MALİ POLİS — SORUŞTURMA DOSYASI\nGizlidir · Dosya No: 1999/417\nKonu:\nOlaya karışanlar\nGİZLİ\nŞÜPHELİLER\nMuhammed Furkan AKARSU — Game Designer\nAhmet Batuhan DÜNDAR — Developer\nEnes İSHAKBEYOĞLU — Artist\n\nSUÇ ALETLERİ\nOfis: PSX Style Opulent Office — valsekamerplant (CC0)\nMutfak: PSX Kitchen Pack — Punga\nKarakterler: Low Poly Office — Polygonal Mind\nFaks, telefon, kahve makinesi: Cosmos\nHikâye fotoğrafları: Higgsfield ile üretildi\nYazı tipleri: Google Fonts (SIL OFL)\nSes efektleri ve müzik: kodla sentezlendi\nMotor: Unity 6\n\nDosya kapatıldı. Şüpheli: bulunamadı.",
+   "sag": false,
+   "orta": false,
+   "ustHiza": false,
+   "gen": 0,
+   "sayfa": "13_jenerik",
+   "pad": 64
+  },
+  {
+   "ad": "jen.metin",
+   "tur": "y",
+   "ust": "jen.kagit",
+   "x": 570,
+   "y": 197.59375,
+   "w": 780,
+   "h": 800,
+   "ix": 570,
+   "iy": 197.59375,
+   "iw": 780,
+   "ih": 800,
+   "aci": 0,
+   "font": "Tinos",
+   "boyut": 27,
+   "kalinlik": 400,
+   "italik": false,
+   "renk": [
+    0.10588235294117647,
+    0.10980392156862745,
+    0.12156862745098039,
+    1
+   ],
+   "arka": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "kenarRenk": [
+    0.10588235294117647,
+    0.10980392156862745,
+    0.12156862745098039,
+    1
+   ],
+   "kenar": 0,
+   "hiza": "start",
+   "satir": 39.96,
+   "buyuk": false,
+   "metin": "ŞÜPHELİLER\nMuhammed Furkan AKARSU — Game Designer\nAhmet Batuhan DÜNDAR — Developer\nEnes İSHAKBEYOĞLU — Artist\n\nSUÇ ALETLERİ\nOfis: PSX Style Opulent Office — valsekamerplant (CC0)\nMutfak: PSX Kitchen Pack — Punga\nKarakterler: Low Poly Office — Polygonal Mind\nFaks, telefon, kahve makinesi: Cosmos\nHikâye fotoğrafları: Higgsfield ile üretildi\nYazı tipleri: Google Fonts (SIL OFL)\nSes efektleri ve müzik: kodla sentezlendi\nMotor: Unity 6\n\nDosya kapatıldı. Şüpheli: bulunamadı.",
+   "sag": false,
+   "orta": false,
+   "ustHiza": true,
+   "gen": 780,
+   "sayfa": "13_jenerik"
+  },
+  {
+   "ad": "jen.ipucu",
+   "tur": "y",
+   "ust": "",
+   "x": 1584,
+   "y": 1030,
+   "w": 276,
+   "h": 20,
+   "ix": 1584,
+   "iy": 1030,
+   "iw": 276,
+   "ih": 20,
+   "aci": 0,
+   "font": "Bitcount Single",
+   "boyut": 20,
+   "kalinlik": 500,
+   "italik": false,
+   "renk": [
+    0.9098039215686274,
+    0.9019607843137255,
+    0.8666666666666667,
+    1
+   ],
+   "arka": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "kenarRenk": [
+    0.9098039215686274,
+    0.9019607843137255,
+    0.8666666666666667,
+    1
+   ],
+   "kenar": 0,
+   "hiza": "start",
    "satir": 20,
    "buyuk": false,
    "metin": "Esc · Enter: menüye dön",
@@ -17882,7 +17931,6 @@
    "ustHiza": false,
    "gen": 560,
    "sayfa": "13_jenerik"
->>>>>>> Stashed changes
   }
  ]
 }
