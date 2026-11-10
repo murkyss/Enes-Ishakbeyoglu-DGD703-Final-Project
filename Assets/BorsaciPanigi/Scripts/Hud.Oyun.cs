@@ -189,7 +189,7 @@ namespace BorsaciPanigi
             Yaz("hud.ok", durdu ? "■" : s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■");
             Yaz("hud.bolgeAd", durdu ? $"DURDURULDU — {Mathf.CeilToInt(o.durdurma)} SN" : o.alarm ? "!! MANİPÜLASYON !!" : !o.elektrik ? "ELEKTRİK YOK" : Ekranlar.BOLGE_AD[bolge]);
             Yaz("hud.hiz", (s >= 0 ? "−" : "+") + Virgul(Mathf.Abs(s)) + "/sn");
-            Yaz("hud.mesai", "MESAİ " + Ekranlar.ZamanYaz(A.sure - o.gecen));
+            Yaz("hud.mesai", "SAAT " + Ekranlar.MesaiSaati(o.gecen, A.sure));
             Yaz("hud.durum", o.uyari != "" ? o.uyari : o.alarm ? $"POLİS {Mathf.CeilToInt(o.alarmSayac)}" : $"ELK {(o.elektrik ? "■" : "□")} HAT {(o.modemKopuk > 0 ? "□" : "■")}");
             // Bölge ibresi: -1..3 $/sn arası şerit
             var serit = B.R("hud.bolgeSerit");
@@ -415,15 +415,18 @@ namespace BorsaciPanigi
         {
             float cakar = Tercihler.CakarCarpan;
             bool alarm = o.alarm && !durdu;
-            // Polis alarmı: kırmızı şerit, geri sayım, kenarlardan çakar
-            Ac("olay.siren", alarm);
-            if (alarm) Yaz("olay.siren.say", Mathf.CeilToInt(o.alarmSayac).ToString());
+            // Polis alarmı: kırmızı bant, geri sayım, kenarlardan çakar
+            // (öncesinde üstte küçük "sınır aşıldı" şeridi: Hud.Manipulasyon.cs → SinirUyari)
+            bool sonSaniye = alarm;
+            polisBandi = sonSaniye;
+            Ac("olay.siren", sonSaniye);
+            if (sonSaniye) Yaz("olay.siren.say", Mathf.CeilToInt(o.alarmSayac).ToString());
             bool faz = Mathf.FloorToInt(t * 2) % 2 == 0;
-            float sol = alarm ? (faz ? 1 : 0.2f) * Mathf.Max(cakar, 0.15f) : 0, sag = alarm ? (faz ? 0.2f : 1) * Mathf.Max(cakar, 0.15f) : 0;
+            float sol = sonSaniye ? (faz ? 1 : 0.2f) * Mathf.Max(cakar, 0.15f) : 0, sag = sonSaniye ? (faz ? 0.2f : 1) * Mathf.Max(cakar, 0.15f) : 0;
             Renk("olay.polisSol", new Color(1, 1, 1, sol));
             Renk("olay.polisSag", new Color(1, 1, 1, sag));
             var lamba = B.R("olay.lamba");
-            if (lamba != null) lamba.localScale = Vector3.one * (alarm ? 1 + 0.08f * Mathf.Sin(t * 18) * Mathf.Max(cakar, 0.3f) : 1);
+            if (lamba != null) lamba.localScale = Vector3.one * (sonSaniye ? 1 + 0.08f * Mathf.Sin(t * 18) * Mathf.Max(cakar, 0.3f) : 1);
 
             // Devre kesici: tehlike bandı, soluk görüntü
             Ac("olay.devre", durdu);
@@ -467,8 +470,7 @@ namespace BorsaciPanigi
                 float bw = bant.rect.width, yw = Gen("olay.tv.yazi");
                 float x = yw <= bw ? 0 : -Mathf.Repeat(tvKayma, yw + 120) + (tvKayma < 1 ? 0 : 0);
                 y.anchoredPosition = new Vector2(24 + x, 0);
-                int sn = 17 * 3600 + 57 * 60 + Mathf.FloorToInt(o.gecen);
-                Yaz("olay.tv.saat", $"{sn / 3600:00}:{sn / 60 % 60:00}");
+                Yaz("olay.tv.saat", Ekranlar.MesaiSaati(o.gecen, A.sure));
             }
 
             // Müfettiş gördü: kenar kırmızı yanar

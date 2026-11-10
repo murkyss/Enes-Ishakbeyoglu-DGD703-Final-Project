@@ -190,16 +190,18 @@ namespace BorsaciPanigi
                             if (!oyun.elektrik) return "Bilgisayar kapalı (elektrik yok)";
                             if (oyun.Tedbirli(2)) return "SPK tedbiri: sahte haber kanalları kapalı";
                             if (p.bekle > 0) return $"Haber yayında · {Mathf.CeilToInt(p.bekle)} sn";
-                            return $"{Hud.Tus("[E / Tık]")} Klavyeyi yumrukla: sahte haber ({p.yumruk}/{A.yumrukGereken})";
+                            if (p.mesgul) return "Bu bilgisayarda biri yazıyor";
+                            return $"{Hud.Tus("[E / Tık]")} Bilgisayara geç: sahte haber yaz";
                         },
-                        e = () => Yumrukla(k),
-                        tik = () => Yumrukla(k),
+                        e = () => PcBasla(k),
+                        tik = () => PcBasla(k),
                     };
                 case SabitTur.Telefon:
                     return new Sabit
                     {
                         ad = "Telefon",
-                        ipucu = () => oyun.telefonCaliyor ? $"{Hud.Tus("[E]")} Telefonu aç ve yalan söyle!"
+                        ipucu = () => oyun.telefonCaliyor ? $"{Hud.Tus("[E]")} Telefonu aç: yatırımcıyı ikna et!"
+                            : oyun.hatKalan > 0 ? "Kırmızı hat meşgul: yatırımcıyla konuşuluyor"
                             : oyun.telefonBekle > 0 ? $"Kırmızı telefon · yatırımcılar {Mathf.CeilToInt(oyun.telefonBekle)} sn sonra arayabilir" : "Kırmızı telefon (alarmda yatırımcılar arar)",
                         e = TelefonAc, tik = TelefonAc,
                     };

@@ -23,7 +23,8 @@ namespace BorsaciPanigi
         [Header("Bölgeler")]
         [Tooltip("Çöküş hızı bunun altındaysa YEŞİL (çok yavaş)")] public float sariAlt = 0.35f;
         [Tooltip("Çöküş hızı bunun üstündeyse KIRMIZI (alarm)")] public float kirmiziAlt = 1.5f;
-        public float alarmSure = 5f;
+        [Tooltip("Mali Polis alarmı başladıktan sonra polisin gelişine kalan süre (sn)")] public float alarmSure = 4f;
+        [Tooltip("Kırmızıya girince Mali Polis alarmından önceki kısa uyarı (sn): bu sürede sarıya dönen hiçbir şey kaybetmez")] public float sinirUyari = 2.5f;
 
         [Header("Sabotaj etkileri (çöküş hızına eklenir)")]
         public float etkiDosya = 0.6f;
@@ -59,7 +60,7 @@ namespace BorsaciPanigi
         [Tooltip("Bu kadar şüphede SPK işlem yasağı (oyun biter); öncekilerin her biri bir tedbir getirir")] public int supheMax = 3;
 
         [Header("Devre kesici ve SPK tedbirleri")]
-        [Tooltip("Kırmızı bölgeye girişte işlemler bu kadar saniye durur (0 = kapalı)")] public float devreKesiciSure = 8f;
+        [Tooltip("Kırmızı bölgeye girişte işlemler bu kadar saniye durur (0 = kapalı)")] public float devreKesiciSure = 5f;
         [Tooltip("Bölüm başına devre kesici hakkı; bitince kırmızı bölge doğrudan alarm")] public int devreKesiciHak = 1;
         [Tooltip("1. tedbir (brüt takas): geri alım bekleme süresi çarpanı")] public float brutTakasCarpan = 2f;
         [Tooltip("2. tedbir (tek fiyat): fiyat ekranlarının güncellenme aralığı (sn)")] public float tekFiyatAralik = 10f;
@@ -89,7 +90,8 @@ namespace BorsaciPanigi
         public float fareHassasiyet = 1f;
     }
 
-    public class PcDurum { public float bekle, zipla; public int yumruk; public string manset = "CEO KAÇTI!!!"; }
+    /// <summary>mesgul: biri bu bilgisayarda sahte haber minigame'i oynuyor (Oyun.Manipulasyon.cs).</summary>
+    public class PcDurum { public float bekle, zipla; public int yumruk; public string manset = "CEO KAÇTI!!!"; public bool mesgul; }
     public class RafDurum { public float bekle, kivilcim; }
     /// <summary>
     /// faz: yok → adim → bakiyor (kapı camı) → gidiyor, ya da yok → adim → iceride (içeri girer).
@@ -121,6 +123,8 @@ namespace BorsaciPanigi
         public string durum = "menu";
         public float fiyat, m, odul, gecen;
         public bool alarm; public float alarmSayac;
+        /// <summary>Alarmdan önce kırmızıda geçen süre ("SINIR AŞILDI" uyarısı); kırmızıdan çıkınca sıfırlanır.</summary>
+        public float sinirT;
         /// <summary>Devre kesici: işlemlerin duracağı kalan süre ve kalan hak.</summary>
         public float durdurma; public int devreHak;
         /// <summary>Ekranlarda görünen fiyat ve hız (tek fiyat tedbirinde gecikir).</summary>
@@ -143,8 +147,10 @@ namespace BorsaciPanigi
         public bool telefonCaliyor;
         /// <summary>Kırmızı telefonun yeniden çalabilmesine kalan süre; bu alarmda açıldı mı.</summary>
         public float telefonBekle; public bool alarmdaAcildi;
-        /// <summary>Oyuncu bir masada oturuyor (Oyun.Oturma.cs); karanlıkta müfettişe ayakta yakalandı (mesai biter).</summary>
-        public bool oturuyor, karanliktaYakalandi;
+        /// <summary>Kırmızı hat açık: yatırımcıyla konuşuluyor, cevaba kalan süre (Mali Polis sayacı bu sürede durur).</summary>
+        public float hatKalan;
+        /// <summary>Oyuncu bir masada oturuyor (Oyun.Oturma.cs).</summary>
+        public bool oturuyor;
         public float terminalBekle;
         public PcDurum[] pc; public RafDurum[] raflar;
         public MufettisDurum mufettis = new MufettisDurum();
@@ -310,16 +316,18 @@ namespace BorsaciPanigi
             float dt = Mathf.Min(0.05f, Zaman.dt);
             float t = Zaman.t;
             Girdi();
+            ManipulasyonKare(dt);
             if (oyun.durum == "oyun")
             {
                 // Online istemci: simülasyon kurucuda, burada yalnızca kendi hareketin ve kurucudan gelen ayna (Ag/Oyun.AgAyna.cs)
                 if (AgIstemci) IstemciGuncelle(dt, t);
                 else Guncelle(dt, t);
                 OturmaGuncelle();
-                if (oyun.durum == "oyun") Hud.Guncelle(oyun, A, HedefIpucu(), oyun.hedef != null, dt, t);
+                if (oyun.durum == "oyun") { Hud.Guncelle(oyun, A, Mesgul ? "" : HedefIpucu(), oyun.hedef != null && !Mesgul, dt, t); Hud.Manipulasyon(this, oyun, t); }
             }
             else OyuncuGuncelle(0, t);
             Ses.Ortam(oyun.durum == "oyun" && Hud.Ekran == "oyun" && Time.timeScale > 0, oyun.elektrik, Bolum.mekan);
+            MuzikGuncelle();
             Ses.Guncelle(dt);
             Hud.Cerceve(dt, t);
             Ekranlar.Guncelle(oyun, A, dt, t);
@@ -334,6 +342,15 @@ namespace BorsaciPanigi
             if (oyun.durum != "oyun" || yerelMenu) { kilitliydi = false; return; }
             bool kilitli = Cursor.lockState == CursorLockMode.Locked;
             // Esc ya da imleç kilidinin kaybolması = duraklat (HTML'deki pointerlockchange)
+            // Telefondayken imleç serbest: kart fareyle (ya da 1-2-3) seçilir, etrafa bakılmaz; Esc mola açar
+            if (CagriAcik && !testModu)
+            {
+                kilitliydi = false;
+                if (Input.GetKeyDown(KeyCode.Escape)) Duraklat();
+                return;
+            }
+            // Bilgisayarda yazarken Esc kalkar (mola açmaz)
+            if (MiniAcik && kilitli && Input.GetKeyDown(KeyCode.Escape)) { MiniBirak(); kilitliydi = kilitli; return; }
             if (Input.GetKeyDown(KeyCode.Escape) || (kilitliydi && !kilitli && !testModu)) { Duraklat(); return; }
             kilitliydi = kilitli;
             if (!kilitli && !testModu)
@@ -341,6 +358,7 @@ namespace BorsaciPanigi
                 if (Input.GetMouseButtonDown(0)) Kilitle();
                 return;
             }
+            if (Mesgul) return;   // bilgisayarda ya da telefonda: tuşlar minigame'e / arama kartına gider (Oyun.Manipulasyon.cs)
             float h = 1.26f * A.fareHassasiyet * Tercihler.FareCarpan; // HTML: 0.0022 rad/piksel
             yaw += Input.GetAxisRaw("Mouse X") * h;
             pitch = Mathf.Clamp(pitch + Input.GetAxisRaw("Mouse Y") * h * (Tercihler.ters ? -1 : 1), -83f, 83f);
@@ -399,7 +417,7 @@ namespace BorsaciPanigi
             }
             oyun.durum = "oyun";
             Time.timeScale = 1;
-            if (oyun.alarm) Ses.Siren(true);
+            if (oyun.alarm && oyun.hatKalan <= 0) Ses.Siren(true);
             kilitliydi = false;
             Kilitle();
         }
@@ -488,6 +506,7 @@ namespace BorsaciPanigi
         void OyunuSifirla()
         {
             if (oyun != null) Kalk();
+            mini = null; miniPc = -1; CagriKapatYerel();
             aynaGeldi = false;   // online istemci: yeni vardiyanın ilk aynası beklenir
             foreach (var e in esyalar) if (e != null) Destroy(e.gameObject);
             esyalar.Clear();
@@ -520,7 +539,12 @@ namespace BorsaciPanigi
 
         void Guncelle(float dt, float t)
         {
-            if (!EgitimSaatDurdu) oyun.gecen += dt;
+            if (!EgitimSaatDurdu)
+            {
+                float onceDk = Ekranlar.MesaiDakika(oyun.gecen, A.sure);
+                oyun.gecen += dt;
+                SaatCaldi(onceDk, Ekranlar.MesaiDakika(oyun.gecen, A.sure));
+            }
             EgitimGuncelle(dt);
             // Sarsıntı: anlık sarsıntılar hızla (kare hızından bağımsız) söner; kırmızı bölgede kaldıkça
             // kırmızının derinliğine göre şiddetli bir taban seviyesi korunur, sarıya inince hemen kaybolur
@@ -536,6 +560,7 @@ namespace BorsaciPanigi
             oyun.hedef = HedefBul();
             KuralGuncelle(dt);
             OlaylarGuncelle(dt);
+            ManipulasyonGuncelle(dt);
             BorsaGuncelle(dt);
             if (oyun.durum == "oyun" && oyun.gecen >= A.sure) OyunBitti(false, "mesai");
         }
@@ -559,8 +584,24 @@ namespace BorsaciPanigi
             Hud.Bildir("▼ " + yazi);
         }
 
+        /// <summary>Saat başları küçük fiş ve bip; mesai bitişine bir saat kala (bölüme göre 16:00, 15:30...) kırmızı uyarı.</summary>
+        void SaatCaldi(float onceDk, float simdiDk)
+        {
+            float bitis = Ekranlar.BitisDakika(A.sure);
+            string bit = Ekranlar.BitisSaati(A.sure);
+            if (onceDk < bitis - 60 && simdiDk >= bitis - 60) { Ses.Bip(990); Hud.Bildir($"SON BİR SAAT · mesai bitişi {bit}", true); }
+            else if (Mathf.FloorToInt(onceDk / 60) != Mathf.FloorToInt(simdiDk / 60) && simdiDk < bitis - 1)
+            {
+                Ses.Bip(990);
+                Hud.Bildir($"SAAT {Mathf.FloorToInt(simdiDk / 60)}:00 · mesai bitişi {bit}");
+            }
+        }
+
         void BorsaGuncelle(float dt)
         {
+            // Kırmızı hatta yatırımcıyla konuşulurken borsa donar: fiyat, çöküş hızı ve alarm cevap verilene
+            // (ya da hat kopana) kadar bekler; seçenekler arkada değişen fiyat yüzünden anlamsızlaşmasın
+            if (oyun.hatKalan > 0) return;
             float k = Mathf.Log(2) / A.yarilanma;
             oyun.m *= Mathf.Exp(-k * dt);
             oyun.odul *= Mathf.Exp(-dt * Mathf.Log(2) / 7f);
@@ -570,7 +611,7 @@ namespace BorsaciPanigi
             // Devre kesici: kırmızıya girince (hak varsa) işlemler durur; fiyat donar, mesai akmaya devam eder
             if (oyun.durdurma <= 0 && b == "kirmizi" && !oyun.alarm && oyun.devreHak > 0 && A.devreKesiciSure > 0)
             {
-                oyun.devreHak--; oyun.durdurma = A.devreKesiciSure; oyun.ist.devre++;
+                oyun.devreHak--; oyun.durdurma = A.devreKesiciSure; oyun.ist.devre++; oyun.sinirT = 0;
                 oyun.sallanti = Mathf.Max(oyun.sallanti, 0.3f);
                 Ses.Duduk(); Zamanla(Ses.Duduk, 0.35f);
                 Hud.Altyazi($"DEVRE KESİCİ! Hisse çok hızlı düştü, işlemler {Mathf.RoundToInt(A.devreKesiciSure)} sn durduruldu. Bir dahakine affı yok!", "BORSA", 4);
@@ -608,6 +649,13 @@ namespace BorsaciPanigi
             // Alarm: kırmızı bölgede alarm süresi kadar kalınırsa polis baskını
             if (b == "kirmizi")
             {
+                // Önce kısa uyarı: sınır aşıldı (polis yok, ceza yok); sarıya dönmezsen Mali Polis alarmı başlar
+                if (!oyun.alarm && oyun.sinirT < A.sinirUyari)
+                {
+                    if (oyun.sinirT <= 0) Ses.Bip(660);
+                    oyun.sinirT += dt;
+                    if (oyun.sinirT < A.sinirUyari) { if (oyun.fiyat <= 0) OyunBitti(true, ""); return; }
+                }
                 if (!oyun.alarm)
                 {
                     oyun.alarm = true; oyun.alarmSayac = A.alarmSure; oyun.ist.alarm++;
@@ -619,14 +667,20 @@ namespace BorsaciPanigi
                     Ses.Siren(true);
                 }
                 else if (!oyun.telefonCaliyor && !oyun.alarmdaAcildi && oyun.telefonBekle <= 0) oyun.telefonCaliyor = true;   // bekleme alarmda bitti
-                oyun.alarmSayac -= dt;
+                // Kırmızı hat açıkken Mali Polis bekler: sayaç durur, siren susar (kırmızı ışıklar sürer)
+                Ses.Siren(oyun.hatKalan <= 0);
+                if (oyun.hatKalan <= 0) oyun.alarmSayac -= dt;
                 if (oyun.alarmSayac <= 0) { OyunBitti(false, "polis"); return; }
             }
-            else if (oyun.alarm)
+            else
             {
-                oyun.alarm = false; oyun.telefonCaliyor = false;
-                Ses.Siren(false);
-                Hud.Altyazi("Alarm sustu. Derin nefes...", "", 2);
+                oyun.sinirT = 0;
+                if (oyun.alarm)
+                {
+                    oyun.alarm = false; oyun.telefonCaliyor = false;
+                    Ses.Siren(false);
+                    Hud.Altyazi("Alarm sustu. Derin nefes...", "", 2);
+                }
             }
             if (oyun.fiyat <= 0) OyunBitti(true, "");
         }
@@ -671,7 +725,7 @@ namespace BorsaciPanigi
         void OdulVeSayaclar(float dt)
         {
             // "Şirket ödül aldı!" haberi
-            if (oyun.gecen > oyun.odulSonraki)
+            if (oyun.gecen > oyun.odulSonraki && oyun.hatKalan <= 0)   // telefonda borsa donuk: haber kapanınca gelir
             {
                 oyun.odulSonraki = oyun.gecen + Rnd(A.odulAralik);
                 oyun.odul += A.odulEtki;
@@ -845,12 +899,6 @@ namespace BorsaciPanigi
                 metin = "Mali Polis grafiğe baktı, “manipülasyon” dedi ve buzlu camlı kapıyı omuzla kırdı. Faks makinesinin arkasına saklanmak işe yaramadı.";
                 manset = b.mansetPolis;
             }
-            else if (neden == "mesai" && oyun.karanliktaYakalandi)
-            {
-                baslik = "MESAİ BİTTİ"; alt = "Karanlıkta masanda değildin.";
-                metin = "Elektrikler kesikken masasında oturmayan tek stajyer sendin. Fenerin ışığı yüzüne vurunca müfettiş defteri kapattı.";
-                manset = b.mansetMesai;
-            }
             else if (neden == "mesai")
             {
                 baslik = "MESAİ BİTTİ"; alt = "Çöküş fazla yavaştı.";
@@ -887,14 +935,13 @@ namespace BorsaciPanigi
                 manset = manset,
                 spot = kazandi ? $"{b.kod} mesai bitmeden $0,00'da işlem gördü. Mali Polis grafikte \"hiçbir anormallik\" bulamadı."
                     : neden == "polis" ? $"Hisse fazla hızlı eridi; borsa \"manipülasyon\" alarmı verdi, polis {Mathf.RoundToInt(A.alarmSure)} saniyede kapıdaydı."
-                    : neden == "mesai" && oyun.karanliktaYakalandi ? $"Müfettiş karanlıkta ayakta yakaladı; {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da."
-                    : neden == "mesai" ? $"Mesai bitti, {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da işlem görüyor."
+                    : neden == "mesai" ? $"Saat {Ekranlar.BitisSaati(A.sure)}, mesai bitti; {b.kod} hâlâ ${Ekranlar.F2(oyun.fiyat)}'da işlem görüyor."
                     : $"Müfettiş {A.supheMax} kez gördü; SPK {b.kod} hisselerinde işlemleri durdurdu.",
                 metin = metin + (sonrakiVar ? $"\n\nHoldingde sıradaki iştirak: {bolumler[bolumSira + 1].sirket}." : "")
                     + (agVardiya ? $"\n\nVardiyadakiler: {string.Join(", ", Ag.oyuncular.Select(o => o.ad))}." : ""),
                 tablo = new[]
                 {
-                    ("Süre", Ekranlar.ZamanYaz(oyun.gecen) + " / " + Ekranlar.ZamanYaz(A.sure)),
+                    ("Saat", Ekranlar.MesaiSaati(oyun.gecen, A.sure) + " / " + Ekranlar.BitisSaati(A.sure)),
                     ("Son fiyat", "▼ $" + Ekranlar.F2(oyun.fiyat)),
                     ("Sarı bölgede", "%" + sariOran),
                     ("İmha edilen dosya", oyun.ist.dosya.ToString()),
@@ -909,7 +956,6 @@ namespace BorsaciPanigi
                 not = agVardiya && !Ag.Kurucu ? "Kurucunun kararını bekle.\nEsc: lobiye dön."
                     : kazandi ? (komisyon > 0 ? $"Bahamalar hesabına +${komisyon}.\nKatalog seni bekliyor." : yeniRekor ? "Yeni rekor!\nHolding şemasına işlendi." : "Holding şemasına işlendi.")
                     : neden == "polis" ? "Çöküş fazla hızlıydı.\nYavaş batır: sarı bölgede kal."
-                    : neden == "mesai" && oyun.karanliktaYakalandi ? "Ayak seslerini duyunca\nhemen bir masaya otur."
                     : neden == "mesai" ? "Çöküş fazla yavaştı.\nDaha çok sabotaj: dosya, haber, damacana."
                     : "Müfettiş fazla gördü.\nKaçak eşyayla camın önünden geçme.",
             });

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BorsaciPanigi
 {
     /// <summary>
-    /// Eylem istekleri (yol haritası 4. adım): online istemci bir makineyi kullanınca (klavye yumruğu, kırmızı telefon,
+    /// Eylem istekleri (yol haritası 4. adım): online istemci bir makineyi kullanınca (bilgisayar minigame'i, kırmızı telefon,
     /// terminalden geri alım, sunucu tekmesi, şartel, modem fişi, anahtarla öğütücü tamiri) kurucuya istek yollar; kurucu
     /// kendi simülasyonunda uygular, sonucu durum aynası ve olaylarla herkese döner. Cevap altyazıları ("Elektrik yok...")
     /// yalnız isteyen oyuncuya gider (AgOlay.Eylem). Oturma yerel kalır. Dosya ve damacana eşyalarla birlikte 5. adımda.
@@ -54,7 +54,7 @@ namespace BorsaciPanigi
                 if (tur != EYLEM_SABIT) return;
                 switch (sabit)
                 {
-                    case SabitTur.Bilgisayar: if (no >= 0 && no < oyun.pc.Length) Yumrukla(no); break;
+                    case SabitTur.Bilgisayar: if (no >= 0 && no < oyun.pc.Length) PcBasla(no); break;
                     case SabitTur.Telefon: TelefonAc(); break;
                     case SabitTur.Terminal: GeriAlim(); break;
                     case SabitTur.Sartel: SartelKaldir(); break;

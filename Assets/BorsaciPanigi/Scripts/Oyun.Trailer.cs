@@ -448,8 +448,9 @@ namespace BorsaciPanigi
                     (0f, H + hn * 1.9f + Vector3.up * 0.75f, H + Vector3.up * 0.25f),
                     (8f, H + hn * 1.25f + Vector3.up * 0.7f, H)), true,
                     t => { if (oyun.alarm) oyun.alarmSayac = Mathf.Max(oyun.alarmSayac, 4); },
-                    (0.4f, () => oyun.m = 3.4f),
-                    (4.6f, () => TelefonAc()));
+                    (0.4f, () => { oyun.m = 3.4f; oyun.sinirT = A.sinirUyari; }),
+                    (4.6f, () => TelefonAc()),
+                    (6.4f, () => TestCevap(iyi: true)));   // arama kartı görünsün, sonra doğru cevap
             }
 
             Hazirla(ifls, 0.9f); sinemaPov = true; Kamera(70);
@@ -507,7 +508,7 @@ namespace BorsaciPanigi
                     (0f, K + kn * 3.0f + Vector3.up * 0.1f, K + Vector3.down * 0.05f),
                     (10f, K + kn * 2.4f + Vector3.up * 0.1f, K)), true,
                     t => { if (oyun.alarm && !kuruldu) { kuruldu = true; oyun.alarmSayac = 2.6f; } },
-                    (0.3f, () => oyun.m = 4f));
+                    (0.3f, () => { oyun.m = 4f; oyun.sinirT = A.sinirUyari; }));
             }
             Hud.Goster("ana");
 

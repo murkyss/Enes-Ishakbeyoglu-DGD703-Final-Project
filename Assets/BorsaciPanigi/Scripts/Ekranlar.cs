@@ -70,6 +70,21 @@ namespace BorsaciPanigi
 
         public static string F2(float v) => v.ToString("0.00", Inv);
         public static string F1(float v) => v.ToString("0.0", Inv);
+        // ---- Mesai saati: her bölüm 12:00'de başlar; saat her bölümde aynı hızda akar (bir saat = SAAT_SANIYE sn),
+        //      bitiş saatini bölümün süresi belirler (180 sn → 17:00, 216 sn → 18:00) ----
+        public const int MESAI_BAS = 12;
+        /// <summary>Oyunda bir saat kaç gerçek saniye sürer (bütün bölümlerde aynı).</summary>
+        public const float SAAT_SANIYE = 36f;
+        /// <summary>Geçen süreye göre mesai saati, günün dakikası olarak (12:00 = 720).</summary>
+        public static float MesaiDakika(float gecen, float sure) => MESAI_BAS * 60 + Mathf.Clamp(gecen, 0, sure) / SAAT_SANIYE * 60;
+        /// <summary>Bölümün mesai bitişi, günün dakikası olarak (tam dakikaya yuvarlanır).</summary>
+        public static float BitisDakika(float sure) => Mathf.Round(MESAI_BAS * 60 + sure / SAAT_SANIYE * 60);
+        public static string BitisSaati(float sure) => SaatYaz(BitisDakika(sure));
+        public static int MesaiSaat(float gecen, float sure) => Mathf.FloorToInt(MesaiDakika(gecen, sure) / 60 + 1e-4f);
+        public static string SaatYaz(float dakika) { int d = Mathf.FloorToInt(dakika + 1e-3f); return (d / 60).ToString("00", Inv) + ":" + (d % 60).ToString("00", Inv); }
+        public static string MesaiSaati(float gecen, float sure) => SaatYaz(MesaiDakika(gecen, sure));
+        public static string MesaiAraligi(float sure) => $"{MESAI_BAS}:00–{BitisSaati(sure)}";
+
         public static string ZamanYaz(float s)
         {
             int k = Mathf.Max(0, Mathf.CeilToInt(s));
@@ -96,7 +111,7 @@ namespace BorsaciPanigi
             b.borsaSekil = borsa.sekil; b.borsaUst = borsa.ustSekil; b.borsaGrup = borsa.grup;
             var bi = borsa.icerik;
             b.bSirket = UI.YaziNokta(bi, 10, 14, "İFLS · İFLAS HOLDİNG A.Ş.", 16, H("#8dffb0"), TextAnchor.MiddleLeft, true);
-            b.bSaat = UI.YaziNokta(bi, 502, 14, "MESAİ 3:00", 16, H("#8dffb0"), TextAnchor.MiddleRight, true);
+            b.bSaat = UI.YaziNokta(bi, 502, 14, "SAAT 12:00", 16, H("#8dffb0"), TextAnchor.MiddleRight, true);
             b.bFiyat = UI.YaziNokta(bi, 12, 66, "$100.00", 58, H("#47ff7a"), TextAnchor.MiddleLeft, true);
             b.bOk = UI.YaziNokta(bi, 270, 66, "▲", 30, H("#47ff7a"), TextAnchor.MiddleLeft, true);
             b.bDegisim = UI.YaziNokta(bi, 14, 104, "", 14, H("#6fdc8c"), TextAnchor.MiddleLeft);
@@ -125,7 +140,7 @@ namespace BorsaciPanigi
                 UI.YaziNokta(nr, 6, 24, "Yeni gönderi:", 11, Color.white, TextAnchor.UpperLeft);
                 b.pcTaslak[i] = UI.YaziNokta(nr, 6, 42, "CEO KAÇTI!!!", 12, H("#ffef7a"), TextAnchor.UpperLeft, true);
                 UI.YaziNokta(nr, 6, 66, "[GÖNDER] için", 10, Color.white, TextAnchor.UpperLeft);
-                UI.YaziNokta(nr, 6, 78, "klavyeye vur", 10, Color.white, TextAnchor.UpperLeft);
+                UI.YaziNokta(nr, 6, 78, "bilgisayara geç", 10, Color.white, TextAnchor.UpperLeft);
             }
 
             // --- Terminal 128x128 ---
@@ -204,7 +219,20 @@ namespace BorsaciPanigi
             b.kapiSiluet.texture = siluetDoku;
             siluetBlur = -1; zaman = 0;
             PosterCiz();
+            // Bilgisayar ekranındaki ipucu yazıları (sahnede ayrı alanı yok, yazısından bulunur): biri yazarken "YAZILIYOR..."
+            for (int i = 0; i < pcIpucu.Length && i < b.pcNormal.Length; i++)
+            {
+                pcIpucu[i] = null;
+                if (b.pcNormal[i] == null) continue;
+                foreach (var t in b.pcNormal[i].GetComponentsInChildren<Text>(true))
+                {
+                    if (t.text == "[GÖNDER] için") pcIpucu[i] = t;
+                    else if (t.text == "klavyeye vur") t.text = "bilgisayara geç";
+                }
+            }
         }
+
+        static readonly Text[] pcIpucu = new Text[3];
 
         /// <summary>Şirkete özel yazılar: bölüm seçilince çağrılır. Eski sahnede eksik olanlar atlanır.</summary>
         public static void SirketYaz(BolumVerisi b)
@@ -326,8 +354,9 @@ namespace BorsaciPanigi
             for (int i = 0; i < 4; i++) g.Dortgen(4, 30 + i * 24, 248, 20, H("#101010"));
             float kalan = A.sure - o.gecen;
             bool yan = Mathf.FloorToInt(t * 2) % 2 == 0;
-            string durum = !o.elektrik ? "-----" : kalan > 60 ? "ZAMANINDA" : yan ? "SON ÇAĞRI" : "";
-            Yaz(B.panoSatir[0], $"BAHAMALAR K7 {ZamanYaz(kalan)} {durum}");
+            // Bahamalar uçağı mesai bitince kalkar: son saatte "son çağrı"
+            string durum = !o.elektrik ? "-----" : kalan > SAAT_SANIYE ? "ZAMANINDA" : yan ? "SON ÇAĞRI" : "";
+            Yaz(B.panoSatir[0], $"BAHAMALAR K7 {BitisSaati(A.sure)} {durum}");
             Yaz(B.panoSatir[1], "ZÜRİH     K3 İPTAL");
             Yaz(B.panoSatir[2], "CAYMAN    K5 RÖTAR");
             Yaz(B.panoSatir[3], "MONAKO    K2 BİNİŞ");
@@ -345,7 +374,7 @@ namespace BorsaciPanigi
             var g = B.borsaSekil;
             g.Temizle();
             g.Dortgen(0, 0, 512, 28, H("#0c2a14"));
-            B.bSaat.text = "MESAİ " + ZamanYaz(A.sure - o.gecen);
+            B.bSaat.text = "SAAT " + MesaiSaati(o.gecen, A.sure);
             B.bFiyat.text = "$" + F2(o.gFiyat); B.bFiyat.color = renk;
             B.bOk.text = durdu ? "■" : s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■"; B.bOk.color = renk;
             float fark = o.gFiyat - A.baslangicFiyat;
@@ -436,7 +465,9 @@ namespace BorsaciPanigi
                 g.Dortgen(0, 0, 128, 128, H("#0b2a8a"));
                 g.Dortgen(0, 0, 128, 16, H("#c0c0c0"));
                 g.Dortgen(6, 96, 116, 14, H("#333333"));
-                g.Dortgen(8, 98, 112f * p.yumruk / A.yumrukGereken, 10, H("#4cff7a"));
+                // Biri yazıyorsa çubuk dolup boşalır (yazma göstergesi)
+                if (p.mesgul) g.Dortgen(8, 98, 112f * Mathf.PingPong(Time.unscaledTime * 0.8f, 1), 10, H("#4cff7a"));
+                if (pcIpucu[i] != null) pcIpucu[i].text = p.mesgul ? "YAZILIYOR..." : "[GÖNDER] için";
             }
         }
 

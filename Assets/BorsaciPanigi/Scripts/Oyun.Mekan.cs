@@ -324,17 +324,10 @@ namespace BorsaciPanigi
                         : Sec(new[] { "Rutin denetim. Herkes yerinde kalsın.", "Kimse kıpırdamasın, kayıtlara bakıyorum.", "Bu ofiste bir tuhaflık var..." });
                 }
                 Ses.Klink();
-                if (OturmaBolumu && !mf.hizli && !oyun.elektrik)
+                if (OturmaBolumu && !mf.hizli)
                 {
-                    // Karanlıkta masasında olmayan stajyer: mesai orada biter (online: ayakta kalan biri bile yeter)
-                    soz = Seslen("Karanlıkta ayakta ne arıyorsun sen?! Bu mesai burada biter!", mf.hedef);
-                    Hud.Altyazi(soz, "MÜFETTİŞ", 3); Konusma.Konus(soz, 0.95f);
-                    oyun.karanliktaYakalandi = true;
-                    Zamanla(() => { if (oyun.durum == "oyun") OyunBitti(false, "mesai"); }, 1.5f);
-                }
-                else if (OturmaBolumu && !mf.hizli)
-                {
-                    // Işıklar açık: kötü niyet sayılmaz ama masasında değil, bir şüphe
+                    // Masasında değil: mesai bitmez, bir şüphe (ceza) yazılır; karanlıkta da aynı (sözü farklı)
+                    if (!oyun.elektrik) soz = Sec(new[] { "Karanlıkta ayakta ne arıyorsun sen?! Rapora yazıyorum!", "Elektrik yokken masanda olacaksın! Bu deftere geçti." });
                     MufettisYakaladi(Seslen(soz, mf.hedef), 1, mf.hedef);
                     mf.yakaladi = false;   // ziyaretin geri kalanında sabotajı yine görsün
                 }

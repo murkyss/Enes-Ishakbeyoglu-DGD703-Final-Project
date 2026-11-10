@@ -23,6 +23,7 @@ namespace BorsaciPanigi
                 b.no = 2; b.sirket = "Patiköy.com"; b.unvan = "PATİKÖY.COM A.Ş."; b.kod = "PTKY"; b.yil = "2000";
                 b.kapi = "PATİKÖY.COM"; b.kapiAlt = "GİRİŞİM OFİSİ"; b.ag = "PATİ-NET 2000";
                 b.belgeRengi = new Color(0.98f, 0.84f, 0.88f);
+                b.ayar.sure = 162f;   // mesai 16:30'da biter (Ekranlar.SAAT_SANIYE)
                 b.ayar.botYukselis = 0.28f; b.ayar.odulEtki = 2f; b.ayar.odulIlk = new Vector2(30, 42); b.ayar.odulAralik = new Vector2(28, 40);
                 b.mekan = MekanTur.Garaj; b.kural = BolumKurali.ModemKopmasi;
                 b.gorev = GorevTur.SahteHaber; b.gorevHedef = 4;
@@ -67,6 +68,7 @@ namespace BorsaciPanigi
                 b.belgeRengi = new Color(0.8f, 0.88f, 0.96f);
                 b.ayar.etkiDamacana = 3f; b.ayar.kesintiOlasilik = 0.9f; b.ayar.damacanaGelis = 14f;
                 b.ayar.kirmiziAlt = 1.3f;
+                b.ayar.sure = 198f;   // zor bölüm, fazladan zaman: mesai 17:30'da biter
                 b.sahne = Kampanya.AtlasSahnesi; b.mekan = MekanTur.KontrolOdasi; b.kural = BolumKurali.PlanliKesinti;
                 b.gorev = GorevTur.SunucuIslat; b.gorevHedef = 3;
                 b.faksGonderen = "+41 44 ••• · ZÜRİH, BİR KASA DAİRESİ";
@@ -109,7 +111,7 @@ namespace BorsaciPanigi
                 b.no = 4; b.sirket = "Firar Havayolları"; b.unvan = "FİRAR HAVAYOLLARI A.Ş."; b.kod = "FRAR"; b.yil = "2001";
                 b.kapi = "FİRAR HAVAYOLLARI"; b.kapiAlt = "YÖNETİM KATI"; b.ag = "FİRAR-NET";
                 b.belgeRengi = new Color(0.96f, 0.9f, 0.7f);
-                b.ayar.sure = 150f; b.ayar.botYukselis = 0.25f;
+                b.ayar.sure = 216f; b.ayar.botYukselis = 0.25f;   // en zor bölüm, en uzun mesai: 18:00'de biter (uçak kalkıyor)
                 b.ayar.mufettisIlk = new Vector2(14, 20); b.ayar.mufettisAralik = new Vector2(24, 34);
                 b.sahne = Kampanya.AtlasSahnesi; b.mekan = MekanTur.Havalimani; b.kural = BolumKurali.Devriye;
                 b.gorev = GorevTur.AlarmsizBitir; b.gorevHedef = 0;

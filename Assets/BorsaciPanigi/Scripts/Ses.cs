@@ -362,6 +362,7 @@ namespace BorsaciPanigi
             }
             muzikK = Dongu(kok, mz);
             muzikK.Stop();
+            OyunMuzigi.Kur(kok);
             miriltiK = Dongu(kok, klipler["ortamMirilti"]);
             ortamK = new AudioSource[4];
             for (int i = 0; i < ortamK.Length; i++) { ortamK[i] = kok.AddComponent<AudioSource>(); ortamK[i].playOnAwake = false; ortamK[i].spatialBlend = 0; }
@@ -395,9 +396,12 @@ namespace BorsaciPanigi
         public static void Guncelle(float dt)
         {
             if (tek == null) return;
+            OyunMuzigi.Guncelle(dt, muzikSes);
+            // Oyun müziği çalarken alarmı müziğin gerilim katmanı duyurur: siren susar (müzik kapalıysa siren çalar)
+            float sir = OyunMuzigi.SireninYerinde ? 0 : sirHedef;
             // Floresan uğultusu ofis sesleriyle birlikte ayarlanır; siren ve telefon zili oyun uyarısıdır, yalnızca genel sesle kısılır
             ugultuK.volume += (ugHedef * ortamSes - ugultuK.volume) * (1 - Mathf.Exp(-dt / 0.05f));
-            sirenK.volume += (sirHedef - sirenK.volume) * (1 - Mathf.Exp(-dt / 0.08f));
+            sirenK.volume += (sir - sirenK.volume) * (1 - Mathf.Exp(-dt / 0.08f));
             zilK.volume += (zilHedef - zilK.volume) * (1 - Mathf.Exp(-dt / 0.01f));
             miriltiK.volume += (miriltiHedef * MIRILTI * ortamSes - miriltiK.volume) * (1 - Mathf.Exp(-dt / 0.8f));
             OrtamCal();
@@ -462,6 +466,8 @@ namespace BorsaciPanigi
         /// <summary>Menü müziğinin seviyesi: 1 menülerde, kısık (0.5) faksta, 0 oyunda.</summary>
         public static void Muzik(float seviye) => muzikHedef = seviye;
         public static bool MuzikCaliyor => muzikK != null && muzikK.isPlaying && muzikK.volume > 0.01f;
+        /// <summary>Test için: alarm sireninin şimdiki sesi.</summary>
+        public static float SirenSes => sirenK != null ? sirenK.volume : 0;
 
         static void Cal(string ad, float hacim = 1)
         {

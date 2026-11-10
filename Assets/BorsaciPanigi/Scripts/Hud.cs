@@ -584,7 +584,7 @@ namespace BorsaciPanigi
             Yaz("sema.d.mekan", MEKAN_AD[Mathf.Clamp((int)b.mekan, 0, 3)]);
             Yaz("sema.d.unvan", b.unvan);
             Yaz("sema.d.kod", b.kod); Yaz("sema.d.yil", b.yil);
-            Yaz("sema.d.mesai", Ekranlar.ZamanYaz(A.sure)); Yaz("sema.d.fiyat", "$" + Mathf.RoundToInt(A.baslangicFiyat));
+            Yaz("sema.d.mesai", Ekranlar.MesaiAraligi(A.sure)); Yaz("sema.d.fiyat", "$" + Mathf.RoundToInt(A.baslangicFiyat));
             var (ikon, baslik, metin) = KuralBilgi(b);
             Yaz("sema.d.ikon", ikon); Yaz("sema.d.kuralBaslik", baslik); Yaz("sema.d.kuralMetin", metin);
             Ac("sema.d.yeni", b.kural != BolumKurali.Yok);
@@ -599,7 +599,7 @@ namespace BorsaciPanigi
             }
             int[] risk =
             {
-                Mathf.Clamp(Mathf.RoundToInt(3 + (1.5f - A.kirmiziAlt) / 0.25f + (5 - A.alarmSure) / 2f), 1, 5),
+                Mathf.Clamp(Mathf.RoundToInt(3 + (1.5f - A.kirmiziAlt) / 0.25f + (4 - A.alarmSure) / 2f), 1, 5),
                 Mathf.Clamp(Mathf.RoundToInt(3 + (35 - (A.mufettisAralik.x + A.mufettisAralik.y) / 2) / 8f) + (b.kural == BolumKurali.Devriye ? 1 : 0), 1, 5),
                 Mathf.Clamp(Mathf.RoundToInt(3 + (18 - A.damacanaGelis) / 4f), 1, 5),
             };
@@ -687,11 +687,11 @@ namespace BorsaciPanigi
                 satirlar.Add((ikon, $"<b>{baslik.ToUpper(TR)}:</b> {metin}", $"<b>{baslik.ToUpper(TR)}:</b>"));
             }
             satirlar.Add(("▼", $"{b.kod}'yi <b>${Mathf.RoundToInt(A.baslangicFiyat)} → $0</b> indir. Sarı bölge: düşüş {F2(A.sariAlt)}–{F2(A.kirmiziAlt)} $/sn.", null));
-            satirlar.Add(("!", $"Kırmızıda <b>{Mathf.RoundToInt(A.alarmSure)} sn</b> kalırsan Mali Polis baskını. Kırmızı telefon {Mathf.RoundToInt(A.telefonBekleme * Market.TelefonCarpan)} sn'de bir." +
+            satirlar.Add(("!", $"Kırmızıda kısa uyarıdan sonra <b>{Mathf.RoundToInt(A.alarmSure)} sn</b> kalırsan Mali Polis baskını. Kırmızı telefon {Mathf.RoundToInt(A.telefonBekleme * Market.TelefonCarpan)} sn'de bir." +
                 (A.devreKesiciSure > 0 && A.devreKesiciHak > 0 ? $" İlk kırmızıda işlemler {Mathf.RoundToInt(A.devreKesiciSure)} sn durur." : ""), null));
             satirlar.Add(("◉", $"Müfettiş her görüşte bir SPK tedbiri; <b>{A.supheMax}. şüphede işlem yasağı.</b>", null));
             Yaz("faks.t.basSol", "Bugünün kuralları");
-            Yaz("faks.t.basSag", "Mesai " + Ekranlar.ZamanYaz(A.sure));
+            Yaz("faks.t.basSag", "Mesai " + Ekranlar.MesaiAraligi(A.sure));
 
             float ust = -taban["faks.t.s0"].y - tabanBoy["faks.t.s0"].y / 2; // ilk satırın tablo içindeki üstü
             float minH = tabanBoy["faks.t.s0"].y;
@@ -771,11 +771,11 @@ namespace BorsaciPanigi
             bool online = Oyun.O != null && Oyun.O.agVardiya;
             Yaz("dur.bar1", online ? "■ MOLA" : "■ DURAKLATILDI");
             Yaz("dur.bar2", online ? $"{b.kod} — VARDİYA SÜRÜYOR" : $"{b.kod} — İŞLEMLER BEKLEMEDE");
-            int sn = 17 * 3600 + 57 * 60 + Mathf.FloorToInt(o.gecen);
+            int sn = Mathf.FloorToInt(Ekranlar.MesaiDakika(o.gecen, A.sure) * 60);
             Yaz("dur.bar3", $"{sn / 3600:00}:{sn / 60 % 60:00}:{sn % 60:00}");
             Yaz("dur.h1", $"{b.kod} — ANLIK DURUM");
             Yaz("dur.h2", "YILDIZLAR");
-            string[] ad = { "Hisse", "Bölge", "Kalan mesai", "Müfettiş şüphesi", "SPK tedbiri", "Devre kesici hakkı",
+            string[] ad = { "Hisse", "Bölge", "Mesai saati", "Müfettiş şüphesi", "SPK tedbiri", "Devre kesici hakkı",
                 "★ $0'a indir", $"★★ Sarıda %{A.yildizSari}", $"★★★ {GorevKisa(b)}" };
             int oran = Mathf.RoundToInt(100 * o.ist.sari / Mathf.Max(1, o.gecen));
             int dolu = Mathf.Clamp(Mathf.RoundToInt(10 * (1 - o.gFiyat / Mathf.Max(1, A.baslangicFiyat))), 0, 10);
@@ -783,7 +783,7 @@ namespace BorsaciPanigi
             {
                 $"${F2(o.gFiyat)} {(s > 0.05f ? "▼" : s < -0.05f ? "▲" : "■")}",
                 $"<color={Ekranlar.BOLGE_RENK[bolge]}>{Ekranlar.BOLGE_AD[bolge]}</color>",
-                Ekranlar.ZamanYaz(A.sure - o.gecen),
+                $"{Ekranlar.MesaiSaati(o.gecen, A.sure)} → {Ekranlar.BitisSaati(A.sure)}",
                 $"<color=#ff5555>{new string('●', o.supheler)}{new string('○', Mathf.Max(0, A.supheMax - o.supheler))}</color>",
                 o.supheler > 0 ? o.Tedbir : "—",
                 o.devreHak.ToString(),

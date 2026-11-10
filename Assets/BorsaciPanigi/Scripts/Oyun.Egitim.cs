@@ -37,11 +37,11 @@ namespace BorsaciPanigi
                 tamam = () => (oyun.elde != null && oyun.elde.tip == "kutu") || oyun.ist.dosya > 0 },
             new EgitimAdimi { baslik = "Öğütücüye at", ok = null, metin = $"Kâğıt öğütücüye götür, {Tu("E")} ile at. Her dosya hisseyi biraz düşürür.",
                 tamam = () => oyun.ist.dosya > 0 },
-            new EgitimAdimi { baslik = "Sahte haber bas", ok = null, metin = $"Bir bilgisayara bak, {Tu("Sol tık")} ile klavyeyi yumrukla. {A.yumrukGereken}. vuruşta haber yayılır.",
+            new EgitimAdimi { baslik = "Sahte haber bas", ok = null, metin = $"Bir bilgisayara bak, {Tu("E")} ile geç ve ekrandaki işi bitir: ne kadar iyi yaparsan haber o kadar yayılır. {Tu("Esc")} kalkar.",
                 tamam = () => oyun.ist.haber > 0 },
             new EgitimAdimi { baslik = "Sarı bölgede kal", ok = "pager", metin = "İbre SARI bölgedeyken hisse kontrollü düşer. Yeşil fazla yavaş, kırmızı fazla hızlı.",
                 tamam = () => egitimSari > 2 || egitimT > 14 },
-            new EgitimAdimi { baslik = "Frene bas", ok = null, metin = $"Kırmızıda alarm çalar. Çalan kırmızı telefonu {Tu("E")} ile aç ya da terminalden geri alım yap.",
+            new EgitimAdimi { baslik = "Frene bas", ok = null, metin = $"Kırmızıda alarm çalar. Çalan kırmızı telefonu {Tu("E")} ile aç, arayana {Tu("1")}{Tu("2")}{Tu("3")} ile doğru cevabı ver. Ya da terminalden geri alım yap.",
                 tamam = () => egitimT > 9 || oyun.ist.telefon > 0 || oyun.terminalBekle > 0 },
             new EgitimAdimi { baslik = "Müfettişe dikkat", ok = "suphe", metin = $"Müfettiş camdan bakar. Elinde dosya ya da damacana görürse şüphe yazar; {A.supheMax}. şüphede oyun biter.",
                 tamam = () => egitimT > 9 },
@@ -62,7 +62,7 @@ namespace BorsaciPanigi
                 metin = $"Müfettiş içerideyken kalkamazsın; gidince kendiliğinden kalkarsın. Şimdi {Tu("W")} ile yürü.",
                 tamam = () => !oyun.oturuyor || egitimT > 25 },
             new EgitimAdimi { baslik = "Ayak seslerini dinle", ok = null,
-                metin = "Sağda AYAK SESLERİ yazınca boş sandalyeye koş. Karanlıkta ayakta yakalanırsan mesai biter.",
+                metin = "Sağda AYAK SESLERİ yazınca boş sandalyeye koş. Ayakta yakalanırsan (karanlıkta da) şüphe yazar.",
                 tamam = () => egitimT > 9 },
         };
 

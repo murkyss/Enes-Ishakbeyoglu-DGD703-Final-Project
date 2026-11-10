@@ -173,6 +173,7 @@ namespace BorsaciPanigi
         }
 
         // ---------- Sabotaj ve frenler ----------
+        /// <summary>Eski klavye yumruğu (trailer çekimi kullanır). Oyunda bilgisayar minigame'i açar: PcBasla (Oyun.Manipulasyon.cs).</summary>
         void Yumrukla(int i)
         {
             var p = oyun.pc[i];
@@ -192,25 +193,6 @@ namespace BorsaciPanigi
                 Ses.Bip(660); Zamanla(() => Ses.Bip(990), 0.12f);
                 Hud.Altyazi(Sec(Bolum.haberSatirlari), "", 3);
             }
-        }
-
-        void TelefonAc()
-        {
-            if (!oyun.telefonCaliyor)
-            {
-                Hud.Altyazi(oyun.telefonBekle > 0 ? $"Hat sessiz. Yatırımcılar {Mathf.CeilToInt(oyun.telefonBekle)} sn sonra yine arayabilir." : "Telefon çalmıyor. Yatırımcılar alarm anında arar.", "", 2);
-                return;
-            }
-            oyun.telefonCaliyor = false;
-            oyun.alarmdaAcildi = true;
-            oyun.telefonBekle = A.telefonBekleme * Market.TelefonCarpan;   // kırmızı hat: 30 sn
-            if (oyun.m > 0) oyun.m *= A.telefonCarpan;
-            oyun.ist.telefon++;
-            Ses.Ahize();
-            string soz = Sec(Bolum.telefonYalanlari);
-            Hud.Altyazi(soz, "SEN", 3.5f);
-            Konusma.Konus(soz, 1.3f);
-            Hud.Bildir("✔ YATIRIMCI SAKİNLEŞTİ");
         }
 
         void GeriAlim()

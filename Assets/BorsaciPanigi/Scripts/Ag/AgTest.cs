@@ -215,7 +215,7 @@ namespace BorsaciPanigi
             yield return Bekle(() => od.elektrik && !od.sikisik && od.ist.haber >= 1 && od.terminalBekle > 0 && od.raflar.Any(r => r.bekle > 0), 40);
             Kontrol(od.elektrik, "katılımcı şarteli kaldırdı (kurucuda elektrik geldi)");
             Kontrol(!od.sikisik, $"katılımcı anahtarla öğütücüyü tamir etti (tamir {od.tamir})");
-            Kontrol(od.ist.haber >= 1, $"katılımcı klavyeyi yumruklayıp sahte haber bastı (haber {od.ist.haber})");
+            Kontrol(od.ist.haber >= 1, $"katılımcı bilgisayarda minigame oynayıp sahte haber bastı (haber {od.ist.haber})");
             Kontrol(od.terminalBekle > 0, "katılımcı terminalden geri alım yaptı");
             Kontrol(od.raflar.Any(r => r.bekle > 0), "katılımcı sunucu kabinini tekmeledi");
             yield return Bekle(() => od.ist.telefon >= 1, 5);
@@ -249,7 +249,7 @@ namespace BorsaciPanigi
                 Oyun.O.TestSupheSifirla();
                 int flas0 = AgOlay.yerelGoruldu;
                 // Katılımcı elinde kaçak eşyayla ayakta bekler; kurucu oturur ve müfettişi çağırır.
-                // Önce ışıklar yanmalı (damacana şarteli attırmış olabilir; karanlıkta ayakta yakalanan mesaiyi bitirir)
+                // Önce ışıklar yanmalı (damacana şarteli attırmış olabilir; karanlıkta ayakta yakalanan ceza alır)
                 // ve önceki ziyaret (karanlıkta fenerle gelen müfettiş) bitmeli.
                 yield return new WaitForSecondsRealtime(1.5f);   // damacananın şartel gecikmesi (0,7 sn) geçsin
                 yield return Bekle(() => Oyun.O.TestTutuyor(kid) && od.elektrik && od.mufettis.faz == "yok", 30);
@@ -350,9 +350,14 @@ namespace BorsaciPanigi
             yield return Bekle(() => !o.sikisik, 5);
             Kontrol(!o.sikisik, "anahtarla öğütücüyü tamir ettim");
             int haber = o.ist.haber;
-            for (int i = 0; i < 6; i++) { Oyun.O.TestEylem(SabitTur.Bilgisayar, 0, true); yield return new WaitForSecondsRealtime(0.15f); }
+            // Bilgisayar: istek kurucuya gider, kurucu bilgisayarı bana verir, minigame bende açılır; sonucu kurucuya döner
+            Oyun.O.TestPcAc(0);
+            yield return Bekle(() => Oyun.O.MiniAcik, 5);
+            Kontrol(Oyun.O.MiniAcik && o.pc[0].mesgul, $"bilgisayara geçtim: minigame bende açıldı ({Oyun.O.mini?.tur}), aynada bilgisayar meşgul");
+            Oyun.O.TestMiniBitir(0.9f, "TEST MANŞETİ");
             yield return Bekle(() => o.ist.haber > haber, 5);
-            Kontrol(o.ist.haber > haber, $"klavyeyi yumrukladım: sahte haber yayıldı (son bildirim: {AgOlay.sonBildir})");
+            Kontrol(o.ist.haber > haber && o.pc[0].manset == "TEST MANŞETİ" && !o.pc[0].mesgul,
+                $"minigame'i bitirdim: sahte haber yayıldı, manşet aynada (son bildirim: {AgOlay.sonBildir})");
             Oyun.O.TestEylem(SabitTur.Terminal);
             yield return Bekle(() => o.terminalBekle > 0, 5);
             Kontrol(o.terminalBekle > 0, "terminalden geri alım yaptım (bekleme aynada)");
@@ -360,8 +365,12 @@ namespace BorsaciPanigi
             yield return Bekle(() => AgOlay.sonBildir.Contains("TEKMELENDİ"), 5);
             Kontrol(AgOlay.sonBildir.Contains("TEKMELENDİ"), "sunucuyu tekmeledim (bildirim geldi)");
             Oyun.O.TestEylem(SabitTur.Telefon);
-            yield return Bekle(() => o.ist.telefon >= 1, 5);
-            Kontrol(o.ist.telefon >= 1 && !o.telefonCaliyor, "kırmızı telefonu açtım (aynada çalmıyor)");
+            yield return Bekle(() => o.ist.telefon >= 1 && Oyun.O.CagriAcik, 5);
+            Kontrol(o.ist.telefon >= 1 && !o.telefonCaliyor && Oyun.O.CagriAcik && o.hatKalan > 0,
+                "kırmızı telefonu açtım: arama kartı bende, hat aynada açık (polis sayacı durdu)");
+            Oyun.O.TestCevap(iyi: true);
+            yield return Bekle(() => o.hatKalan <= 0, 5);
+            Kontrol(o.hatKalan <= 0 && !Oyun.O.CagriAcik, $"yatırımcıya cevap verdim: hat kapandı (son bildirim: {AgOlay.sonBildir})");
 
             // ---- 5. adım: eşyalar kurucuda; al, öğüt, fırlat, damacanayı boşalt ----
             yield return Bekle(() => Oyun.O.TestEsyaSayisi("kutu") > 0 && Oyun.O.TestEsyaSayisi("damacana") > 0, 15);
@@ -418,7 +427,7 @@ namespace BorsaciPanigi
             // ---- 6. adım: müfettiş beni görür, takip eder, oturunca vazgeçer ----
             if (Oyun.O.Bolum.kural == BolumKurali.Devriye)
             {
-                // Damacana şarteli 0,7 sn sonra attırabilir: bekle, attıysa ışıkları aç (karanlıkta ayakta yakalanmak mesaiyi bitirir)
+                // Damacana şarteli 0,7 sn sonra attırabilir: bekle, attıysa ışıkları aç (karanlıkta ayakta yakalanmak ceza yazar)
                 yield return new WaitForSecondsRealtime(1.5f);
                 if (!o.elektrik) { Oyun.O.TestEylem(SabitTur.Sartel); yield return Bekle(() => o.elektrik, 5); }
                 Kontrol(o.elektrik, "ışıklar açık");

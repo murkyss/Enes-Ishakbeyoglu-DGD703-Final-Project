@@ -56,7 +56,7 @@ namespace BorsaciPanigi
                 if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) mv -= ileri;
                 if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) mv += sag;
                 if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) mv -= sag;
-                if (yerelMenu) mv = Vector3.zero;   // online: kendi menün açıkken yürünmez (oyun sürer)
+                if (yerelMenu || Mesgul) mv = Vector3.zero;   // online: kendi menün açıkken yürünmez (oyun sürer); bilgisayarda ya da telefonda da
                 if (oyun.oturuyor)
                 {
                     if (mv.sqrMagnitude > 0) KalkmayaCalis();   // müfettiş gidene kadar kalkılmaz
@@ -177,7 +177,7 @@ namespace BorsaciPanigi
             }
             // telefon ahizesi çalarken titrer
             float zt = oyun.telefonCaliyor && Zaman.t % 3 < 1.4f ? Mathf.Sin(t * 60) * 0.012f : 0;
-            ahize.localPosition = ahizeTaban + Vector3.right * zt;
+            ahize.localPosition = ahizeTaban + Vector3.right * zt + (oyun.hatKalan > 0 ? Vector3.up * 0.09f : Vector3.zero);   // hat açıkken ahize kalkık
             // öğütücü ışığı
             Boya(ogutucuLedi, !guc ? new Color(0.1f, 0.1f, 0.1f)
                 : oyun.sikisik ? (Mathf.FloorToInt(t * 4) % 2 == 1 ? new Color(1, 0.1f, 0.05f) : new Color(0.3f, 0.05f, 0.05f))

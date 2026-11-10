@@ -25,13 +25,13 @@ MonoBehaviour:
   mekan: 1
   kural: 1
   ayar:
-    sure: 180
+    sure: 162
     baslangicFiyat: 100
     botYukselis: 0.28
     yarilanma: 8
     sariAlt: 0.35
     kirmiziAlt: 1.5
-    alarmSure: 5
+    alarmSure: 4
     etkiDosya: 0.6
     etkiHaber: 1
     etkiDamacana: 2.4
@@ -54,7 +54,7 @@ MonoBehaviour:
     mufettisIlk: {x: 22, y: 32}
     mufettisAralik: {x: 28, y: 42}
     supheMax: 3
-    devreKesiciSure: 8
+    devreKesiciSure: 5
     devreKesiciHak: 1
     brutTakasCarpan: 2
     tekFiyatAralik: 10

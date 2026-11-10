@@ -56,13 +56,13 @@ namespace BorsaciPanigi
             var o = oyun;
             a.F(ref o.gecen); a.F(ref o.fiyat); a.F(ref o.m); a.F(ref o.odul); a.F(ref o.surukleme); a.F(ref o.botlar);
             a.F(ref o.gFiyat); a.F(ref o.gHiz); a.F(ref o.tekFiyatT); a.F(ref o.durdurma); a.I(ref o.devreHak);
-            a.B(ref o.alarm); a.F(ref o.alarmSayac); a.B(ref o.telefonCaliyor); a.F(ref o.telefonBekle); a.B(ref o.alarmdaAcildi);
+            a.B(ref o.alarm); a.F(ref o.alarmSayac); a.F(ref o.sinirT); a.B(ref o.telefonCaliyor); a.F(ref o.telefonBekle); a.B(ref o.alarmdaAcildi); a.F(ref o.hatKalan);
             a.F(ref o.terminalBekle); a.B(ref o.elektrik);
             a.I(ref o.kesintiSira); a.F(ref o.kesintiKalan); a.B(ref o.kesintiKesti);
             a.F(ref o.modemKopuk); a.F(ref o.modemBekle); a.F(ref o.modemSonraki); a.S(ref o.uyari);
             a.B(ref o.sikisik); a.I(ref o.tamir); a.I(ref o.supheler); a.F(ref o.tvAcik); a.F(ref o.damacanaSayac); a.F(ref o.odulSonraki);
             a.F(ref o.sallanti); a.F(ref o.flas); a.F(ref o.isikTitreme); a.F(ref o.sonSabotaj);
-            a.B(ref o.karanliktaYakalandi); a.B(ref o.karanlikGeldi);
+            a.B(ref o.karanlikGeldi);
             var s = o.ist;
             a.I(ref s.dosya); a.I(ref s.haber); a.I(ref s.damacana); a.I(ref s.alarm); a.I(ref s.telefon); a.I(ref s.devre); a.F(ref s.sari);
 
@@ -70,7 +70,7 @@ namespace BorsaciPanigi
             for (int i = 0; i < n; i++)
             {
                 var p = i < o.pc.Length ? o.pc[i] : new PcDurum();
-                a.F(ref p.bekle); a.F(ref p.zipla); a.I(ref p.yumruk); a.S(ref p.manset);
+                a.F(ref p.bekle); a.F(ref p.zipla); a.I(ref p.yumruk); a.S(ref p.manset); a.B(ref p.mesgul);
             }
             n = o.raflar.Length; a.I(ref n);
             for (int i = 0; i < n; i++)
@@ -163,15 +163,20 @@ namespace BorsaciPanigi
             if (!aynaGeldi) return;
             var o = oyun;
             o.gecen += dt;
-            o.m *= Mathf.Exp(-Mathf.Log(2) / A.yarilanma * dt);
-            o.odul *= Mathf.Exp(-dt * Mathf.Log(2) / 7f);
-            if (o.durdurma > 0) o.durdurma -= dt;
-            else
+            // Telefonda borsa donuk (kurucuda da): fiyat, çöküş hızı ve devre kesici bekler
+            if (o.hatKalan <= 0)
             {
-                o.fiyat = Mathf.Clamp(o.fiyat - o.Hiz(A) * dt, 0, 250);
-                if (!o.Tedbirli(1)) { o.gFiyat = o.fiyat; o.gHiz = o.Hiz(A); }
+                o.m *= Mathf.Exp(-Mathf.Log(2) / A.yarilanma * dt);
+                o.odul *= Mathf.Exp(-dt * Mathf.Log(2) / 7f);
+                if (o.durdurma > 0) o.durdurma -= dt;
+                else
+                {
+                    o.fiyat = Mathf.Clamp(o.fiyat - o.Hiz(A) * dt, 0, 250);
+                    if (!o.Tedbirli(1)) { o.gFiyat = o.fiyat; o.gHiz = o.Hiz(A); }
+                }
             }
-            if (o.alarm && o.durdurma <= 0) o.alarmSayac = Mathf.Max(0, o.alarmSayac - dt);
+            if (o.alarm && o.durdurma <= 0 && o.hatKalan <= 0) o.alarmSayac = Mathf.Max(0, o.alarmSayac - dt);
+            o.hatKalan = Mathf.Max(0, o.hatKalan - dt);
             o.terminalBekle = Mathf.Max(0, o.terminalBekle - dt);
             o.telefonBekle = Mathf.Max(0, o.telefonBekle - dt);
             o.tvAcik = Mathf.Max(0, o.tvAcik - dt);
@@ -183,7 +188,7 @@ namespace BorsaciPanigi
             o.mufettis.t += dt;
 
             // Döngü sesleri durumdan
-            Ses.Siren(o.alarm && o.durdurma <= 0);
+            Ses.Siren(o.alarm && o.durdurma <= 0 && o.hatKalan <= 0);
             Ses.Zil(o.telefonCaliyor);
             Ses.Ugultu(o.elektrik);
             SurekliEfektler(dt);

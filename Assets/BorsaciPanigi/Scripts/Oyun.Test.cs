@@ -267,6 +267,26 @@ namespace BorsaciPanigi
             DosyaNoktalariniDenetle();
             Not($"oyunda menu muzigi sustu={!Ses.MuzikCaliyor}");
             if (Ses.MuzikCaliyor) testHata++;
+            // Oyun müziği: bölümün parçası arka planda üretilir; yeşilde yalnızca sakin katman
+            int muzikOnce = Tercihler.muzik;
+            Tercihler.muzik = 100; Tercihler.Uygula();
+            for (float bk = 0; bk < 25 && !OyunMuzigi.Caliyor; bk += 0.25f) yield return Bekle(0.25f);
+            yield return Bekle(2.5f);
+            string ilkBolge = oyun.Bolge(A, oyun.gHiz);
+            Not($"oyun muzigi: caliyor={OyunMuzigi.Caliyor} bolge={ilkBolge} katmanlar={OyunMuzigi.KatmanYazi}");
+            // Mesai saati: 12:00'de başlar, 17:00'de biter; bölümün süresi bu beş saate yayılır
+            Not($"mesai saati: simdi={Ekranlar.MesaiSaati(oyun.gecen, A.sure)} bas={Ekranlar.MesaiSaati(0, A.sure)} yarim={Ekranlar.MesaiSaati(A.sure / 2, A.sure)} bit={Ekranlar.MesaiSaati(A.sure, A.sure)} pano={Hud.SaatAcik}");
+            if (Ekranlar.MesaiSaati(0, A.sure) != "12:00" || Ekranlar.MesaiSaati(A.sure / 2, A.sure) != "14:30" || Ekranlar.MesaiSaati(A.sure, A.sure) != "17:00" || !Hud.SaatAcik) testHata++;
+            // Bölüme göre mesai bitişi: zor son iki bölümde fazladan zaman (17:00, 16:30, 17:30, 18:00)
+            string bitisler = string.Join(" ", bolumler.Select(bv => Ekranlar.BitisSaati(bv.ayar.sure)));
+            Not($"bolum bitisleri: {bitisler}");
+            if (bitisler != "17:00 16:30 17:30 18:00") testHata++;
+            float gercekGecen = oyun.gecen;
+            oyun.gecen = A.sure * 0.95f;   // 16:45: son çeyrek, saat kırmızı yanar
+            yield return Bekle(0.2f);
+            yield return Foto("02j_saat_son_ceyrek");
+            oyun.gecen = gercekGecen;
+            if (!OyunMuzigi.Caliyor || OyunMuzigi.Katman(0) < 0.5f || OyunMuzigi.Katman(2) > 0.05f || (ilkBolge == "yesil" && OyunMuzigi.Katman(1) > 0.1f)) testHata++;
             // Ofis sesleri: oyunda hafif mırıltı; Ayarlar → Ofis sesleri 0'da susar
             float miriltiAcik = Ses.MiriltiSes;
             int eskiOfis = Tercihler.ofis;
@@ -304,22 +324,40 @@ namespace BorsaciPanigi
             // Alarm (devre kesici hakkı bitmiş)
             OyunuBaslat(); oyun.devreHak = 0; TestKonum(-1.2f, 3.5f, 0.2f, -0.1f);
             oyun.m = 3.2f;
+            // Önce kısa "sınır aşıldı" uyarısı (polis yok); sarıya dönülmezse doğrudan klasik Mali Polis bandı ve geri sayım
             yield return Bekle(1f);
-            Not($"alarm={oyun.alarm} telefon={oyun.telefonCaliyor} sayac={Ekranlar.F2(oyun.alarmSayac)}");
+            Not($"sinir uyarisi: alarm={oyun.alarm} sinirT={Ekranlar.F2(oyun.sinirT)} serit={Hud.SinirSeridiAcik} bant={Hud.PolisBandiAcik} muzik={OyunMuzigi.KatmanYazi}");
+            if (oyun.alarm || oyun.sinirT <= 0 || !Hud.SinirSeridiAcik || Hud.PolisBandiAcik) testHata++;
+            yield return Foto("03a_sinir_uyarisi");
+            yield return Bekle(A.sinirUyari);
+            Not($"alarm={oyun.alarm} telefon={oyun.telefonCaliyor} sayac={Ekranlar.F2(oyun.alarmSayac)} serit={Hud.SinirSeridiAcik} bant={Hud.PolisBandiAcik} muzik={OyunMuzigi.KatmanYazi} siren={Ekranlar.F2(Ses.SirenSes)}");
+            if (!oyun.alarm || Hud.SinirSeridiAcik || !Hud.PolisBandiAcik) testHata++;
+            // Müzik açıkken alarmı gerilim katmanı duyurur, siren susar
+            if (!OyunMuzigi.Caliyor || OyunMuzigi.Katman(2) < 0.5f || Ses.SirenSes > 0.005f) testHata++;
             yield return Foto("03_alarm");
+            // Müzik kapalıysa alarmı yine siren duyurur
+            Tercihler.muzik = 0; Tercihler.Uygula();
+            yield return Bekle(0.6f);
+            Not($"muzik kapali: siren={Ekranlar.F2(Ses.SirenSes)}");
+            if (Ses.SirenSes < 0.02f) testHata++;
+            Tercihler.muzik = muzikOnce; Tercihler.Uygula();
             TelefonAc();
+            TestCevap(iyi: true);   // arama kartı: Oyun.Manipulasyon.cs (ayrıntılı testi ManipulasyonTesti'nde)
             yield return Bekle(0.3f);
             Not($"telefon acildi: m={Ekranlar.F2(oyun.m)} alarm={oyun.alarm} bekleme={Ekranlar.F1(oyun.telefonBekle)}");
             // Telefon beklemesi: 45 sn dolmadan yeni alarmda çalmaz, bekleme alarm sürerken biterse çalar
-            oyun.m = 3.2f;
+            oyun.m = 3.2f; oyun.sinirT = A.sinirUyari;   // uyarıyı atla: doğrudan alarm
             yield return Bekle(0.6f);
             bool sustu = oyun.alarm && !oyun.telefonCaliyor;
             oyun.telefonBekle = 0.01f;
             yield return Bekle(0.3f);
             Not($"telefon beklemesi: yeni alarmda sustu={sustu} bekleme bitince caldi={oyun.telefonCaliyor} polis suresi={Ekranlar.F1(A.alarmSure)}");
-            if (!sustu || !oyun.telefonCaliyor || A.alarmSure != 5) testHata++;
+            if (!sustu || !oyun.telefonCaliyor || A.alarmSure != 4) testHata++;
             oyun.m = 0.5f;
             yield return Bekle(0.3f);
+
+            // Sahte haber minigame'leri ve kırmızı hattaki yatırımcı aramaları
+            yield return ManipulasyonTesti();
 
             // Damacana + elektrik kesintisi + el feneri
             OyunuBaslat(); TestKonum(8.3f, -0.3f, -1.2f, 0);
@@ -468,7 +506,7 @@ namespace BorsaciPanigi
             if (Market.SonKazanc < Market.YILDIZ_ODUL[0]) testHata++;
 
             // Polis baskını (devre kesici hakkı bitmiş)
-            OyunuBaslat(); oyun.devreHak = 0; oyun.m = 4;
+            OyunuBaslat(); oyun.devreHak = 0; oyun.m = 4; oyun.sinirT = A.sinirUyari;
             yield return Bekle(0.5f);
             oyun.alarmSayac = 0.05f;
             yield return Bekle(0.6f);
@@ -645,9 +683,9 @@ namespace BorsaciPanigi
             yield return Foto("26b_mufettis_yuruyor");
             yield return Bekle(A.kesintiSure);
             Not($"kesinti sonrasi: elektrik={oyun.elektrik}");
-            // Karanlıkta fenerle giren müfettiş oyuncuyu ayakta gördü: mesai biter (kayıp)
-            Not($"karanlikta ayakta yakalandi: durum={oyun.durum} yakalandi={oyun.karanliktaYakalandi}");
-            if (oyun.durum == "oyun" || !oyun.karanliktaYakalandi) testHata++;
+            // Karanlıkta fenerle giren müfettiş oyuncuyu ayakta gördü: mesai bitmez, bir şüphe (ceza) yazılır
+            Not($"karanlikta ayakta yakalandi: durum={oyun.durum} supheler={oyun.supheler}");
+            if (oyun.durum != "oyun" || oyun.supheler < 1) testHata++;
 
             // Firar: havalimanı ve devriye (müfettiş kapıdan girip kuzeye yürürken elinde dosya)
             BolumSec(fir); OyunuBaslat(); oyun.mufettis.sonraki = 999; oyun.odulSonraki = 999;

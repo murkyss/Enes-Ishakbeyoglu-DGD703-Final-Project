@@ -19,22 +19,24 @@
 | --- | --- |
 | WASD / Shift | yürü / koş |
 | Fare | bak |
-| E | al, kullan, telefonu aç |
-| Sol tık | fırlat, klavyeyi yumrukla, anahtarla vur |
+| E | al, kullan, bilgisayara geç, telefonu aç |
+| Sol tık | fırlat, anahtarla vur |
+| 1 / 2 / 3 ya da fare | telefonda yatırımcıya cevap (kart açıkken imleç serbest) |
 | Q | elindekini bırak |
 | F | el feneri |
 | M | ses aç/kapa |
-| Esc | duraklat (devam ya da ana menüye dön) |
+| Esc | duraklat (devam ya da ana menüye dön); bilgisayardayken kalk |
 
 ## Nasıl oynanır
 
-- **Sabotaj:** gizli dosyaları öğütücüye at, bilgisayarlarda klavyeyi yumruklayıp sahte haber bas,
+- **Sabotaj:** gizli dosyaları öğütücüye at, bilgisayarlarda sahte haber bas (minigame, aşağıda),
   damacanayı sunuculara fırlat (şartel atabilir).
-- **Fren:** alarm çalınca kırmızı telefonu aç; terminalden hisse geri alımı yap.
+- **Fren:** alarm çalınca kırmızı telefonu aç ve yatırımcıyı ikna et (aşağıda); terminalden hisse geri alımı yap.
 - **Kaos:** öğütücü sıkışır (İngiliz anahtarıyla vur), TV'den "ödül aldı" haberi çıkar,
   elektrik kesilir (sunucu odasındaki şartel), müfettiş buzlu camdan bakar (elinde kaçak eşya olmasın).
-- **Alarm:** kırmızıda 5 sn kalırsan Mali Polis basar. Kırmızı telefon çöküşü yavaşlatır ama 45 sn'de bir çalar.
-- **Devre kesici:** kırmızıya ilk girişte işlemler 8 sn durur (fiyat donar, mesai akar). Hak bitince kırmızı doğrudan alarm.
+- **Alarm:** kırmızıya girince önce üstte küçük bir "SINIR AŞILDI" şeridi çıkar (2,5 sn; sarıya dönersen bir şey olmaz).
+  Hâlâ kırmızıdaysan Mali Polis alarmı başlar (kırmızı bant ve geri sayım): 4 sn içinde yavaşlatmazsan basar. Kırmızı telefon çöküşü yavaşlatır ama 45 sn'de bir çalar.
+- **Devre kesici:** kırmızıya ilk girişte işlemler 5 sn durur (fiyat donar, mesai akar). Hak bitince kırmızı doğrudan alarm.
 - **SPK tedbirleri:** müfettiş her gördüğünde sıradaki tedbir gelir: brüt takas (geri alım yavaşlar),
   tek fiyat (ekranlar 10 sn'de bir güncellenir); 3. şüphe işlem yasağı, oyun biter.
 - **İçeri giren müfettiş:** 2. bölümden itibaren elektrik kesilince elinde fenerle, devriye bölümünde aralıklarla içeri girer
@@ -43,14 +45,58 @@
   sabotaj (yumruk, öğütme, kaçak fırlatma) görürse 2 şüphe yazar ve rapor için çıkışa koşar. Cam bölmelerin ardını göremez;
   fenerle görüşü dar ve kısadır. 2-4. bölümlerde müfettiş gelirken (sağda AYAK SESLERİ)
   boş bir masaya oturabilirsin (sandalyeye bak, E); o gidene kadar kalkılmaz, gidince kendiliğinden kalkarsın. Oturuyorsan kısa
-  bir tur atıp çıkar, ayaktaysan yarım dakika peşine düşüp hesap sorar (`Scripts/Oyun.Oturma.cs`). 2. bölümün başında kısa bir
+  bir tur atıp çıkar, ayaktaysan yarım dakika peşine düşüp hesap sorar ve bir şüphe yazar (karanlıkta da; mesai bitmez) (`Scripts/Oyun.Oturma.cs`). 2. bölümün başında kısa bir
   eğitim notu bunu anlatır ve sandalyede müfettiş beklemeden deneme oturuşu yaptırır; 1. bölümde oturma yok. Gizli dosyalar bir modelin içine doğmaz (doğmadan önce yer denetlenir). Pakette yürüme klibi olmadığından adımları koddan atılır (`Scripts/MufettisYuruyus.cs`).
   Fener açıkken sağ eliyle göğüs hizasında önünde tutar ve ışık bu fenerden çıkar.
+
+## Mesai saati
+
+Her bölüm **12:00'de başlar**; saat her bölümde aynı hızda akar (oyunda bir saat = 36 sn, `Ekranlar.SAAT_SANIYE`).
+Bitiş saatini bölümün süresi (`sure`) belirler; zor son iki bölümde fazladan zaman verilir:
+
+| Bölüm | Süre | Mesai |
+| --- | --- | --- |
+| İflas Holding | 180 sn | 12:00–17:00 |
+| Patiköy.com | 162 sn | 12:00–16:30 |
+| Kesintron | 198 sn | 12:00–17:30 |
+| Firar Havayolları | 216 sn | 12:00–18:00 (Bahamalar uçağı kalkıyor) |
+
+Sağ alt köşede saat panosu (duvar saati, dijital saat, "MESAİ BİTİŞİ", 12'den bitişe şerit) durur; elde eşya varken etiketin
+üstüne çıkar. Son saatte sarı, son çeyrekte kırmızı yanar. Saat başları küçük bir fiş düşer, bitişe bir saat kala "son bir saat"
+uyarısı gelir. Pager, borsa ekranı, TV, mola ekranı, faks ve şirket şeması da mesai saatini gösterir. Pano `Scripts/Hud.Saat.cs`.
+
+## Oyun müziği
+
+Her bölümün kendi parçası var (İflas Holding: büro cazı, Patiköy.com: çip-pop, Kesintron: karanlık synth, Firar Havayolları: bossa).
+Parça üç katmandır ve çöküş hızına göre karışır: **yeşil** yalnızca sakin melodi, **sarı** (kontrollü çöküş) bas ve hafif ritim
+eklenir, **kırmızı** gerilim katmanı girer (ostinato, ağır davul, alarm motifi). Müzik açıkken alarm sireni çalmaz, alarmı müzik
+duyurur; Ayarlar → Müzik 0'sa siren geri gelir. Ses koddan üretilir (`Scripts/OyunMuzigi.cs`, bölüm seçilince arka planda),
+katmanların seviyesi `Scripts/Oyun.Muzik.cs`.
+
+## Bilgisayar ve kırmızı hat
+
+**Sahte haber:** bilgisayara bakıp `E` ile geçilir; üç minigame'den biri rastgele gelir, bölüm ilerledikçe zorlaşır
+(daha uzun manşet, daha dar bölge, daha hızlı moderatör). Oynarken yürünmez, kamera monitöre döner; `Esc` kalkar.
+
+| Minigame | Nasıl | Zorlaşınca |
+| --- | --- | --- |
+| Manşet daktilosu | Sıradaki harfi yaz (Türkçe harfler C, S, I... ile de kabul). Yanlış tuş manşete aynen basılır ("CEO KAÇTU!!!") | Manşet uzar, hata hakkı 3'ten 2'ye iner |
+| Gazetelere geç | Gidip gelen imleci yeşil bölgede durdur (boşluk / E / tık), 3 gazete | Bölge daralır, imleç hızlanır |
+| Moderatör siliyor | Silinen forum başlığını rakamıyla yeniden yapıştır | Başlık 3'ten 4'e çıkar, moderatör hızlanır |
+
+Sonucun kalitesi haberin etkisini belirler (en iyisi "VİRAL OLDU"); çok kötüyse haber tutmaz. Müfettiş yazarken görürse sabotaj sayılır;
+elektrik giderse ekran kapanır. Online'da bir bilgisayarda bir kişi yazar, diğerleri ekranda "YAZILIYOR..." görür.
+
+**Kırmızı hat:** alarmda telefonu açınca bir yatırımcı arar (emekli öğretmen, spekülatör, TV gurusu, muhabir, SPK memuru...).
+`1`, `2`, `3` ile ya da fareyle tıklayarak cevap verilir (kart açıkken imleç serbest kalır); doğru cevap arayana göre değişir: emekliyi sakinleştir, spekülatörü pompala, muhabire lafı dolandır.
+İyi cevap çöküşü çok yavaşlatır, orta cevap eskisi kadar, kötü cevap tersine hızlandırır. Hat açıkken borsa donar (fiyat ve çöküş hızı cevaba kadar değişmez), Mali Polis sayacı durur ve
+siren susar (kırmızı ışıklar sürer); 8 sn içinde cevap verilmezse hat kopar (zayıf etki). Kod `Scripts/Oyun.Manipulasyon.cs`,
+kurallar ve metinler `Scripts/Manipulasyon.cs`, ekran `Scripts/Hud.Manipulasyon.cs`.
 
 ## Ana menü
 
 "Mesaiye devam" holding şemasını açar (bölüm her zaman şemadan seçilir, sıradaki şirket seçili gelir).
-"Online mod" şimdilik kapalı bir seçenek: seçilemez, tıklanınca yalnızca boş bip.
+"Online mod" lobiyi açar: arkadaşlarla birlikte vardiya (`Scripts/Ag`), "Emeği geçenler" jeneriği oynatır.
 
 ## Kapıdaki gölge
 

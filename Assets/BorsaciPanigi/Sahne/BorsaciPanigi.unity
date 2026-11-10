@@ -1201,6 +1201,7 @@ MonoBehaviour:
     sariAlt: 0.35
     kirmiziAlt: 1.5
     alarmSure: 5
+    sinirUyari: 2.5
     etkiDosya: 0.6
     etkiHaber: 1
     etkiDamacana: 2.4
@@ -17703,15 +17704,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 996163167}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.3, y: 0, z: 4.6}
+  m_LocalRotation: {x: -0, y: -0.7071065, z: -0, w: 0.7071071}
+  m_LocalPosition: {x: 5.008, y: 0, z: 4.605}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 834757289}
   - {fileID: 427263181}
   m_Father: {fileID: 813282827}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!1 &996702588
 GameObject:
   m_ObjectHideFlags: 0
@@ -18345,7 +18346,7 @@ Transform:
   m_GameObject: {fileID: 1020613725}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 5.845, y: 0, z: 4.548173}
+  m_LocalPosition: {x: 5.696, y: 0, z: 4.548173}
   m_LocalScale: {x: 0.8500143, y: 0.8500143, z: 0.8500143}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27568,7 +27569,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.425, z: -0.099999905}
-  m_LocalScale: {x: 0.3, y: 0.25, z: 0.2}
+  m_LocalScale: {x: 0.98043007, y: 0.25, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1736468424}

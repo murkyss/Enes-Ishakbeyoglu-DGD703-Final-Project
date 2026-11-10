@@ -8,7 +8,7 @@ namespace BorsaciPanigi
     /// Menü müziği: Re minörde, ağır adımlı bir "bürokrasi marşı" (bando trampeti, tuba, akordeon, pirinç nefesli).
     /// Notalar aşağıda yazılı; ses koddan üretilir. "Sahneyi Kur" bunu Sesler/menuMuzigi.wav olarak kaydeder
     /// (dosyayı silersen bir sonraki kurulumda yeniden üretilir; kendi kaydını aynı adla koyarsan oyun onu çalar).
-    /// Sonu başına bağlanır: döngü boşluksuz çalar.
+    /// Sonu başına bağlanır: döngü boşluksuz çalar. Giriş yok: parça doğrudan melodiyle (A bölümü) başlar.
     /// </summary>
     public static class MuzikSentez
     {
@@ -17,7 +17,6 @@ namespace BorsaciPanigi
         static float Vurus => 60f / BPM;
 
         // ---- Bölümler: akorlar ölçü ölçü (yarım ölçülük akorlar "Gm/A" gibi), melodi "nota:vuruş" (r = sus) ----
-        static readonly string[] GIRIS_AKOR = { "Dm", "Dm", "Dm", "A" };
         static readonly string[] A_AKOR = { "Dm", "Dm", "Gm", "A", "Dm", "Bb", "Gm/A", "Dm" };
         static readonly string[] B_AKOR = { "F", "C", "Dm", "A", "Bb", "F", "Gm", "A7" };
         static readonly string[] SON_AKOR = { "Bb", "A7" };
@@ -43,7 +42,7 @@ namespace BorsaciPanigi
         {
             var rnd = new System.Random(1999);
             float v = Vurus;
-            int olcu = GIRIS_AKOR.Length + A_AKOR.Length * 2 + B_AKOR.Length + SON_AKOR.Length;
+            int olcu = A_AKOR.Length * 2 + B_AKOR.Length + SON_AKOR.Length;
             float sure = olcu * 4 * v;
             int N = (int)(sure * SR), kuyruk = 4 * SR;
             var kuru = new float[N + kuyruk];
@@ -73,7 +72,6 @@ namespace BorsaciPanigi
                     t += d;
                 }
             }
-            Akorlar(GIRIS_AKOR);
             float aBas = t0; Akorlar(A_AKOR);
             float bBas = t0; Akorlar(B_AKOR);
             float a2Bas = t0; Akorlar(A_AKOR);
@@ -99,35 +97,26 @@ namespace BorsaciPanigi
             foreach (var a in akorlar)
             {
                 var n = AKOR[a.ad];
-                bool giris = a.bas < aBas;
                 for (float b = 0; b < a.sure; b += 1)
                 {
                     float t = (a.bas + b) * v;
                     bool agir = ((int)(a.bas + b)) % 2 == 0;
                     if (agir)
                     {
-                        if (giris && a.bas < 8) continue;   // girişin ilk iki ölçüsü yalnızca trampet ve davul
                         int bas = b == 0 ? n[0] : n[0] + 7 - (n[0] + 7 > 52 ? 12 : 0);   // akorun ilk vuruşu kök, sonra beşli
                         Tuba(kuru, t, v * 0.55f, Hz(bas), 0.22f);
                     }
-                    else if (!giris || a.bas >= 8)
+                    else
                         for (int i = 1; i < n.Length; i++) Akordeon(kuru, t, v * 0.42f, Hz(n[i]), 0.045f);
                 }
             }
 
-            // ---- Davul: girişte trampet sarması ve timpani, sonra marş deseni; bölüm başlarında zil ----
+            // ---- Davul: marş deseni; bölüm başlarında zil ----
             float[] bolumBasi = { aBas, bBas, a2Bas };
             for (float b = 0; b < olcu * 4; b += 1)
             {
                 float t = b * v;
                 int ol = (int)(b / 4), vu = (int)b % 4;
-                if (b < 8)
-                {
-                    // Giriş: kreşendo trampet sarması, ölçü başlarında timpani
-                    for (int k = 0; k < 8; k++) Trampet(kuru, t + k * v / 8, 0.05f + 0.13f * (b + k / 8f) / 8f, rnd);
-                    if (vu == 0) Timpani(kuru, t, Hz(38), 0.32f);
-                    continue;
-                }
                 if (vu == 0 || vu == 2) Davul(kuru, t, vu == 0 ? 0.26f : 0.17f);
                 Trampet(kuru, t, vu % 2 == 1 ? 0.22f : 0.1f, rnd);
                 if (vu == 3)
@@ -186,7 +175,7 @@ namespace BorsaciPanigi
         // ======================= Çalgılar =======================
 
         /// <summary>Pirinç: iki hafif akortsuz testere, açılıp kapanan filtre, gecikmeli vibrato.</summary>
-        static void Piring(float[] b, float bas, float sure, float f, float guc, float parlaklik)
+        internal static void Piring(float[] b, float bas, float sure, float f, float guc, float parlaklik)
         {
             int s0 = (int)(bas * SR), n = (int)((sure + 0.12f) * SR);
             double f1 = 0, f2 = 0;
@@ -240,7 +229,7 @@ namespace BorsaciPanigi
             }
         }
 
-        static void Trampet(float[] b, float bas, float guc, System.Random rnd)
+        internal static void Trampet(float[] b, float bas, float guc, System.Random rnd)
         {
             int s0 = (int)(bas * SR), n = (int)(0.16f * SR);
             var bp = new BantGecis(1900, 0.9f);
@@ -253,7 +242,7 @@ namespace BorsaciPanigi
             }
         }
 
-        static void Davul(float[] b, float bas, float guc)
+        internal static void Davul(float[] b, float bas, float guc)
         {
             int s0 = (int)(bas * SR), n = (int)(0.35f * SR);
             double faz = 0;
@@ -265,7 +254,7 @@ namespace BorsaciPanigi
             }
         }
 
-        static void Timpani(float[] b, float bas, float f, float guc)
+        internal static void Timpani(float[] b, float bas, float f, float guc)
         {
             int s0 = (int)(bas * SR), n = (int)(1.6f * SR);
             for (int i = 0; i < n && s0 + i < b.Length; i++)
@@ -276,7 +265,7 @@ namespace BorsaciPanigi
             }
         }
 
-        static void Zil(float[] b, float bas, float guc, System.Random rnd)
+        internal static void Zil(float[] b, float bas, float guc, System.Random rnd)
         {
             int s0 = (int)(bas * SR), n = (int)(1.8f * SR);
             float onceki = 0;
@@ -292,7 +281,7 @@ namespace BorsaciPanigi
         // ======================= Yankı ve süzgeçler =======================
 
         /// <summary>Schroeder yankısı: dört sönümlü tarak, iki tüm geçiren.</summary>
-        static float[] Yanki(float[] x)
+        internal static float[] Yanki(float[] x)
         {
             var y = new float[x.Length];
             int[] tarak = { 558, 594, 638, 678 };
@@ -324,7 +313,7 @@ namespace BorsaciPanigi
         }
 
         /// <summary>İki kutuplu alçak geçiren (biquad, Q = 0.707).</summary>
-        struct AltGecis
+        internal struct AltGecis
         {
             float b0, b1, b2, a1, a2, x1, x2, y1, y2;
             public AltGecis(float f) : this() { Ayarla(f); }
@@ -341,7 +330,7 @@ namespace BorsaciPanigi
             }
         }
 
-        struct BantGecis
+        internal struct BantGecis
         {
             float b0, b2, a1, a2, x1, x2, y1, y2;
             public BantGecis(float f, float q) : this()
