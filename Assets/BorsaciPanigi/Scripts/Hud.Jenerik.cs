@@ -14,17 +14,6 @@ namespace BorsaciPanigi
             "Ahmet Batuhan DÜNDAR — Developer",
             "Enes İSHAKBEYOĞLU — Artist",
             "",
-            "<b>SUÇ ALETLERİ</b>",
-            "Ofis: PSX Style Opulent Office — valsekamerplant (CC0)",
-            "Mutfak: PSX Kitchen Pack — Punga",
-            "Karakterler ve ofis: Low Poly Office — Polygonal Mind",
-            "Faks, telefon, kahve makinesi: Cosmos",
-            "Hikâye fotoğrafları: Higgsfield ile üretildi",
-            "Yazı tipleri: Google Fonts (SIL Open Font License)",
-            "Ses efektleri ve menü müziği: kodla sentezlendi",
-            "Motor: Unity 6",
-            "",
-            "Dosya kapatıldı. Şüpheli: bulunamadı.",
             "<b>TEŞEKKÜRLER STAJYER.</b>",
         };
 
