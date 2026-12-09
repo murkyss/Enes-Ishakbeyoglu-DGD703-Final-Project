@@ -2,7 +2,7 @@
 
 > A first-person, PSX-style office game where you have to crash your own company's stock from $100 to $0 before the workday ends, without the Financial Police noticing.
 
-Name: [Name Surname] · Student No: [ ] · GitHub: [username]  
+Name: Enes İSHAKBEYOĞLU · Student No: 240404019 · GitHub: murkyss  
 Unity version: 6000.6.7f1 (Built-in Render Pipeline)  
 Figma board: https://www.figma.com/design/pz2JSEPNI48ZRpj4GyhNJ9  
 
@@ -102,7 +102,8 @@ Most screen animations use the project's own spring animator (`Scripts/Arayuz/An
 
 ## 10. AI Use
 
-[Fill in: which AI tools you used and for what. Write "None" if you used none.]
+- **Claude (Anthropic):** fixing errors and bugs in the Unity C# scripts.
+- **Higgsfield AI:** generating images (story scenes and newspaper photos).
 
 ## 11. Credits & Licences
 
