@@ -64,6 +64,7 @@ namespace BorsaciPanigi
                 if (p.nesne != null && p.nesne.transform is RectTransform r) { taban[p.ad] = r.anchoredPosition; tabanBoy[p.ad] = r.sizeDelta; }
             HudBagla();
             ArayuzAnimasyon.Bagla(b);
+            MainMenuJuice.Init(b);
             Tercihler.Yukle();
             Tercihler.Uygula();
             Goster("ana");
@@ -404,6 +405,7 @@ namespace BorsaciPanigi
         {
             if (anaSec == ANA_KAPALI) { Ses_(330); return; }
             Ses_(990);
+            MainMenuJuice.PunchRow(anaSec);
             switch (anaSec)
             {
                 // Mesaiye devam: holding şemasına (bölüm her zaman oradan seçilir), sıradaki şirket seçili
