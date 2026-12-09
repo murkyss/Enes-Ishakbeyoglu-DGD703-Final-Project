@@ -62,7 +62,8 @@ Assets/
 - Scenes in Build order: 0 Splash (`Assets/Scenes/Splash.unity`) · 1 BorsaciPanigi (menu and game) · 2 BorsaciPanigi_Atlas
 - The menu, settings, pause and end screens are drawn in the same scene by `Scripts/Hud.cs`.
 - Detailed developer notes (rules, level data, build steps): [docs/DevNotes.md](docs/DevNotes.md)
-- TODO for the course template: move to `Scenes / Scripts / Art/UI / Fonts / Prefabs / Audio`, English PascalCase names, add a Splash scene.
+- New files made for this course follow the template: `Assets/Scenes/Splash.unity`, `Assets/Scripts/SplashScreen.cs`, `Assets/Art/UI/UI_Bar_Fill.png`.
+- The game's original files keep their game-jam names under `Assets/BorsaciPanigi/`. Moving them to `Scenes / Scripts / Art/UI / Fonts / Prefabs / Audio` with English PascalCase names is planned.
 
 ## 7. Screen List
 
@@ -108,7 +109,11 @@ Most screen animations use the project's own spring animator (`Scripts/Arayuz/An
 ## 11. Credits & Licences
 
 - Fonts (SIL OFL, Google Fonts): Alfa Slab One, Anton, Sofia Sans Extra Condensed, Bitcount Single, Jersey 15, Handjet, Tinos, Black Ops One, Mansalva, IBM Plex Mono, VT323, Caveat, Abril Fatface, Old Standard TT, Courier Prime.
-- 3D models: PSX Office pack, PSX Kitchen pack, Polygonal Mind Low Poly Office (`Assets/PSXOffice`, `Assets/PSXMutfak`, `Assets/PolygonalMind`). [Add links and licences]
-- Facepunch.Steamworks (MIT).
-- Story images generated with Higgsfield [confirm].
-- Sounds and music are synthesised in code.
+- PSX Style Opulent Office by valsekamerplant (`Assets/PSXOffice`): https://valsekamerplant.itch.io/psx-style-opulent-office · CC0.
+- PSX Kitchen Pack by Punga (`Assets/PSXMutfak`): https://punga9.itch.io/psx-kitchen-pack · free for commercial and non-commercial use, attribution not required.
+- Low Poly Office by Polygonal Mind (`Assets/PolygonalMind`): Unity Asset Store · Standard Unity Asset Store EULA.
+- Fax, phone and coffee machine models (`Assets/BorsaciPanigi/Modeller/Cosmos`): Cosmos.
+- DOTween (HOTween v2) by Demigiant: Unity Asset Store · free version.
+- Facepunch.Steamworks: MIT.
+- Story images (`Assets/BorsaciPanigi/Arayuz/Hikaye`) and newspaper photos: generated with Higgsfield AI.
+- Sounds and music: synthesised in code (`Scripts/Ses.cs`, `Scripts/MuzikSentez.cs`, `Scripts/OyunMuzigi.cs`).
