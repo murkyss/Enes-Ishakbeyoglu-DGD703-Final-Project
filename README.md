@@ -4,7 +4,7 @@
 
 Name: [Name Surname] · Student No: [ ] · GitHub: [username]  
 Unity version: 6000.6.7f1 (Built-in Render Pipeline)  
-Figma board: [link, set to "Anyone with the link can view"]  
+Figma board: https://www.figma.com/design/pz2JSEPNI48ZRpj4GyhNJ9  
 
 ## 1. Concept
 
