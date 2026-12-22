@@ -47,29 +47,32 @@ It is 1999 in a tube-monitor stock exchange office. The CEO has fled on a privat
 
 ## 6. Project Structure
 
-Current layout (the game was built as a game jam project and keeps its own Turkish module names):
-
 ```
 Assets/
-  BorsaciPanigi/
-    Sahne/       BorsaciPanigi (office), BorsaciPanigi_Atlas (Friday 17:57 map)
-    Scripts/     game, HUD, audio, network (Ag/)
-    Arayuz/      UI sprites, fonts, layout.json
-    Editor/      scene and UI builders
-    Prefablar/   Materyaller/ Modeller/ Meshler/ Sesler/ Resources/
+  Scenes/      Splash, MainMenu, Game (office), GameFriday (Friday 17:57 map)
+  Scripts/     game, HUD, audio, SplashScreen; Network/ (online mode), UI/ (UI code), UI/Animation/ (spring animator)
+  Editor/      scene and UI builders, SplashSceneBuilder, HierarchyNames
+  Art/UI/      UI sprites (UI_Button_*, UI_Panel_*, UI_Background_* ...), Story/ images, UILayout.json
+  Art/         Materials/ Textures/ Models/ Meshes/ Animations/ Icons/
+  Fonts/       TTF fonts (all with Turkish characters)
+  Prefabs/     props (mugs, water jug ...)
+  Audio/       sound effects (English PascalCase .wav)
+  Resources/   GameUI.prefab, Levels/ (one LevelData asset per company), NetPlayers/, shaders
+  Plugins/     DOTween, Steamworks
+  PSXOffice/ PSXKitchen/ PolygonalMind/   third-party model packs (original file names)
 ```
 
-- Scenes in Build order: 0 Splash (`Assets/Scenes/Splash.unity`) · 1 BorsaciPanigi (menu and game) · 2 BorsaciPanigi_Atlas
-- The menu, settings, pause and end screens are drawn in the same scene by `Scripts/Hud.cs`.
-- Detailed developer notes (rules, level data, build steps): [docs/DevNotes.md](docs/DevNotes.md)
-- New files made for this course follow the template: `Assets/Scenes/Splash.unity`, `Assets/Scripts/SplashScreen.cs`, `Assets/Art/UI/UI_Bar_Fill.png`.
-- The game's original files keep their game-jam names under `Assets/BorsaciPanigi/`. Moving them to `Scenes / Scripts / Art/UI / Fonts / Prefabs / Audio` with English PascalCase names is planned.
+- Scenes in Build order: 0 Splash · 1 MainMenu · 2 Game · 3 GameFriday
+- Splash loads MainMenu. Choosing a company loads its scene (Game or GameFriday); Pause → Main Menu loads MainMenu again.
+- Settings, pause and end screens are drawn by `Scripts/Hud.cs` over the current scene (UI prefab `Resources/GameUI.prefab`).
+- Naming: files, folders, scenes, classes and Hierarchy objects use English PascalCase without spaces or Turkish characters. Script file names match their class names. In-game text stays Turkish, because the game is in Turkish.
+- Detailed developer notes from the game jam (old Turkish paths): [docs/DevNotes.md](docs/DevNotes.md)
 
 ## 7. Screen List
 
 | # | Screen | What's on it | Goes to | Status |
 |---|------------------|------------|----------|----------|
-| 1 | Splash | Logo, loading bar | Main Menu (auto) | In Unity |
+| 1 | Splash | Logo, loading bar, "HAZIR" punch, fade | Main Menu (auto) | In Unity |
 | 2 | Main Menu | Folder with title; Continue shift, Online mode, Settings, Credits, End shift | Company map, Settings, Quit | In Unity |
 | 3 | Settings | Master / music / office volume sliders, speech toggle, PSX resolution, CRT, screen shake, flash, mouse sensitivity, invert | Main Menu / Pause | In Unity |
 | 4 | Game HUD | Pager (price, zone, mini chart), shift clock, suspicion files, held item, prompts | Pause, Game Over | In Unity |
@@ -80,7 +83,7 @@ Extra screens: company map (corkboard), fax briefing, story documents, tutorial,
 
 ## 8. Juice List
 
-Most screen animations use the project's own spring animator (`Scripts/Arayuz/Animasyon`). The main menu juice uses DOTween (`Scripts/Arayuz/MainMenuJuice.cs`).
+Most screen animations use the project's own spring animator (`Scripts/UI/Animation`). The main menu juice uses DOTween (`Scripts/UI/MainMenuJuice.cs`).
 
 | # | Where | Effect | Trigger | DOTween | Status |
 |---|----------|---------|-----------|---------------|----------|
@@ -95,11 +98,11 @@ Most screen animations use the project's own spring animator (`Scripts/Arayuz/An
 
 ## 9. Playtest
 
-(Filled in class on 17 December.)
-- Tester:
-- What confused them:
-- What they liked:
-- What I changed after the test:
+Played on 17 December, from the Splash screen to the end of a shift.
+- Tester: classmates
+- What confused them: they did not report anything confusing.
+- What they liked: the look of the interface (the paper-and-CRT office screens).
+- What I changed after the test: no problem was reported, so no gameplay change was needed. I split the main menu into its own MainMenu scene (Splash → MainMenu → Game), and Pause → Main Menu now goes back to it.
 
 ## 10. AI Use
 
@@ -110,10 +113,10 @@ Most screen animations use the project's own spring animator (`Scripts/Arayuz/An
 
 - Fonts (SIL OFL, Google Fonts): Alfa Slab One, Anton, Sofia Sans Extra Condensed, Bitcount Single, Jersey 15, Handjet, Tinos, Black Ops One, Mansalva, IBM Plex Mono, VT323, Caveat, Abril Fatface, Old Standard TT, Courier Prime.
 - PSX Style Opulent Office by valsekamerplant (`Assets/PSXOffice`): https://valsekamerplant.itch.io/psx-style-opulent-office · CC0.
-- PSX Kitchen Pack by Punga (`Assets/PSXMutfak`): https://punga9.itch.io/psx-kitchen-pack · free for commercial and non-commercial use, attribution not required.
+- PSX Kitchen Pack by Punga (`Assets/PSXKitchen`): https://punga9.itch.io/psx-kitchen-pack · free for commercial and non-commercial use, attribution not required.
 - Low Poly Office by Polygonal Mind (`Assets/PolygonalMind`): Unity Asset Store · Standard Unity Asset Store EULA.
-- Fax, phone and coffee machine models (`Assets/BorsaciPanigi/Modeller/Cosmos`): Cosmos.
+- Fax, phone and coffee machine models (`Assets/Art/Models/Cosmos`): Cosmos.
 - DOTween (HOTween v2) by Demigiant: Unity Asset Store · free version.
 - Facepunch.Steamworks: MIT.
-- Story images (`Assets/BorsaciPanigi/Arayuz/Hikaye`) and newspaper photos: generated with Higgsfield AI.
-- Sounds and music: synthesised in code (`Scripts/Ses.cs`, `Scripts/MuzikSentez.cs`, `Scripts/OyunMuzigi.cs`).
+- Story images (`Assets/Art/UI/Story`) and newspaper photos: generated with Higgsfield AI.
+- Sounds and music: synthesised in code (`Scripts/GameAudio.cs`, `Scripts/MusicSynth.cs`, `Scripts/GameMusic.cs`).
