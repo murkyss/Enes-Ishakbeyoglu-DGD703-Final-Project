@@ -28,8 +28,8 @@ public static class SplashSceneBuilder
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
 
-        var alfa = AssetDatabase.LoadAssetAtPath<Font>("Assets/BorsaciPanigi/Arayuz/Fontlar/AlfaSlabOne-Regular.ttf");
-        var mono = AssetDatabase.LoadAssetAtPath<Font>("Assets/BorsaciPanigi/Arayuz/Fontlar/IBMPlexMono-Medium.ttf");
+        var alfa = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/AlfaSlabOne-Regular.ttf");
+        var mono = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/IBMPlexMono-Medium.ttf");
 
         var logo = Box("LogoGroup", canvasGo.transform, new Vector2(0, 120), new Vector2(1400, 400));
         var logoGroup = logo.gameObject.AddComponent<CanvasGroup>();

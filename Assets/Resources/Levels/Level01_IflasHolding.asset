@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 840a88f7dd8aa534e8e94106e3db3e14, type: 3}
+  m_Name: Level01_IflasHolding
+  m_EditorClassIdentifier: Assembly-CSharp::BorsaciPanigi.LevelData
+  no: 1
+  sirket: "\u0130flas Holding"
+  unvan: "\u0130FLAS HOLD\u0130NG A.\u015E."
+  kod: "\u0130FLS"
+  yil: 1999
+  kapi: "\u0130FLAS HOLD\u0130NG"
+  kapiAlt: ALIM-SATIM
+  ag: "\u0130FLAS-NET 98"
+  belgeRengi: {r: 0.93, g: 0.92, b: 0.86, a: 1}
+  sahne: Game
+  mekan: 0
+  kural: 0
+  ayar:
+    sure: 180
+    baslangicFiyat: 100
+    botYukselis: 0.22
+    yarilanma: 8
+    sariAlt: 0.35
+    kirmiziAlt: 1.5
+    alarmSure: 4
+    etkiDosya: 0.6
+    etkiHaber: 1
+    etkiDamacana: 2.4
+    etkiTekme: 0.25
+    telefonCarpan: 0.3
+    geriAlim: 1
+    geriAlimBekleme: 15
+    haberBekleme: 30
+    yumrukGereken: 6
+    sikismaPencere: 6
+    sikismaAdet: 3
+    tamirVurus: 3
+    kesintiOlasilik: 0.75
+    damacanaGelis: 18
+    dosyaAralik: 5
+    dosyaMax: 4
+    odulEtki: 1.5
+    odulIlk: {x: 40, y: 55}
+    odulAralik: {x: 35, y: 50}
+    mufettisIlk: {x: 22, y: 32}
+    mufettisAralik: {x: 28, y: 42}
+    supheMax: 3
+    devreKesiciSure: 5
+    devreKesiciHak: 1
+    brutTakasCarpan: 2
+    tekFiyatAralik: 10
+    yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
+    renderY: 300
+    firlatma: 7.5
+    fareHassasiyet: 1
+  gorev: 0
+  gorevHedef: 6
+  faksGonderen: "+1 242 \u2022\u2022\u2022 \u2022\u2022 \xB7 NASSAU, BAHAMALAR"
+  faksMetni: "Sevgili stajyer,\nBen biraz tatildeyim. Uzun bir tatil. Benim yerime \u0130FLS'yi $0'a indir; kasada zaten para yok.\nDosyalar\u0131 \xF6\u011F\xFCt\xFCc\xFCye at, bilgisayarlardan sahte haber bas, damacanay\u0131 sunuculara f\u0131rlat. Ama yava\u015F! Alarm \xE7alarsa k\u0131rm\u0131z\u0131 telefonu a\xE7, terminalden geri al\u0131m yap.\n\u015Eirket bat\u0131nca s\u0131radaki i\u015Ftirakte g\xF6r\xFC\u015F\xFCr\xFCz."
+  faksImza: "\u2014 C.E.O. (eski)"
+  tvKayan: "YILIN \u015E\u0130RKET\u0130: \u0130FLAS HOLD\u0130NG"
+  odulHaberleri:
+  - "Son dakika! \u0130flas Holding 'Y\u0131l\u0131n \u015Eirketi' \xF6d\xFCl\xFCn\xFC ald\u0131!"
+  - "Son dakika! \u0130flas Holding'e 'En G\xFCvenilir Marka' \xF6d\xFCl\xFC!"
+  - "Son dakika! Analistler \u0130flas Holding i\xE7in 'g\xFC\xE7l\xFC al' diyor!"
+  pcMansetleri:
+  - "CEO KA\xC7TI!!!"
+  - KASADA PARA YOK
+  - "\u0130FLAS KAPIDA"
+  - "B\u0130LAN\xC7O SAHTE"
+  haberSatirlari:
+  - "#CEOKa\xE7t\u0131 g\xFCndemin bir numaras\u0131nda!"
+  - "Forumlar \xE7alkalan\u0131yor: '\u0130flas Holding'in kasas\u0131 bo\u015F!'"
+  - "'CEO havaliman\u0131nda g\xF6r\xFCld\xFC' haberi yay\u0131ld\u0131."
+  - "Teletekst sayfa 404: '\u0130flas Holding bat\u0131yor mu?'"
+  telefonYalanlari:
+  - "Alo?! Hisseler mi eriyor? Yok can\u0131m, piyasa d\xFCzeltme yap\u0131yor!"
+  - "Her \u015Fey kontrol alt\u0131nda, b\xFCy\xFCyoruz!"
+  - "Kriz mi? Hay\u0131r hay\u0131r, bu bir strateji. \xC7ok gizli bir strateji."
+  - "CEO mu? Toplant\u0131da. Uzun bir toplant\u0131. Bahamalar'da."
+  kazanmaMetni: "\u0130FLS $0.00'da. M\xFCfetti\u015Fler i\xE7eri girdi\u011Finde bulacaklar\u0131 tek \u015Fey bo\u015F bir ofis, \u0131slak sunucular ve so\u011Fumu\u015F bir kahve olacak."
+  mansetUsta: "USTACA B\u0130R \u0130FLAS: \u0130FLS SESS\u0130ZCE SIFIRA \u0130ND\u0130"
+  mansetBatti: "\u0130FLAS HOLD\u0130NG BATTI, YATIRIMCILAR \u015EOKTA"
+  mansetPolis: "MAL\u0130 POL\u0130S \u0130FLAS HOLD\u0130NG'E BASKIN YAPTI"
+  mansetMesai: "\u0130FLS D\u0130REN\xC7L\u0130 \xC7IKTI: H\u0130SSE H\xC2L\xC2 AYAKTA"
+  mansetYasak: "SPK'DAN \u0130FLAS HOLD\u0130NG'E \u0130\u015ELEM YASA\u011EI"

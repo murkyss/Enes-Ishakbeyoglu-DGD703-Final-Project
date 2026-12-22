@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 840a88f7dd8aa534e8e94106e3db3e14, type: 3}
+  m_Name: Level02_Patikoy
+  m_EditorClassIdentifier: Assembly-CSharp::BorsaciPanigi.LevelData
+  no: 2
+  sirket: "Patik\xF6y.com"
+  unvan: "PAT\u0130K\xD6Y.COM A.\u015E."
+  kod: PTKY
+  yil: 2000
+  kapi: "PAT\u0130K\xD6Y.COM"
+  kapiAlt: "G\u0130R\u0130\u015E\u0130M OF\u0130S\u0130"
+  ag: "PAT\u0130-NET 2000"
+  belgeRengi: {r: 0.98, g: 0.84, b: 0.88, a: 1}
+  sahne: Game
+  mekan: 1
+  kural: 1
+  ayar:
+    sure: 162
+    baslangicFiyat: 100
+    botYukselis: 0.28
+    yarilanma: 8
+    sariAlt: 0.35
+    kirmiziAlt: 1.5
+    alarmSure: 4
+    etkiDosya: 0.6
+    etkiHaber: 1
+    etkiDamacana: 2.4
+    etkiTekme: 0.25
+    telefonCarpan: 0.3
+    geriAlim: 1
+    geriAlimBekleme: 15
+    haberBekleme: 30
+    yumrukGereken: 6
+    sikismaPencere: 6
+    sikismaAdet: 3
+    tamirVurus: 3
+    kesintiOlasilik: 0.75
+    damacanaGelis: 18
+    dosyaAralik: 5
+    dosyaMax: 4
+    odulEtki: 2
+    odulIlk: {x: 30, y: 42}
+    odulAralik: {x: 28, y: 40}
+    mufettisIlk: {x: 22, y: 32}
+    mufettisAralik: {x: 28, y: 42}
+    supheMax: 3
+    devreKesiciSure: 5
+    devreKesiciHak: 1
+    brutTakasCarpan: 2
+    tekFiyatAralik: 10
+    yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
+    renderY: 300
+    firlatma: 7.5
+    fareHassasiyet: 1
+  gorev: 1
+  gorevHedef: 4
+  faksGonderen: "+44 20 \u2022\u2022\u2022 \xB7 LONDRA, CONCORDE SALONU"
+  faksMetni: "Stajyer,\nPatik\xF6y.com'das\u0131n: garajdan bozma bir dot-com. B\xFCt\xFCn \u015Firket tek bir \xE7evirmeli modemle ba\u011Fl\u0131 ve hat s\u0131k s\u0131k kopuyor. Hat kopunca al\u0131m botlar\u0131 susar, hisse kendi kendine kayar; terminalden geri al\u0131m da yapamazs\u0131n.\nModemin fi\u015Fini sen de \xE7ekebilirsin. Ama \xE7ekti\u011Fin anda frenin de gider."
+  faksImza: "\u2014 C.E.O. (Concorde'da, 2A)"
+  tvKayan: "PAT\u0130K\xD6Y.COM: \xC7ORAP K\xD6PEK HER EVDE!"
+  odulHaberleri:
+  - "Son dakika! Patik\xF6y.com'un maskotu \xC7orap K\xF6pek reklam \xF6d\xFCl\xFC ald\u0131!"
+  - "Son dakika! Patik\xF6y.com'a 'internetin gelece\u011Fi' unvan\u0131!"
+  - "Son dakika! Analistler: 'Mama internetten sat\u0131l\u0131r, Patik\xF6y u\xE7ar!'"
+  pcMansetleri:
+  - MAMA ZARARINA SATILIYOR
+  - "S\u0130TE \xC7\xD6KT\xDC"
+  - "MASKOT \u0130ST\u0130FA ETT\u0130"
+  - "KARGO BEDAVA KASA BO\u015E"
+  haberSatirlari:
+  - "#\xC7orapK\xF6pekA\u011Fl\u0131yor g\xFCndemin bir numaras\u0131nda!"
+  - "Forumlar: 'Patik\xF6y her mama paketinde para kaybediyor!'"
+  - "'Patik\xF6y'\xFCn deposu bombo\u015F' foto\u011Fraf\u0131 yay\u0131ld\u0131."
+  - "Teletekst: 'Dot-com balonu patl\u0131yor mu?'"
+  telefonYalanlari:
+  - "Zarar m\u0131? Hay\u0131r, bu bir b\xFCy\xFCme yat\u0131r\u0131m\u0131!"
+  - "Kullan\u0131c\u0131 say\u0131m\u0131z katlan\u0131yor! Para m\u0131? O sonra gelir."
+  - "\xC7orap K\xF6pek mi? Kendisi motivasyon ko\xE7umuz."
+  - "K\xE2r etmek ge\xE7en y\xFCzy\u0131lda kald\u0131, biz vizyon sat\u0131yoruz!"
+  kazanmaMetni: "PTKY $0.00'da. Geriye bir depo dolusu \xE7orap kukla ve '\u0130nternet \xC7a\u011F\u0131' yazan bir pankart kald\u0131."
+  mansetUsta: "DOT-COM BALONU KUSURSUZ S\xD6ND\xDC"
+  mansetBatti: "PAT\u0130K\xD6Y.COM KAPANDI, \xC7ORAP K\xD6PEK SAH\u0130PS\u0130Z"
+  mansetPolis: "MAL\u0130 POL\u0130S PAT\u0130K\xD6Y'\xDCN GARAJINA BASKIN YAPTI"
+  mansetMesai: "PAT\u0130K\xD6Y H\u0130SSES\u0130 H\xC2L\xC2 HAVLIYOR"
+  mansetYasak: "SPK'DAN PAT\u0130K\xD6Y.COM'A \u0130\u015ELEM YASA\u011EI"

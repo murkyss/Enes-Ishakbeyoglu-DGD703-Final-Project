@@ -1,3 +1,5 @@
+Note: file paths in these notes use the old Turkish names; see the README for the current English layout.
+
 # Borsacı Paniği: Hisseleri Çökert!
 
 "Kontrollü Çöküş" temalı game jam demosu. 1999, tüplü monitörlü bir borsa ofisi: CEO kaçtı, mesai bitmeden

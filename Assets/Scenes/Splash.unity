@@ -479,7 +479,7 @@ MonoBehaviour:
   barRoot: {fileID: 2059213493}
   statusText: {fileID: 141078087}
   root: {fileID: 2143219337}
-  nextScene: BorsaciPanigi
+  nextScene: MainMenu
   fillSeconds: 2.2
 --- !u!4 &1653391533
 Transform:

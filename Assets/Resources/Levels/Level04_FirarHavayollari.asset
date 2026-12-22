@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 840a88f7dd8aa534e8e94106e3db3e14, type: 3}
+  m_Name: Level04_FirarHavayollari
+  m_EditorClassIdentifier: Assembly-CSharp::BorsaciPanigi.LevelData
+  no: 4
+  sirket: "Firar Havayollar\u0131"
+  unvan: "F\u0130RAR HAVAYOLLARI A.\u015E."
+  kod: FRAR
+  yil: 2001
+  kapi: "F\u0130RAR HAVAYOLLARI"
+  kapiAlt: "Y\xD6NET\u0130M KATI"
+  ag: "F\u0130RAR-NET"
+  belgeRengi: {r: 0.96, g: 0.9, b: 0.7, a: 1}
+  sahne: GameFriday
+  mekan: 3
+  kural: 3
+  ayar:
+    sure: 216
+    baslangicFiyat: 100
+    botYukselis: 0.25
+    yarilanma: 8
+    sariAlt: 0.35
+    kirmiziAlt: 1.5
+    alarmSure: 4
+    etkiDosya: 0.6
+    etkiHaber: 1
+    etkiDamacana: 2.4
+    etkiTekme: 0.25
+    telefonCarpan: 0.3
+    geriAlim: 1
+    geriAlimBekleme: 15
+    haberBekleme: 30
+    yumrukGereken: 6
+    sikismaPencere: 6
+    sikismaAdet: 3
+    tamirVurus: 3
+    kesintiOlasilik: 0.75
+    damacanaGelis: 18
+    dosyaAralik: 5
+    dosyaMax: 4
+    odulEtki: 1.5
+    odulIlk: {x: 40, y: 55}
+    odulAralik: {x: 35, y: 50}
+    mufettisIlk: {x: 14, y: 20}
+    mufettisAralik: {x: 24, y: 34}
+    supheMax: 3
+    devreKesiciSure: 5
+    devreKesiciHak: 1
+    brutTakasCarpan: 2
+    tekFiyatAralik: 10
+    yildizSari: 65
+    modemAralik: {x: 24, y: 34}
+    modemSure: 5
+    modemBekleme: 15
+    modemPanik: 0.35
+    kesintiZamanlari:
+    - 55
+    - 115
+    kesintiSure: 10
+    kesintiPanik: 0.5
+    devriyeHiz: 1.6
+    devriyeGorus: 7
+    devriyeAci: 50
+    renderY: 300
+    firlatma: 7.5
+    fareHassasiyet: 1
+  gorev: 3
+  gorevHedef: 0
+  faksGonderen: "+1 242 \u2022\u2022\u2022 \u2022\u2022 \xB7 KALKI\u015E SALONU, KAPI 7"
+  faksMetni: "Stajyer,\nSon i\u015Ftirak: Firar Havayollar\u0131. Benim u\xE7a\u011F\u0131m da bu \u015Firketin; kalk\u0131\u015F panosundaki saya\xE7 bitince kalk\u0131yor.\nBurada m\xFCfetti\u015F camdan bakm\u0131yor, i\xE7eri girip dola\u015F\u0131yor: bazen rastgele bir rota, bazen seni takip eder. Seni sabotaj yaparken g\xF6r\xFCrse iki \u015F\xFCphe yazar ve rapor i\xE7in \xE7\u0131k\u0131\u015Fa ko\u015Far. Cam b\xF6lmelerin ard\u0131n\u0131 g\xF6remez. Devre kesiciyi bo\u015Fa harcama: ikinci hatan\u0131n aff\u0131 yok."
+  faksImza: "\u2014 C.E.O. (14F, cam kenar\u0131)"
+  tvKayan: "F\u0130RAR HAVAYOLLARI: ZAMANINDA KALKI\u015E \u015EAMP\u0130YONU"
+  odulHaberleri:
+  - "Son dakika! Firar Havayollar\u0131 'Y\u0131l\u0131n En Dakik Havayolu' se\xE7ildi!"
+  - "Son dakika! Firar Havayollar\u0131'ndan yeni u\xE7ak sipari\u015Fi!"
+  - "Son dakika! Analistler: 'Firar u\xE7u\u015Fa ge\xE7iyor!'"
+  pcMansetleri:
+  - "P\u0130LOTLAR MAA\u015E ALAMIYOR"
+  - "U\xC7AKLAR K\u0130RALIK \xC7IKTI"
+  - "CEO U\xC7AKTA G\xD6R\xDCLD\xDC"
+  - "B\u0130LETLER KAR\u015EILIKSIZ"
+  haberSatirlari:
+  - "#FirarNereye g\xFCndemin bir numaras\u0131nda!"
+  - "Forumlar: 'Firar'\u0131n u\xE7u\u015Flar\u0131 hep tek y\xF6n!'"
+  - "'\u015Eirket jeti gece yar\u0131s\u0131 kalkt\u0131' haberi yay\u0131ld\u0131."
+  - "Teletekst: 'Firar Havayollar\u0131 r\xF6tarda.'"
+  telefonYalanlari:
+  - "R\xF6tar m\u0131? Hay\u0131r, stratejik bekleme!"
+  - "U\xE7aklar\u0131m\u0131z g\xFCvende, sadece biraz uzaktalar."
+  - "CEO mu? \u0130\u015F seyahatinde. Tek y\xF6n."
+  - "Kemerlerinizi ba\u011Flay\u0131n, ufak bir t\xFCrb\xFClans!"
+  kazanmaMetni: "FRAR $0.00'da. Kalk\u0131\u015F panosunda tek u\xE7u\u015F kald\u0131: BAHAMALAR \xB7 KALKTI. \u0130flas Holding resmen tarihe kar\u0131\u015Ft\u0131."
+  mansetUsta: "HOLD\u0130NG\u0130N SON \u0130\u015ET\u0130RAK\u0130 KUSURSUZ \u0130N\u0130\u015E YAPTI"
+  mansetBatti: "F\u0130RAR HAVAYOLLARI BATTI, HOLD\u0130NG TAR\u0130HE KARI\u015ETI"
+  mansetPolis: "MAL\u0130 POL\u0130S F\u0130RAR'IN U\xC7A\u011EINI P\u0130STTE DURDURDU"
+  mansetMesai: "F\u0130RAR H\u0130SSES\u0130 P\u0130STTE BEKL\u0130YOR"
+  mansetYasak: "SPK'DAN F\u0130RAR'A U\xC7U\u015E VE \u0130\u015ELEM YASA\u011EI"

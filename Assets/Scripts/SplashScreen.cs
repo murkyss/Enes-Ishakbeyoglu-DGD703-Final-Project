@@ -15,7 +15,7 @@ public class SplashScreen : MonoBehaviour
     [SerializeField] RectTransform barRoot;
     [SerializeField] Text statusText;
     [SerializeField] CanvasGroup root;
-    [SerializeField] string nextScene = "BorsaciPanigi";
+    [SerializeField] string nextScene = "MainMenu";
     [SerializeField] float fillSeconds = 2.2f;
 
     AsyncOperation loading;
