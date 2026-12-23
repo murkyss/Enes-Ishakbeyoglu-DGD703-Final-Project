@@ -268,9 +268,9 @@ namespace BorsaciPanigi.EditorTools
         {
             var e = Ekran(kok, "gecis");
             var sol = Panel("gecis.kirmizi", e, 0, 0, W / 2, H, new Color(1, 0, 0, 0.65f));
-            sol.rectTransform.anchorMin = Vector2.zero; sol.rectTransform.anchorMax = new Vector2(0.5f, 1); sol.rectTransform.offsetMin = sol.rectTransform.offsetMax = Vector2.zero;
+            sol.rectTransform.anchorMin = Vector2.zero; sol.rectTransform.anchorMax = new Vector2(0.5f, 1); DikeyTasir(sol.rectTransform);
             var sag = Panel("gecis.mavi", e, W / 2, 0, W / 2, H, new Color(0.08f, 0.27f, 1, 0.65f));
-            sag.rectTransform.anchorMin = new Vector2(0.5f, 0); sag.rectTransform.anchorMax = Vector2.one; sag.rectTransform.offsetMin = sag.rectTransform.offsetMax = Vector2.zero;
+            sag.rectTransform.anchorMin = new Vector2(0.5f, 0); sag.rectTransform.anchorMax = Vector2.one; DikeyTasir(sag.rectTransform);
             var bk = Kutu("gecis.baskin", e, 0, 380, W, 300, -4);
             var b1 = YaziYap("gecis.baskin.b", bk, 0, 380, W, 210, "BlackOpsOne-Regular", 190, Color.white, TextAnchor.MiddleCenter, "MALİ POLİS!");
             b1.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(10, -10);

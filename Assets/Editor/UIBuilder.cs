@@ -87,7 +87,7 @@ namespace BorsaciPanigi.EditorTools
             var sc = go.AddComponent<CanvasScaler>();
             sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             sc.referenceResolution = new Vector2(W, H);
-            sc.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            sc.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 4:3 gibi dar ekranlarda 1920x1080 tasarımın tamamı sığar (16:9 aynı kalır)
             sc.matchWidthOrHeight = 1;
             go.AddComponent<GraphicRaycaster>();
             B = go.AddComponent<UIBindings>();
@@ -363,11 +363,14 @@ namespace BorsaciPanigi.EditorTools
             r.gameObject.AddComponent<BackgroundCover>();
         }
 
+        /// <summary>Tam ekran renk katmanını üstten ve alttan yarım ekran taşırır: 16:9'dan dar ekranda (4:3) şerit açık kalmaz.</summary>
+        static void DikeyTasir(RectTransform r) { r.offsetMin = new Vector2(0, -H / 2); r.offsetMax = new Vector2(0, H / 2); }
+
         /// <summary>Tam ekran yarı saydam perde (faks ve duraklatmada oyun görüntüsünü karartır).</summary>
         static void Perde(Transform ebeveyn, Color renk)
         {
             var im = UI.Panel(ebeveyn, renk, "Perde");
-            UI.Gerdir(im.rectTransform);
+            UI.Gerdir(im.rectTransform); DikeyTasir(im.rectTransform);
             im.rectTransform.SetAsFirstSibling();
             im.raycastTarget = true;
         }

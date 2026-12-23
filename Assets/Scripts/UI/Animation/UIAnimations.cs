@@ -106,14 +106,16 @@ namespace BorsaciPanigi
             }
             else if (eski == "ana" && yeni == "sema")
             {
-                A.Cik(ek, new H { konum = new Vector2(0, -1080), yay = SpringSettings.YUMUSAK }); EskiyiTut(eski, ek, 1);
-                A.Gir(yk, new H { konum = new Vector2(0, 1080), yay = SpringSettings.YUMUSAK });
+                float boy = B.ekranKoku.rect.height;   // tuval yüksekliği (16:9'da 1080, 4:3'te 1440)
+                A.Cik(ek, new H { konum = new Vector2(0, -boy), yay = SpringSettings.YUMUSAK }); EskiyiTut(eski, ek, 1);
+                A.Gir(yk, new H { konum = new Vector2(0, boy), yay = SpringSettings.YUMUSAK });
                 SemaGiris(false);
             }
             else if (eski == "sema" && yeni == "ana")
             {
-                A.Cik(ek, new H { konum = new Vector2(0, 1080), yay = SpringSettings.YUMUSAK }); EskiyiTut(eski, ek, 1);
-                A.Gir(yk, new H { konum = new Vector2(0, -1080), yay = SpringSettings.YUMUSAK });
+                float boy = B.ekranKoku.rect.height;
+                A.Cik(ek, new H { konum = new Vector2(0, boy), yay = SpringSettings.YUMUSAK }); EskiyiTut(eski, ek, 1);
+                A.Gir(yk, new H { konum = new Vector2(0, -boy), yay = SpringSettings.YUMUSAK });
                 AnaGiris(true);
             }
             else if (yeni == "faks")

@@ -296,7 +296,7 @@ namespace BorsaciPanigi.EditorTools
                 }
                 t.Apply(); return t;
             });
-            var tint = UI.Resim(e, renk, Color.white); tint.name = "son.polis"; UI.Gerdir(tint.rectTransform);
+            var tint = UI.Resim(e, renk, Color.white); tint.name = "son.polis"; UI.Gerdir(tint.rectTransform); DikeyTasir(tint.rectTransform);
             tint.rectTransform.SetSiblingIndex(1); B.Kaydet("son.polis", tint.gameObject);
 
             var gz = Parca("son.gazete");

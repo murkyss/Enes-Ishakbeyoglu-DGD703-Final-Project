@@ -24,15 +24,16 @@ namespace BorsaciPanigi
         /// <summary>Elde eşya etiketi (sağ altta) açıksa panonun inebileceği en alt nokta: etiketin üst kenarının biraz üstü.</summary>
         static float SaatHedefY(RectTransform kok)
         {
-            if (!B.Var("hud.elde")) return SA_Y;
+            float altY = kok.rect.height - 24 - SA_H;   // ekranın gerçek altı (4:3'te tuval 1080'den uzun)
+            if (!B.Var("hud.elde")) return altY;
             var elde = B.R("hud.elde");
-            if (elde == null || !elde.gameObject.activeInHierarchy) return SA_Y;
+            if (elde == null || !elde.gameObject.activeInHierarchy) return altY;
             var c = new Vector3[4];
             elde.GetWorldCorners(c);
             float ust = float.MinValue;
             foreach (var k in c) ust = Mathf.Max(ust, kok.InverseTransformPoint(k).y);
             float ustY = kok.rect.yMax - ust;   // kökün üstünden aşağı
-            return Mathf.Min(SA_Y, ustY - SA_H - 12);
+            return Mathf.Min(altY, ustY - SA_H - 12);
         }
 
         static void SaatKur(RectTransform kok)

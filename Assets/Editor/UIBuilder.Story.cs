@@ -82,7 +82,7 @@ namespace BorsaciPanigi.EditorTools
             var il = O("hik.ilerle");
             for (int i = 0; i < AZAMI_KARE; i++) Panel("hik.i" + i, e, il.x + 136 - (AZAMI_KARE - i) * 36 + 8, il.y, 28, 10, Hx("#333333"));
             Parca("hik.gec");
-            var flas = UI.Panel(e, new Color(1, 1, 1, 0), "hik.flas"); UI.Gerdir(flas.rectTransform); B.Kaydet("hik.flas", flas.gameObject);
+            var flas = UI.Panel(e, new Color(1, 1, 1, 0), "hik.flas"); UI.Gerdir(flas.rectTransform); DikeyTasir(flas.rectTransform); B.Kaydet("hik.flas", flas.gameObject);
             var tik = Alan("hik.tik", e, 0, 0, W, H, "hik.tik");
             tik.SetSiblingIndex(2);
         }
